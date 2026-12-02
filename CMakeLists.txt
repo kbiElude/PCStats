@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 3.21)
+
+# NONE: the target compiler belongs to arduino-cli, no host compiler is needed.
+project(PCStats NONE)
+
+set(PCSTATS_FQBN "m5stack:esp32:m5stack_cores3" CACHE STRING "Arduino board identifier")
+set(PCSTATS_PORT "COM3"                         CACHE STRING "Serial port used by cmake --install")
+
+find_program(ARDUINO_CLI
+             NAMES arduino-cli
+             HINTS "$ENV{LOCALAPPDATA}/Programs/Arduino IDE/resources/app/lib/backend/resources"
+                   "$ENV{ProgramFiles}/Arduino IDE/resources/app/lib/backend/resources"
+             REQUIRED)
+
+set(SKETCH_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/pc_stats")
+set(BUILD_DIR  "${CMAKE_CURRENT_BINARY_DIR}/sketch")
+
+# Runs on every build; arduino-cli decides what needs recompiling.
+add_custom_target(pc_stats ALL
+                  COMMAND "${ARDUINO_CLI}" compile
+                          --fqbn       "${PCSTATS_FQBN}"
+                          --build-path "${BUILD_DIR}"
+                          "${SKETCH_DIR}"
+                  COMMENT "Compiling pc_stats for ${PCSTATS_FQBN}"
+                  USES_TERMINAL
+                  VERBATIM)
+
+install(CODE "
+    set(ARDUINO_CLI  [==[${ARDUINO_CLI}]==])
+    set(BUILD_DIR    [==[${BUILD_DIR}]==])
+    set(PCSTATS_FQBN [==[${PCSTATS_FQBN}]==])
+    set(PCSTATS_PORT [==[${PCSTATS_PORT}]==])
+    set(SKETCH_DIR   [==[${SKETCH_DIR}]==])
+")
+install(SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/cmake/upload.cmake")
