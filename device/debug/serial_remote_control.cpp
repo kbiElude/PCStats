@@ -122,10 +122,9 @@ void PCStats::Device::Debug::SerialRemoteControl::send_frame(UI::Core::ScreenRen
 {
     send_frame_header();
 
+    // No flush after a frame: it can discard buffered bytes (see write_all).
     in_renderer.capture(in_screen,
                         &SerialRemoteControl::write_frame_chunk);
-
-    Serial.flush();
 }
 
 void PCStats::Device::Debug::SerialRemoteControl::send_frame_header()
@@ -140,8 +139,6 @@ void PCStats::Device::Debug::SerialRemoteControl::send_panel(UI::Core::ScreenRen
     send_frame_header();
 
     in_renderer.capture_panel(&SerialRemoteControl::write_frame_chunk);
-
-    Serial.flush();
 }
 
 void PCStats::Device::Debug::SerialRemoteControl::send_render_time(const uint32_t in_render_us)
@@ -161,28 +158,32 @@ void PCStats::Device::Debug::SerialRemoteControl::send_screen_index(const uint32
 void PCStats::Device::Debug::SerialRemoteControl::write_all(const uint8_t* in_data_ptr,
                                                             const size_t   in_n_bytes)
 {
-    constexpr size_t   N_MAX_BYTES_PER_WRITE = 512;
-    constexpr uint32_t STALL_TIMEOUT_MS      = 2000;
+    constexpr uint32_t STALL_TIMEOUT_MS = 2000;
 
     uint32_t last_progress_ms = millis();
     size_t   n_written_bytes  = 0;
 
-    // USB accepts partial writes; give up if the host stops reading.
+    // Never write more than there is room for: while USB momentarily looks unplugged (seen during Wi-Fi
+    // activity), write() discards the excess yet reports it as sent. Give up if the host stops reading.
     while (n_written_bytes             <  in_n_bytes       &&
            millis() - last_progress_ms <  STALL_TIMEOUT_MS)
     {
         const size_t n_left_bytes = in_n_bytes - n_written_bytes;
+        const size_t n_room_bytes = static_cast<size_t>(Serial.availableForWrite() );
 
-        const size_t n_wanted_bytes = (n_left_bytes < N_MAX_BYTES_PER_WRITE) ? n_left_bytes
-                                                                             : N_MAX_BYTES_PER_WRITE;
+        const size_t n_wanted_bytes = (n_left_bytes < n_room_bytes) ? n_left_bytes
+                                                                    : n_room_bytes;
 
-        const size_t n_new_bytes = Serial.write(in_data_ptr + n_written_bytes,
-                                                n_wanted_bytes);
-
-        if (n_new_bytes != 0)
+        if (n_wanted_bytes != 0)
         {
-            last_progress_ms  = millis();
-            n_written_bytes  += n_new_bytes;
+            const size_t n_new_bytes = Serial.write(in_data_ptr + n_written_bytes,
+                                                    n_wanted_bytes);
+
+            if (n_new_bytes != 0)
+            {
+                last_progress_ms  = millis();
+                n_written_bytes  += n_new_bytes;
+            }
         }
     }
 }
