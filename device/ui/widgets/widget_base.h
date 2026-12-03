@@ -19,17 +19,21 @@ namespace PCStats::Device::UI::Widgets
         virtual void           draw_overlay   (UI::Core::IPainter&    in_painter) const;
         const UI::Core::Rect&  get_bounds     ()                                  const;
         virtual UI::Core::Rect get_redraw_rect()                                  const;
+        bool                   is_enabled     ()                                  const;
         bool                   is_pressed     ()                                  const;
         // Only for touches that started on this widget. True if its appearance changed.
         virtual bool on_touch(const UI::Core::TouchEvent& in_event);
         virtual void release ();
-        void         set_top (const int32_t               in_top_y);
+        // A disabled widget takes no touches.
+        void set_enabled(const bool    in_is_enabled);
+        void set_top    (const int32_t in_top_y);
 
     protected:
         virtual void on_activated() = 0;
 
     private:
         UI::Core::Rect m_bounds;
+        bool           m_is_enabled    = true;
         bool           m_is_pressed    = false;
         const int32_t  m_touch_padding;
     };

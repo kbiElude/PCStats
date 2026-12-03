@@ -4,20 +4,38 @@
 
 namespace PCStats::Device::App
 {
-    // Remote screen indices: the network list, then the mockups.
-    static constexpr uint32_t FIRST_MOCKUP_SCREEN_INDEX = 1;
+    // Remote screen indices: the network list, the password window, then the mockups.
+    static constexpr uint32_t NETWORK_LIST_SCREEN_INDEX = 0;
+    static constexpr uint32_t PASSWORD_SCREEN_INDEX     = 1;
+    static constexpr uint32_t FIRST_MOCKUP_SCREEN_INDEX = 2;
 }
 
 PCStats::Device::App::Application::Application()
     :m_mockup_browser         ([this] { open_window(&m_network_list_controller); }),
      m_network_list_controller(m_radio,
-                               [this](const Wifi::WifiNetwork&)
-                               {
-                                   m_mockup_browser.show(Mockup::MockupScreen::PASSWORD);
-                                   open_window          (&m_mockup_browser);
-                               }),
+                               [this](const Wifi::WifiNetwork& in_network) { on_network_chosen(in_network); }),
+     m_password_controller    ([this] { open_window(&m_network_list_controller); },
+                               // Joining is not implemented: the connecting mockup stands in.
+                               [this](const Wifi::WifiNetwork&, const std::string&) { open_mockup(Mockup::MockupScreen::CONNECTING); }),
      m_renderer               (m_font_set)
 {
+}
+
+uint32_t PCStats::Device::App::Application::get_open_screen_index() const
+{
+    uint32_t result = NETWORK_LIST_SCREEN_INDEX;
+
+    if (m_window_ptr == &m_password_controller)
+    {
+        result = PASSWORD_SCREEN_INDEX;
+    }
+    else
+    if (m_window_ptr == &m_mockup_browser)
+    {
+        result = FIRST_MOCKUP_SCREEN_INDEX + static_cast<uint32_t>(m_mockup_browser.get_shown_screen() );
+    }
+
+    return result;
 }
 
 void PCStats::Device::App::Application::handle_remote_command(const Debug::RemoteCommand& in_command)
@@ -35,11 +53,7 @@ void PCStats::Device::App::Application::handle_remote_command(const Debug::Remot
 
         case Debug::RemoteCommandType::QUERY_SCREEN:
         {
-            const bool     is_list      = (m_window_ptr == &m_network_list_controller);
-            const uint32_t mockup_index = static_cast<uint32_t>(m_mockup_browser.get_shown_screen() );
-
-            const uint32_t screen_index = is_list ? 0
-                                                  : FIRST_MOCKUP_SCREEN_INDEX + mockup_index;
+            const uint32_t screen_index = get_open_screen_index();
 
             m_remote_control.send_screen_index(screen_index);
 
@@ -55,18 +69,9 @@ void PCStats::Device::App::Application::handle_remote_command(const Debug::Remot
 
         case Debug::RemoteCommandType::SEND_FRAME:
         {
-            if (in_command.screen_index < FIRST_MOCKUP_SCREEN_INDEX)
-            {
-                m_remote_control.send_frame(m_renderer,
-                                            m_network_list_controller.get_screen() );
-            }
-            else
             if (in_command.screen_index < n_screens)
             {
-                const Mockup::MockupScreen mockup_screen = static_cast<Mockup::MockupScreen>(in_command.screen_index - FIRST_MOCKUP_SCREEN_INDEX);
-
-                m_remote_control.send_frame(m_renderer,
-                                            m_mockup_browser.get_screen(mockup_screen) );
+                send_remote_frame(in_command.screen_index);
             }
 
             break;
@@ -150,24 +155,67 @@ bool PCStats::Device::App::Application::init()
     return m_is_ready;
 }
 
+void PCStats::Device::App::Application::on_network_chosen(const Wifi::WifiNetwork& in_network)
+{
+    if (in_network.is_secured)
+    {
+        m_password_controller.open(in_network);
+        open_window               (&m_password_controller);
+    }
+    else
+    {
+        open_mockup(Mockup::MockupScreen::CONNECTING);
+    }
+}
+
+void PCStats::Device::App::Application::open_mockup(const Mockup::MockupScreen in_screen)
+{
+    m_mockup_browser.show(in_screen);
+    open_window          (&m_mockup_browser);
+}
+
 void PCStats::Device::App::Application::open_window(IWindowController* in_window_ptr)
 {
     // Takes effect in update_display(), once the current touch has been handled.
     m_requested_window_ptr = in_window_ptr;
 }
 
+void PCStats::Device::App::Application::send_remote_frame(const uint32_t in_screen_index)
+{
+    UI::Screens::IScreen* screen_ptr = &m_network_list_controller.get_screen();
+
+    if (in_screen_index == PASSWORD_SCREEN_INDEX)
+    {
+        screen_ptr = &m_password_controller.get_screen();
+    }
+    else
+    if (in_screen_index >= FIRST_MOCKUP_SCREEN_INDEX)
+    {
+        const Mockup::MockupScreen mockup_screen = static_cast<Mockup::MockupScreen>(in_screen_index - FIRST_MOCKUP_SCREEN_INDEX);
+
+        screen_ptr = &m_mockup_browser.get_screen(mockup_screen);
+    }
+
+    m_remote_control.send_frame(m_renderer,
+                                *screen_ptr);
+}
+
 void PCStats::Device::App::Application::show_remote_screen(const uint32_t in_screen_index)
 {
-    if (in_screen_index < FIRST_MOCKUP_SCREEN_INDEX)
+    if (in_screen_index == NETWORK_LIST_SCREEN_INDEX)
     {
         open_window(&m_network_list_controller);
+    }
+    else
+    if (in_screen_index == PASSWORD_SCREEN_INDEX)
+    {
+        open_window(&m_password_controller);
     }
     else
     {
         const Mockup::MockupScreen mockup_screen = static_cast<Mockup::MockupScreen>(in_screen_index - FIRST_MOCKUP_SCREEN_INDEX);
 
-        m_mockup_browser.show(mockup_screen);
-        open_window          (&m_mockup_browser);
+        open_mockup(mockup_screen);
     }
 }
 

@@ -20,6 +20,7 @@ namespace PCStats::Device::UI::Widgets
         void           draw           (UI::Core::IPainter& in_painter) const override;
         void           draw_overlay   (UI::Core::IPainter& in_painter) const override;
         UI::Core::Rect get_redraw_rect()                               const override;
+        void           set_label      (const char*         in_label_ptr);
 
     protected:
         void on_activated() override;
@@ -27,7 +28,7 @@ namespace PCStats::Device::UI::Widgets
     private:
         UI::Core::Rect get_preview_rect() const;
 
-        const std::string m_label;
+        std::string       m_label;
         const ActionFunc  m_on_activated_func;
         const ButtonStyle m_style;
     };

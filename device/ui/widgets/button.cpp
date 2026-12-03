@@ -21,8 +21,15 @@ PCStats::Device::UI::Widgets::Button::Button(const UI::Core::Rect& in_bounds,
 void PCStats::Device::UI::Widgets::Button::draw(UI::Core::IPainter& in_painter) const
 {
     const UI::Core::Point center     = UI::Core::Utils::get_center(get_bounds() );
-    const uint32_t        fill_color = is_pressed() ? m_style.pressed_fill_color
+    uint32_t              fill_color = is_pressed() ? m_style.pressed_fill_color
                                                     : m_style.fill_color;
+    uint32_t              text_color = m_style.text_color;
+
+    if (is_enabled() == false)
+    {
+        fill_color = UI::Core::Theme::COLOR_SURFACE;
+        text_color = UI::Core::Theme::COLOR_TEXT_DIM;
+    }
 
     in_painter.fill_round_rect(get_bounds(),
                                UI::Core::Theme::CORNER_RADIUS,
@@ -31,7 +38,7 @@ void PCStats::Device::UI::Widgets::Button::draw(UI::Core::IPainter& in_painter) 
                                center,
                                m_style.label_size,
                                UI::Core::TextAlign::CENTER,
-                               m_style.text_color);
+                               text_color);
 }
 
 void PCStats::Device::UI::Widgets::Button::draw_overlay(UI::Core::IPainter& in_painter) const
@@ -56,7 +63,7 @@ void PCStats::Device::UI::Widgets::Button::draw_overlay(UI::Core::IPainter& in_p
 PCStats::Device::UI::Core::Rect PCStats::Device::UI::Widgets::Button::get_preview_rect() const
 {
     constexpr int32_t GAP    = 2;
-    constexpr int32_t HEIGHT = 49;
+    constexpr int32_t HEIGHT = 44;
     constexpr int32_t WIDTH  = 48;
 
     const UI::Core::Point center = UI::Core::Utils::get_center(get_bounds() );
@@ -89,4 +96,9 @@ PCStats::Device::UI::Core::Rect PCStats::Device::UI::Widgets::Button::get_redraw
 void PCStats::Device::UI::Widgets::Button::on_activated()
 {
     m_on_activated_func();
+}
+
+void PCStats::Device::UI::Widgets::Button::set_label(const char* in_label_ptr)
+{
+    m_label = in_label_ptr;
 }

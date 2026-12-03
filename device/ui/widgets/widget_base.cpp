@@ -16,7 +16,11 @@ bool PCStats::Device::UI::Widgets::WidgetBase::contains(const UI::Core::Point& i
     const UI::Core::Rect touch_rect = UI::Core::Utils::expand_rect(m_bounds,
                                                                    m_touch_padding);
 
-    return UI::Core::Utils::contains(touch_rect, in_point);
+    const bool is_inside = UI::Core::Utils::contains(touch_rect,
+                                                     in_point);
+
+    return m_is_enabled &&
+           is_inside;
 }
 
 void PCStats::Device::UI::Widgets::WidgetBase::draw_overlay(UI::Core::IPainter&) const
@@ -31,6 +35,11 @@ const PCStats::Device::UI::Core::Rect& PCStats::Device::UI::Widgets::WidgetBase:
 PCStats::Device::UI::Core::Rect PCStats::Device::UI::Widgets::WidgetBase::get_redraw_rect() const
 {
     return m_bounds;
+}
+
+bool PCStats::Device::UI::Widgets::WidgetBase::is_enabled() const
+{
+    return m_is_enabled;
 }
 
 bool PCStats::Device::UI::Widgets::WidgetBase::is_pressed() const
@@ -83,6 +92,16 @@ bool PCStats::Device::UI::Widgets::WidgetBase::on_touch(const UI::Core::TouchEve
 void PCStats::Device::UI::Widgets::WidgetBase::release()
 {
     m_is_pressed = false;
+}
+
+void PCStats::Device::UI::Widgets::WidgetBase::set_enabled(const bool in_is_enabled)
+{
+    m_is_enabled = in_is_enabled;
+
+    if (in_is_enabled == false)
+    {
+        m_is_pressed = false;
+    }
 }
 
 void PCStats::Device::UI::Widgets::WidgetBase::set_top(const int32_t in_top_y)

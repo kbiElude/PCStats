@@ -24,14 +24,20 @@ add_executable(DeviceTests
                "${DEVICE_DIR}/ui/core/utils.cpp"
                "${DEVICE_DIR}/ui/screens/screen_base.cpp"
                "${DEVICE_DIR}/ui/widgets/button.cpp"
+               "${DEVICE_DIR}/ui/widgets/keyboard.cpp"
+               "${DEVICE_DIR}/ui/widgets/keyboard_state.cpp"
                "${DEVICE_DIR}/ui/widgets/network_row.cpp"
                "${DEVICE_DIR}/ui/widgets/scroll_list.cpp"
                "${DEVICE_DIR}/ui/widgets/widget_base.cpp"
                "${DEVICE_DIR}/wifi/ui_controllers/network_list_controller.cpp"
+               "${DEVICE_DIR}/wifi/ui_controllers/password_controller.cpp"
                "${DEVICE_DIR}/wifi/ui_views/network_list_view.cpp"
+               "${DEVICE_DIR}/wifi/ui_views/password_view.cpp"
                "${DEVICE_DIR}/wifi/wifi_scanner.cpp"
                test_fit_text.cpp
+               test_keyboard.cpp
                test_network_list_controller.cpp
+               test_password_controller.cpp
                test_screen_base.cpp
                test_scroll_list.cpp
                test_touch_gesture_recognizer.cpp
