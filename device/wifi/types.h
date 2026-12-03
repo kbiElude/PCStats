@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-namespace PCStats::Device::Net
+namespace PCStats::Device::Wifi
 {
     enum class WifiScanState
     {

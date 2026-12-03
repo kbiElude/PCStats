@@ -2,7 +2,7 @@
 
 #include "types.h"
 
-namespace PCStats::Device::Net
+namespace PCStats::Device::Wifi
 {
     class IWifiRadio
     {

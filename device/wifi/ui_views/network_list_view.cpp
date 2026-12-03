@@ -2,18 +2,18 @@
 
 #include <memory>
 
-#include "../ui/core/theme.h"
-#include "../ui/core/utils.h"
-#include "../ui/widgets/network_row.h"
+#include "../../ui/core/theme.h"
+#include "../../ui/core/utils.h"
+#include "../../ui/widgets/network_row.h"
 
-namespace PCStats::Device::WifiSetup
+namespace PCStats::Device::Wifi::UIViews
 {
     static constexpr int32_t RESCAN_HEIGHT  = 32;
     static constexpr int32_t RESCAN_PADDING = 4;
     static constexpr int32_t RESCAN_WIDTH   = 80;
 }
 
-PCStats::Device::WifiSetup::NetworkListView::NetworkListView(INetworkListViewListener& in_listener)
+PCStats::Device::Wifi::UIViews::NetworkListView::NetworkListView(INetworkListViewListener& in_listener)
     :m_list         (make_list_rect() ),
      m_listener     (in_listener),
      m_rescan_button(UI::Core::Utils::make_rect(UI::Core::Theme::SCREEN_WIDTH - RESCAN_WIDTH - 8,
@@ -33,7 +33,7 @@ PCStats::Device::WifiSetup::NetworkListView::NetworkListView(INetworkListViewLis
     add_widget(&m_rescan_button);
 }
 
-void PCStats::Device::WifiSetup::NetworkListView::draw_content(UI::Core::IPainter& in_painter) const
+void PCStats::Device::Wifi::UIViews::NetworkListView::draw_content(UI::Core::IPainter& in_painter) const
 {
     const UI::Core::Point title_anchor = UI::Core::Utils::make_point(UI::Core::Theme::MARGIN,
                                                                      UI::Core::Theme::HEADER_HEIGHT / 2);
@@ -56,7 +56,7 @@ void PCStats::Device::WifiSetup::NetworkListView::draw_content(UI::Core::IPainte
     }
 }
 
-uint32_t PCStats::Device::WifiSetup::NetworkListView::get_n_signal_bars(const int32_t in_rssi_dbm)
+uint32_t PCStats::Device::Wifi::UIViews::NetworkListView::get_n_signal_bars(const int32_t in_rssi_dbm)
 {
     constexpr int32_t FOUR_BARS_DBM  = -55;
     constexpr int32_t THREE_BARS_DBM = -67;
@@ -82,7 +82,7 @@ uint32_t PCStats::Device::WifiSetup::NetworkListView::get_n_signal_bars(const in
     return result;
 }
 
-PCStats::Device::UI::Core::Rect PCStats::Device::WifiSetup::NetworkListView::make_list_rect()
+PCStats::Device::UI::Core::Rect PCStats::Device::Wifi::UIViews::NetworkListView::make_list_rect()
 {
     return UI::Core::Utils::make_rect(0,
                                       UI::Core::Theme::HEADER_HEIGHT,
@@ -90,20 +90,20 @@ PCStats::Device::UI::Core::Rect PCStats::Device::WifiSetup::NetworkListView::mak
                                       UI::Core::Theme::SCREEN_HEIGHT - UI::Core::Theme::HEADER_HEIGHT);
 }
 
-void PCStats::Device::WifiSetup::NetworkListView::show_message(const char* in_message_ptr)
+void PCStats::Device::Wifi::UIViews::NetworkListView::show_message(const char* in_message_ptr)
 {
     m_message_ptr = in_message_ptr;
 
     invalidate(m_list.get_bounds() );
 }
 
-void PCStats::Device::WifiSetup::NetworkListView::show_networks(const Net::WifiNetworkVec& in_network_vec)
+void PCStats::Device::Wifi::UIViews::NetworkListView::show_networks(const Wifi::WifiNetworkVec& in_network_vec)
 {
     uint32_t network_index = 0;
 
     m_list.clear_items();
 
-    for (const Net::WifiNetwork& network : in_network_vec)
+    for (const Wifi::WifiNetwork& network : in_network_vec)
     {
         UI::Widgets::NetworkRowContent content;
 
@@ -129,14 +129,14 @@ void PCStats::Device::WifiSetup::NetworkListView::show_networks(const Net::WifiN
                                         : nullptr);
 }
 
-void PCStats::Device::WifiSetup::NetworkListView::show_scan_failure()
+void PCStats::Device::Wifi::UIViews::NetworkListView::show_scan_failure()
 {
     m_list.clear_items();
 
     show_message("Scan failed. Tap Rescan.");
 }
 
-void PCStats::Device::WifiSetup::NetworkListView::show_scanning()
+void PCStats::Device::Wifi::UIViews::NetworkListView::show_scanning()
 {
     m_list.clear_items();
 

@@ -1,12 +1,12 @@
 #pragma once
 
-#include "../net/types.h"
-#include "../ui/screens/screen_base.h"
-#include "../ui/widgets/button.h"
-#include "../ui/widgets/scroll_list.h"
+#include "../types.h"
+#include "../../ui/screens/screen_base.h"
+#include "../../ui/widgets/button.h"
+#include "../../ui/widgets/scroll_list.h"
 #include "i_network_list_view_listener.h"
 
-namespace PCStats::Device::WifiSetup
+namespace PCStats::Device::Wifi::UIViews
 {
     // Draws the network list window and reports what the user asks for.
     class NetworkListView : public UI::Screens::ScreenBase
@@ -14,7 +14,7 @@ namespace PCStats::Device::WifiSetup
     public:
         explicit NetworkListView(INetworkListViewListener& in_listener);
 
-        void show_networks    (const Net::WifiNetworkVec& in_network_vec);
+        void show_networks    (const Wifi::WifiNetworkVec& in_network_vec);
         void show_scan_failure();
         void show_scanning    ();
 

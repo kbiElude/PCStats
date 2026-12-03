@@ -18,7 +18,6 @@ FetchContent_MakeAvailable(googletest)
 set(DEVICE_DIR "${PROJECT_SOURCE_DIR}/device")
 
 add_executable(DeviceTests
-               "${DEVICE_DIR}/net/wifi_scanner.cpp"
                "${DEVICE_DIR}/ui/core/dirty_region_list.cpp"
                "${DEVICE_DIR}/ui/core/theme.cpp"
                "${DEVICE_DIR}/ui/core/touch_gesture_recognizer.cpp"
@@ -28,8 +27,9 @@ add_executable(DeviceTests
                "${DEVICE_DIR}/ui/widgets/network_row.cpp"
                "${DEVICE_DIR}/ui/widgets/scroll_list.cpp"
                "${DEVICE_DIR}/ui/widgets/widget_base.cpp"
-               "${DEVICE_DIR}/wifi_setup/network_list_controller.cpp"
-               "${DEVICE_DIR}/wifi_setup/network_list_view.cpp"
+               "${DEVICE_DIR}/wifi/ui_controllers/network_list_controller.cpp"
+               "${DEVICE_DIR}/wifi/ui_views/network_list_view.cpp"
+               "${DEVICE_DIR}/wifi/wifi_scanner.cpp"
                test_fit_text.cpp
                test_network_list_controller.cpp
                test_screen_base.cpp

@@ -2,22 +2,22 @@
 
 #include <algorithm>
 
-PCStats::Device::Net::WifiScanner::WifiScanner(IWifiRadio& in_radio)
+PCStats::Device::Wifi::WifiScanner::WifiScanner(IWifiRadio& in_radio)
     :m_radio(in_radio)
 {
 }
 
-const PCStats::Device::Net::WifiNetworkVec& PCStats::Device::Net::WifiScanner::get_networks() const
+const PCStats::Device::Wifi::WifiNetworkVec& PCStats::Device::Wifi::WifiScanner::get_networks() const
 {
     return m_network_vec;
 }
 
-PCStats::Device::Net::WifiScanState PCStats::Device::Net::WifiScanner::get_state() const
+PCStats::Device::Wifi::WifiScanState PCStats::Device::Wifi::WifiScanner::get_state() const
 {
     return m_state;
 }
 
-PCStats::Device::Net::WifiNetworkVec PCStats::Device::Net::WifiScanner::merge_and_sort(const WifiNetworkVec& in_heard_vec)
+PCStats::Device::Wifi::WifiNetworkVec PCStats::Device::Wifi::WifiScanner::merge_and_sort(const WifiNetworkVec& in_heard_vec)
 {
     WifiNetworkVec result;
     WifiNetworkVec sorted_vec = in_heard_vec;
@@ -54,7 +54,7 @@ PCStats::Device::Net::WifiNetworkVec PCStats::Device::Net::WifiScanner::merge_an
     return result;
 }
 
-void PCStats::Device::Net::WifiScanner::start()
+void PCStats::Device::Wifi::WifiScanner::start()
 {
     if (m_state != WifiScanState::RUNNING)
     {
@@ -67,7 +67,7 @@ void PCStats::Device::Net::WifiScanner::start()
     }
 }
 
-bool PCStats::Device::Net::WifiScanner::tick()
+bool PCStats::Device::Wifi::WifiScanner::tick()
 {
     bool result = false;
 

@@ -1,19 +1,19 @@
 #pragma once
 
-#include "../app/i_window_controller.h"
-#include "../net/wifi_scanner.h"
-#include "i_network_list_view_listener.h"
-#include "network_list_view.h"
+#include "../../app/i_window_controller.h"
+#include "../ui_views/i_network_list_view_listener.h"
+#include "../ui_views/network_list_view.h"
+#include "../wifi_scanner.h"
 #include "types.h"
 
-namespace PCStats::Device::WifiSetup
+namespace PCStats::Device::Wifi::UIControllers
 {
     // Drives the network list window: scans when asked to, or when opened without a list, and passes on the chosen network.
     class NetworkListController : public App::IWindowController,
-                                  public INetworkListViewListener
+                                  public UIViews::INetworkListViewListener
     {
     public:
-        NetworkListController(Net::IWifiRadio&         in_radio,
+        NetworkListController(Wifi::IWifiRadio&        in_radio,
                               const NetworkChosenFunc& in_on_network_chosen_func);
 
         UI::Screens::IScreen& get_screen         ()                                override;
@@ -25,8 +25,8 @@ namespace PCStats::Device::WifiSetup
     private:
         void show_scan_state();
 
-        const NetworkChosenFunc m_on_network_chosen_func;
-        Net::WifiScanner        m_scanner;
-        NetworkListView         m_view;
+        const NetworkChosenFunc  m_on_network_chosen_func;
+        Wifi::WifiScanner        m_scanner;
+        UIViews::NetworkListView m_view;
     };
 }

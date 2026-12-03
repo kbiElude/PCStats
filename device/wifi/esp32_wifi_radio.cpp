@@ -2,7 +2,7 @@
 
 #include <WiFi.h>
 
-PCStats::Device::Net::WifiScanState PCStats::Device::Net::Esp32WifiRadio::poll_scan(WifiNetworkVec* out_network_vec_ptr)
+PCStats::Device::Wifi::WifiScanState PCStats::Device::Wifi::Esp32WifiRadio::poll_scan(WifiNetworkVec* out_network_vec_ptr)
 {
     const int16_t n_found = WiFi.scanComplete();
     WifiScanState result  = WifiScanState::RUNNING;
@@ -35,7 +35,7 @@ PCStats::Device::Net::WifiScanState PCStats::Device::Net::Esp32WifiRadio::poll_s
     return result;
 }
 
-bool PCStats::Device::Net::Esp32WifiRadio::start_scan()
+bool PCStats::Device::Wifi::Esp32WifiRadio::start_scan()
 {
     bool result = false;
 

@@ -2,7 +2,7 @@
 
 #include "i_wifi_radio.h"
 
-namespace PCStats::Device::Net
+namespace PCStats::Device::Wifi
 {
     class Esp32WifiRadio : public IWifiRadio
     {

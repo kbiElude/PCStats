@@ -3,7 +3,7 @@
 #include "i_wifi_radio.h"
 #include "types.h"
 
-namespace PCStats::Device::Net
+namespace PCStats::Device::Wifi
 {
     // Scans without blocking and lists each network name once, strongest first.
     class WifiScanner

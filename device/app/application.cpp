@@ -11,7 +11,7 @@ namespace PCStats::Device::App
 PCStats::Device::App::Application::Application()
     :m_mockup_browser         ([this] { open_window(&m_network_list_controller); }),
      m_network_list_controller(m_radio,
-                               [this](const Net::WifiNetwork&)
+                               [this](const Wifi::WifiNetwork&)
                                {
                                    m_mockup_browser.show(Mockup::MockupScreen::PASSWORD);
                                    open_window          (&m_mockup_browser);

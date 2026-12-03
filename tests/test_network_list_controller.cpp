@@ -4,11 +4,10 @@
 
 #include "fake_wifi_radio.h"
 #include "ui/core/utils.h"
-#include "wifi_setup/network_list_controller.h"
+#include "wifi/ui_controllers/network_list_controller.h"
 
-namespace Core      = PCStats::Device::UI::Core;
-namespace Net       = PCStats::Device::Net;
-namespace WifiSetup = PCStats::Device::WifiSetup;
+namespace Core = PCStats::Device::UI::Core;
+namespace Wifi = PCStats::Device::Wifi;
 
 namespace
 {
@@ -17,7 +16,7 @@ namespace
     {
         ControllerFixture()
             :controller(radio,
-                        [this](const Net::WifiNetwork& in_network) { chosen_name = in_network.name; })
+                        [this](const Wifi::WifiNetwork& in_network) { chosen_name = in_network.name; })
         {
         }
 
@@ -48,7 +47,7 @@ namespace
 
         FakeWifiRadio                    radio;
         std::string                      chosen_name;
-        WifiSetup::NetworkListController controller;
+        Wifi::UIControllers::NetworkListController controller;
     };
 }
 
@@ -65,7 +64,7 @@ TEST(NetworkListController, ScansWhenOpenedAndRedrawsWhenTheScanEnds)
 
     EXPECT_FALSE(fixture.has_changes() );
 
-    fixture.radio.state = Net::WifiScanState::SUCCEEDED;
+    fixture.radio.state = Wifi::WifiScanState::SUCCEEDED;
 
     fixture.controller.tick(0);
 
@@ -78,7 +77,7 @@ TEST(NetworkListController, TappedRowChoosesTheNetworkShownThere)
 
     fixture.radio.hear("Weak",   -80);
     fixture.radio.hear("Strong", -40);
-    fixture.radio.state = Net::WifiScanState::SUCCEEDED;
+    fixture.radio.state = Wifi::WifiScanState::SUCCEEDED;
 
     fixture.controller.on_enter();
     fixture.controller.tick    (0);
@@ -105,7 +104,7 @@ TEST(NetworkListController, ReopeningKeepsTheListAndItsScrollPosition)
         fixture.radio.hear(name.c_str(), -40 - n_network);
     }
 
-    fixture.radio.state = Net::WifiScanState::SUCCEEDED;
+    fixture.radio.state = Wifi::WifiScanState::SUCCEEDED;
 
     fixture.controller.on_enter();
     fixture.controller.tick    (0);
@@ -136,7 +135,7 @@ TEST(NetworkListController, ReopeningScansWhenThereIsNothingToShow)
 {
     ControllerFixture fixture;
 
-    fixture.radio.state = Net::WifiScanState::SUCCEEDED;
+    fixture.radio.state = Wifi::WifiScanState::SUCCEEDED;
 
     fixture.controller.on_enter();
     fixture.controller.tick    (0);
@@ -144,7 +143,7 @@ TEST(NetworkListController, ReopeningScansWhenThereIsNothingToShow)
 
     EXPECT_EQ(fixture.radio.n_scans_started, 2);
 
-    fixture.radio.state = Net::WifiScanState::FAILED;
+    fixture.radio.state = Wifi::WifiScanState::FAILED;
 
     fixture.controller.tick    (0);
     fixture.controller.on_enter();
@@ -161,7 +160,7 @@ TEST(NetworkListController, RescanButtonScansAgainOnlyWhenIdle)
 
     EXPECT_EQ(fixture.radio.n_scans_started, 1);
 
-    fixture.radio.state = Net::WifiScanState::FAILED;
+    fixture.radio.state = Wifi::WifiScanState::FAILED;
 
     fixture.controller.tick(0);
     fixture.tap            (270, 20);

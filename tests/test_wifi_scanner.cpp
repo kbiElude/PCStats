@@ -1,20 +1,20 @@
 #include <gtest/gtest.h>
 
 #include "fake_wifi_radio.h"
-#include "net/wifi_scanner.h"
+#include "wifi/wifi_scanner.h"
 
-namespace Net = PCStats::Device::Net;
+namespace Wifi = PCStats::Device::Wifi;
 
 TEST(WifiScanner, ListsEachNameOnceStrongestFirstWithoutHiddenOnes)
 {
     FakeWifiRadio    radio;
-    Net::WifiScanner scanner(radio);
+    Wifi::WifiScanner scanner(radio);
 
     radio.hear("Far",  -85);
     radio.hear("Home", -70);
     radio.hear("",     -30);
     radio.hear("Home", -45);
-    radio.state = Net::WifiScanState::SUCCEEDED;
+    radio.state = Wifi::WifiScanState::SUCCEEDED;
 
     scanner.start();
 
@@ -28,11 +28,11 @@ TEST(WifiScanner, ListsEachNameOnceStrongestFirstWithoutHiddenOnes)
 TEST(WifiScanner, ReportsAScanThatCannotStart)
 {
     FakeWifiRadio    radio;
-    Net::WifiScanner scanner(radio);
+    Wifi::WifiScanner scanner(radio);
 
     radio.can_start = false;
 
     scanner.start();
 
-    EXPECT_EQ(scanner.get_state(), Net::WifiScanState::FAILED);
+    EXPECT_EQ(scanner.get_state(), Wifi::WifiScanState::FAILED);
 }

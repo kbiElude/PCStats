@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace PCStats::Device::WifiSetup
+namespace PCStats::Device::Wifi::UIViews
 {
     // What the user can ask of the network list.
     class INetworkListViewListener
