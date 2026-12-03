@@ -21,7 +21,10 @@ void PCStats::Device::UI::Screens::ScreenBase::draw(UI::Core::IPainter& in_paint
 
     for (const UI::Widgets::WidgetBase* widget_ptr : m_widget_ptr_vec)
     {
-        widget_ptr->draw(in_painter);
+        if (widget_ptr->is_visible() )
+        {
+            widget_ptr->draw(in_painter);
+        }
     }
 
     // Last, so that it covers the neighbouring widgets.

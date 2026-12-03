@@ -20,6 +20,7 @@ bool PCStats::Device::UI::Widgets::WidgetBase::contains(const UI::Core::Point& i
                                                      in_point);
 
     return m_is_enabled &&
+           m_is_visible &&
            is_inside;
 }
 
@@ -45,6 +46,11 @@ bool PCStats::Device::UI::Widgets::WidgetBase::is_enabled() const
 bool PCStats::Device::UI::Widgets::WidgetBase::is_pressed() const
 {
     return m_is_pressed;
+}
+
+bool PCStats::Device::UI::Widgets::WidgetBase::is_visible() const
+{
+    return m_is_visible;
 }
 
 bool PCStats::Device::UI::Widgets::WidgetBase::on_touch(const UI::Core::TouchEvent& in_event)
@@ -107,4 +113,14 @@ void PCStats::Device::UI::Widgets::WidgetBase::set_enabled(const bool in_is_enab
 void PCStats::Device::UI::Widgets::WidgetBase::set_top(const int32_t in_top_y)
 {
     m_bounds.y = in_top_y;
+}
+
+void PCStats::Device::UI::Widgets::WidgetBase::set_visible(const bool in_is_visible)
+{
+    m_is_visible = in_is_visible;
+
+    if (in_is_visible == false)
+    {
+        m_is_pressed = false;
+    }
 }

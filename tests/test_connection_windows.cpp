@@ -1,0 +1,137 @@
+#include <gtest/gtest.h>
+
+#include <string>
+
+#include "fake_wifi_credential_store.h"
+#include "fake_wifi_radio.h"
+#include "text_recording_painter.h"
+#include "wifi/ui_controllers/connecting_controller.h"
+#include "wifi/ui_controllers/connection_result_controller.h"
+
+namespace Wifi = PCStats::Device::Wifi;
+
+namespace
+{
+    struct ConnectingFixture
+    {
+        ConnectingFixture()
+            :controller(radio,
+                        store,
+                        [this] { n_cancels++; },
+                        [this](const Wifi::WifiConnectionOutcome& in_outcome) { outcome = in_outcome; n_ends++; })
+        {
+            controller.open    ({"Home", "password"});
+            controller.on_enter();
+        }
+
+        FakeWifiRadio                             radio;
+        FakeWifiCredentialStore                   store;
+        int                                       n_cancels  = 0;
+        int                                       n_ends     = 0;
+        Wifi::WifiConnectionOutcome               outcome;
+        Wifi::UIControllers::ConnectingController controller;
+    };
+
+    struct ResultFixture
+    {
+        ResultFixture()
+            :controller([this] { n_changes++; },
+                        [this](const Wifi::WifiCredentials&) { n_edits++; },
+                        [this](const Wifi::WifiCredentials&) { n_retries++; })
+        {
+        }
+
+        void open(const Wifi::WifiFailureReason in_reason,
+                  const char*                   in_password_ptr)
+        {
+            Wifi::WifiConnectionOutcome outcome;
+
+            outcome.credentials         = {"Home", in_password_ptr};
+            outcome.info.failure_reason = in_reason;
+
+            controller.open    (outcome);
+            controller.on_enter();
+        }
+
+        bool shows(const std::string& in_text)
+        {
+            TextRecordingPainter painter;
+
+            controller.get_screen().draw(painter);
+
+            return painter.has_text(in_text);
+        }
+
+        int                                             n_changes = 0;
+        int                                             n_edits   = 0;
+        int                                             n_retries = 0;
+        Wifi::UIControllers::ConnectionResultController controller;
+    };
+}
+
+TEST(ConnectingController, RemembersANetworkThatWorked)
+{
+    ConnectingFixture fixture;
+
+    fixture.controller.tick(0);
+
+    fixture.radio.connection_state = Wifi::WifiConnectionState::CONNECTED;
+
+    fixture.controller.tick(100);
+    fixture.controller.tick(200);
+
+    EXPECT_EQ  (fixture.n_ends,         1);
+    EXPECT_TRUE(fixture.outcome.is_connected);
+    EXPECT_EQ  (fixture.store.n_saves,  1);
+    EXPECT_EQ  (fixture.store.saved.name, "Home");
+}
+
+TEST(ConnectingController, RemembersNothingAfterAFailure)
+{
+    ConnectingFixture fixture;
+
+    fixture.controller.tick(0);
+    fixture.controller.tick(15000);
+
+    EXPECT_EQ   (fixture.n_ends,        1);
+    EXPECT_FALSE(fixture.outcome.is_connected);
+    EXPECT_EQ   (fixture.store.n_saves, 0);
+}
+
+TEST(ConnectingController, CancelAbandonsTheAttempt)
+{
+    ConnectingFixture fixture;
+
+    fixture.controller.tick               (0);
+    fixture.controller.on_cancel_requested();
+    fixture.controller.tick               (15000);
+
+    EXPECT_EQ(fixture.n_cancels,           1);
+    EXPECT_EQ(fixture.n_ends,              0);
+    EXPECT_EQ(fixture.radio.n_disconnects, 1);
+}
+
+TEST(ConnectionResultController, OffersToEditAWrongPassword)
+{
+    ResultFixture fixture;
+
+    fixture.open                          (Wifi::WifiFailureReason::AUTHENTICATION, "password");
+    EXPECT_TRUE                           (fixture.shows("Edit password") );
+    fixture.controller.on_remedy_requested();
+
+    EXPECT_EQ(fixture.n_edits,   1);
+    EXPECT_EQ(fixture.n_retries, 0);
+}
+
+TEST(ConnectionResultController, OffersToRetryOtherwise)
+{
+    ResultFixture fixture;
+
+    fixture.open                          (Wifi::WifiFailureReason::NETWORK_NOT_FOUND, "password");
+    EXPECT_TRUE                           (fixture.shows("Retry") );
+    fixture.controller.on_remedy_requested();
+    fixture.open                          (Wifi::WifiFailureReason::AUTHENTICATION, "");
+
+    EXPECT_TRUE(fixture.shows("Retry") );
+    EXPECT_EQ  (fixture.n_retries, 1);
+}

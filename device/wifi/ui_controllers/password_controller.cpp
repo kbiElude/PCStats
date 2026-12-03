@@ -150,6 +150,13 @@ void PCStats::Device::Wifi::UIControllers::PasswordController::open(const Wifi::
     m_network = in_network;
 }
 
+void PCStats::Device::Wifi::UIControllers::PasswordController::open_with_password(const Wifi::WifiCredentials& in_credentials)
+{
+    m_network.is_secured = true;
+    m_network.name       = in_credentials.name;
+    m_password           = in_credentials.password;
+}
+
 void PCStats::Device::Wifi::UIControllers::PasswordController::show_keyboard()
 {
     const UI::Widgets::KeyboardLayer layer = m_keyboard_state.get_layer();

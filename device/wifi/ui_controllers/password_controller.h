@@ -30,7 +30,9 @@ namespace PCStats::Device::Wifi::UIControllers
         void                  on_visibility_toggled()                        override;
         // Names the network of the next opening; what was typed is kept for the same network.
         void open(const Wifi::WifiNetwork& in_network);
-        void tick(const uint32_t           in_now_ms) override;
+        // The same, with the password already typed.
+        void open_with_password(const Wifi::WifiCredentials& in_credentials);
+        void tick              (const uint32_t               in_now_ms) override;
 
     private:
         bool        is_joinable    () const;

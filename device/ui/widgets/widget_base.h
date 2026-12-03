@@ -21,12 +21,15 @@ namespace PCStats::Device::UI::Widgets
         virtual UI::Core::Rect get_redraw_rect()                                  const;
         bool                   is_enabled     ()                                  const;
         bool                   is_pressed     ()                                  const;
+        bool                   is_visible     ()                                  const;
         // Only for touches that started on this widget. True if its appearance changed.
         virtual bool on_touch(const UI::Core::TouchEvent& in_event);
         virtual void release ();
         // A disabled widget takes no touches.
         void set_enabled(const bool    in_is_enabled);
         void set_top    (const int32_t in_top_y);
+        // A hidden widget is not drawn and takes no touches.
+        void set_visible(const bool in_is_visible);
 
     protected:
         virtual void on_activated() = 0;
@@ -35,6 +38,7 @@ namespace PCStats::Device::UI::Widgets
         UI::Core::Rect m_bounds;
         bool           m_is_enabled    = true;
         bool           m_is_pressed    = false;
+        bool           m_is_visible    = true;
         const int32_t  m_touch_padding;
     };
 }

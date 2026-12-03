@@ -9,9 +9,15 @@ namespace PCStats::Device::Wifi
     public:
         virtual ~IWifiRadio() = default;
 
+        // Starts one connection attempt, dropping any connection; does not wait for it.
+        virtual bool connect(const WifiCredentials& in_credentials) = 0;
+        // Also abandons an attempt.
+        virtual void disconnect() = 0;
+        // CONNECTING until the attempt succeeds or fails; the info is filled in for either.
+        virtual WifiConnectionState poll_connection(WifiConnectionInfo* out_info_ptr) = 0;
         // The state of the started scan; the networks, as heard, are filled in once it has succeeded.
-        virtual WifiScanState poll_scan (WifiNetworkVec* out_network_vec_ptr) = 0;
+        virtual WifiScanState poll_scan(WifiNetworkVec* out_network_vec_ptr) = 0;
         // Does not wait for the scan.
-        virtual bool          start_scan()                                    = 0;
+        virtual bool start_scan() = 0;
     };
 }
