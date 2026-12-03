@@ -7,6 +7,11 @@ PCStats::Device::UI::Core::CanvasPainter::CanvasPainter(M5Canvas&      in_canvas
 {
 }
 
+void PCStats::Device::UI::Core::CanvasPainter::clear_clip()
+{
+    m_canvas.clearClipRect();
+}
+
 void PCStats::Device::UI::Core::CanvasPainter::draw_text(const char*     in_text_ptr,
                                                          const Point&    in_anchor,
                                                          const FontSize  in_size,
@@ -109,6 +114,16 @@ void PCStats::Device::UI::Core::CanvasPainter::select_font(const FontSize in_siz
     const lgfx::IFont* font_ptr = m_font_set.get_font_ptr(in_size);
 
     m_canvas.setFont(font_ptr);
+}
+
+void PCStats::Device::UI::Core::CanvasPainter::set_clip(const Rect& in_rect)
+{
+    const int32_t y = in_rect.y - m_origin_y;
+
+    m_canvas.setClipRect(in_rect.x,
+                         y,
+                         in_rect.width,
+                         in_rect.height);
 }
 
 void PCStats::Device::UI::Core::CanvasPainter::set_origin_y(const int32_t in_origin_y)

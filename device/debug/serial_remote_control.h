@@ -9,7 +9,7 @@
 namespace PCStats::Device::Debug
 {
     // Line commands over USB for screenshots and simulated touches (see tools/remote_control.py):
-    // "Q", "G <screen>", "F <screen>", "C", "D <x> <y>", "U".
+    // "Q", "T", "G <screen>", "F <screen>", "C", "D <x> <y>", "U".
     class SerialRemoteControl
     {
     public:
@@ -17,6 +17,7 @@ namespace PCStats::Device::Debug
         void send_frame       (UI::Core::ScreenRenderer&   in_renderer,
                                const UI::Screens::IScreen& in_screen);
         void send_panel       (UI::Core::ScreenRenderer&   in_renderer);
+        void send_render_time (const uint32_t              in_render_us);
         void send_screen_index(const uint32_t              in_screen_index);
 
     private:

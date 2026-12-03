@@ -14,6 +14,7 @@ namespace PCStats::Device::UI::Core
         CanvasPainter(M5Canvas&      in_canvas,
                       const FontSet& in_font_set);
 
+        void    clear_clip     ()                        override;
         void    draw_text      (const char*     in_text_ptr,
                                 const Point&    in_anchor,
                                 const FontSize  in_size,
@@ -29,6 +30,7 @@ namespace PCStats::Device::UI::Core
                                 const uint32_t  in_color) override;
         int32_t get_text_width (const char*     in_text_ptr,
                                 const FontSize  in_size) override;
+        void    set_clip       (const Rect&     in_rect) override;
         void    set_origin_y   (const int32_t   in_origin_y);
 
     private:

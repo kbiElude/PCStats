@@ -26,6 +26,41 @@ PCStats::Device::UI::Core::Rect PCStats::Device::UI::Core::Utils::expand_rect(co
     return result;
 }
 
+std::string PCStats::Device::UI::Core::Utils::fit_text(IPainter&          in_painter,
+                                                       const std::string& in_text,
+                                                       const FontSize     in_size,
+                                                       const int32_t      in_max_width)
+{
+    static const char* const ELLIPSIS_PTR = "…";
+
+    size_t      n_kept_bytes = in_text.size();
+    std::string result       = in_text;
+    int32_t     width        = 0;
+
+    width = in_painter.get_text_width(result.c_str(),
+                                      in_size);
+
+    while (width        > in_max_width &&
+           n_kept_bytes > 0)
+    {
+        // Drop one whole character: its continuation bytes, then its first byte.
+        do
+        {
+            n_kept_bytes--;
+        }
+        while (n_kept_bytes                    >  0    &&
+               (in_text[n_kept_bytes] & 0xC0)  == 0x80);
+
+        result  = in_text.substr(0, n_kept_bytes);
+        result += ELLIPSIS_PTR;
+
+        width = in_painter.get_text_width(result.c_str(),
+                                          in_size);
+    }
+
+    return result;
+}
+
 PCStats::Device::UI::Core::Rect PCStats::Device::UI::Core::Utils::get_bounding_rect(const Rect& in_first_rect,
                                                                                     const Rect& in_second_rect)
 {

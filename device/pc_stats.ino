@@ -1,19 +1,19 @@
 #include <M5Unified.h>
 
 // Paths are those of the assembled sketch, where the module folders sit under src/.
-#include "src/mockup/mockup_browser.h"
+#include "src/app/application.h"
 
 namespace PCStats::Device
 {
-    static Mockup::MockupBrowser mockup_browser;
+    static App::Application application;
 }
 
 void loop()
 {
     constexpr uint32_t LOOP_PAUSE_MS = 10;
 
-    PCStats::Device::mockup_browser.tick();
-    delay                              (LOOP_PAUSE_MS);
+    PCStats::Device::application.tick();
+    delay                           (LOOP_PAUSE_MS);
 }
 
 void setup()
@@ -26,7 +26,7 @@ void setup()
     M5.begin    (config);
     Serial.begin(BAUD_RATE);
 
-    is_ready = PCStats::Device::mockup_browser.init();
+    is_ready = PCStats::Device::application.init();
 
     if (is_ready == false)
     {

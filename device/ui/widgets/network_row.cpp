@@ -18,6 +18,9 @@ PCStats::Device::UI::Widgets::NetworkRow::NetworkRow(const int32_t            in
 
 void PCStats::Device::UI::Widgets::NetworkRow::draw(UI::Core::IPainter& in_painter) const
 {
+    // Ends short of the lock.
+    constexpr int32_t MAX_NAME_WIDTH = 228;
+
     const uint32_t        background_color = is_pressed() ? UI::Core::Theme::COLOR_SURFACE_RAISED
                                                           : UI::Core::Theme::COLOR_BACKGROUND;
     const UI::Core::Point center           = UI::Core::Utils::get_center(get_bounds() );
@@ -29,11 +32,16 @@ void PCStats::Device::UI::Widgets::NetworkRow::draw(UI::Core::IPainter& in_paint
                                                                        UI::Core::Theme::SCREEN_WIDTH - 2 * UI::Core::Theme::MARGIN,
                                                                        1);
 
+    const std::string shown_name = UI::Core::Utils::fit_text(in_painter,
+                                                             m_content.name,
+                                                             UI::Core::FontSize::BODY,
+                                                             MAX_NAME_WIDTH);
+
     in_painter.fill_rect(get_bounds(),
                          background_color);
     in_painter.fill_rect(separator_rect,
                          UI::Core::Theme::COLOR_SURFACE_RAISED);
-    in_painter.draw_text(m_content.name_ptr,
+    in_painter.draw_text(shown_name.c_str(),
                          name_anchor,
                          UI::Core::FontSize::BODY,
                          UI::Core::TextAlign::LEFT,

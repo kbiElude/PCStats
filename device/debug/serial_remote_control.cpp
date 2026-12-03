@@ -63,6 +63,14 @@ bool PCStats::Device::Debug::SerialRemoteControl::parse_line(const std::string& 
             break;
         }
 
+        case 'T':
+        {
+            out_command_ptr->type = RemoteCommandType::QUERY_RENDER_TIME;
+            result                = true;
+
+            break;
+        }
+
         case 'U':
         {
             out_command_ptr->type = RemoteCommandType::TOUCH_UP;
@@ -134,6 +142,13 @@ void PCStats::Device::Debug::SerialRemoteControl::send_panel(UI::Core::ScreenRen
     in_renderer.capture_panel(&SerialRemoteControl::write_frame_chunk);
 
     Serial.flush();
+}
+
+void PCStats::Device::Debug::SerialRemoteControl::send_render_time(const uint32_t in_render_us)
+{
+    Serial.printf("PCTIME %lu\n",
+                  static_cast<unsigned long>(in_render_us) );
+    Serial.flush ();
 }
 
 void PCStats::Device::Debug::SerialRemoteControl::send_screen_index(const uint32_t in_screen_index)

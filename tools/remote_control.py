@@ -12,6 +12,7 @@ from PIL import Image
 
 FRAME_TAG  = b"PCSHOT "
 SCREEN_TAG = b"PCSCREEN "
+TIME_TAG   = b"PCTIME "
 TIMEOUT_S  = 15
 
 
@@ -38,6 +39,9 @@ class Board:
 
     def capture_panel(self):
         return self._read_image("C")
+
+    def query_render_time_us(self):
+        return int(self._request("T", TIME_TAG)[0])
 
     def query_screen(self):
         return int(self._request("Q", SCREEN_TAG)[0])

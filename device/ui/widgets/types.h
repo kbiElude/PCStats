@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <string>
 
 #include "../core/types.h"
 
@@ -22,6 +23,6 @@ namespace PCStats::Device::UI::Widgets
     {
         bool        is_secured    = false;
         uint32_t    n_signal_bars = 0;
-        const char* name_ptr      = nullptr;
+        std::string name;
     };
 }

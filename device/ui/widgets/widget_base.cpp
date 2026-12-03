@@ -1,5 +1,7 @@
 #include "widget_base.h"
 
+#include <cstdlib>
+
 #include "../core/utils.h"
 
 PCStats::Device::UI::Widgets::WidgetBase::WidgetBase(const UI::Core::Rect& in_bounds,
@@ -64,9 +66,7 @@ bool PCStats::Device::UI::Widgets::WidgetBase::on_touch(const UI::Core::TouchEve
 
         default:
         {
-            m_is_pressed = false;
-
-            break;
+            abort();
         }
     }
 
@@ -83,4 +83,9 @@ bool PCStats::Device::UI::Widgets::WidgetBase::on_touch(const UI::Core::TouchEve
 void PCStats::Device::UI::Widgets::WidgetBase::release()
 {
     m_is_pressed = false;
+}
+
+void PCStats::Device::UI::Widgets::WidgetBase::set_top(const int32_t in_top_y)
+{
+    m_bounds.y = in_top_y;
 }

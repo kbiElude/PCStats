@@ -8,6 +8,7 @@ namespace PCStats::Device::Debug
 {
     enum class RemoteCommandType
     {
+        QUERY_RENDER_TIME,
         QUERY_SCREEN,
         READ_PANEL,
         SEND_FRAME,

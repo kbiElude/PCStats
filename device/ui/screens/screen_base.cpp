@@ -5,6 +5,16 @@ void PCStats::Device::UI::Screens::ScreenBase::add_widget(UI::Widgets::WidgetBas
     m_widget_ptr_vec.push_back(in_widget_ptr);
 }
 
+void PCStats::Device::UI::Screens::ScreenBase::collect_changes(UI::Core::DirtyRegionList* inout_dirty_ptr)
+{
+    for (const UI::Core::Rect& invalid_rect : m_invalid_rect_vec)
+    {
+        inout_dirty_ptr->add(invalid_rect);
+    }
+
+    m_invalid_rect_vec.clear();
+}
+
 void PCStats::Device::UI::Screens::ScreenBase::draw(UI::Core::IPainter& in_painter) const
 {
     draw_content(in_painter);
@@ -19,6 +29,11 @@ void PCStats::Device::UI::Screens::ScreenBase::draw(UI::Core::IPainter& in_paint
     {
         m_active_widget_ptr->draw_overlay(in_painter);
     }
+}
+
+void PCStats::Device::UI::Screens::ScreenBase::invalidate(const UI::Core::Rect& in_rect)
+{
+    m_invalid_rect_vec.push_back(in_rect);
 }
 
 void PCStats::Device::UI::Screens::ScreenBase::on_enter()
