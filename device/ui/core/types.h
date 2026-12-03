@@ -20,6 +20,13 @@ namespace PCStats::Device::UI::Core
         RIGHT
     };
 
+    enum class TouchPhase
+    {
+        MOVE,
+        PRESS,
+        RELEASE
+    };
+
     // Receives consecutive pieces of a frame, top to bottom (big-endian RGB565).
     typedef std::function<void(const uint8_t* in_data_ptr,
                                size_t         in_n_bytes)> FrameChunkSink;
@@ -36,5 +43,11 @@ namespace PCStats::Device::UI::Core
         int32_t width  = 0;
         int32_t x      = 0;
         int32_t y      = 0;
+    };
+
+    struct TouchEvent
+    {
+        TouchPhase phase = TouchPhase::PRESS;
+        Point      position;
     };
 }

@@ -1,13 +1,14 @@
 #pragma once
 
-#include <cstdint>
-
 namespace PCStats::Device::Mockup
 {
-    struct SampleNetwork
+    // In flow order: the values index the browser's screens and the remote commands.
+    enum class MockupScreen
     {
-        bool        is_secured    = false;
-        uint32_t    n_signal_bars = 0;
-        const char* name_ptr      = nullptr;
+        NETWORK_LIST,
+        PASSWORD,
+        CONNECTING,
+        SUCCESS,
+        FAILURE
     };
 }

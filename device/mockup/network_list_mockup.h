@@ -1,24 +1,24 @@
 #pragma once
 
-#include "../ui/screens/i_screen.h"
-#include "types.h"
+#include <memory>
+#include <vector>
+
+#include "../ui/screens/screen_base.h"
+#include "../ui/widgets/button.h"
+#include "../ui/widgets/network_row.h"
 
 namespace PCStats::Device::Mockup
 {
-    class NetworkListMockup : public UI::Screens::IScreen
+    class NetworkListMockup : public UI::Screens::ScreenBase
     {
     public:
-        void draw(UI::Core::IPainter& in_painter) const override;
+        explicit NetworkListMockup(const UI::Widgets::ActionFunc& in_on_network_selected_func);
+
+    protected:
+        void draw_content(UI::Core::IPainter& in_painter) const override;
 
     private:
-        static void draw_header     (UI::Core::IPainter&  in_painter);
-        static void draw_lock       (UI::Core::IPainter&  in_painter,
-                                     const int32_t        in_center_y);
-        static void draw_row        (UI::Core::IPainter&  in_painter,
-                                     const SampleNetwork& in_network,
-                                     const int32_t        in_top_y);
-        static void draw_signal_bars(UI::Core::IPainter&  in_painter,
-                                     const uint32_t       in_n_bars,
-                                     const int32_t        in_center_y);
+        std::unique_ptr<UI::Widgets::Button>                  m_rescan_button_ptr;
+        std::vector<std::unique_ptr<UI::Widgets::NetworkRow>> m_row_ptr_vec;
     };
 }

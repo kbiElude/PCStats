@@ -3,6 +3,7 @@
 #include <M5Unified.h>
 
 #include "theme.h"
+#include "utils.h"
 
 namespace PCStats::Device::UI::Core
 {
@@ -77,21 +78,50 @@ bool PCStats::Device::UI::Core::ScreenRenderer::init()
     return result;
 }
 
+void PCStats::Device::UI::Core::ScreenRenderer::push_strip(const UI::Screens::IScreen& in_screen,
+                                                           const int32_t               in_top_y)
+{
+    draw_strip(in_screen,
+               in_top_y);
+
+    m_canvas.pushSprite(&M5.Display,
+                        0,
+                        in_top_y);
+
+    // The transfer reads the canvas in the background; finish it before the next strip is drawn.
+    M5.Display.waitDMA();
+}
+
 void PCStats::Device::UI::Core::ScreenRenderer::render(const UI::Screens::IScreen& in_screen)
 {
     M5.Display.startWrite();
 
     for (int32_t top_y = 0; top_y < Theme::SCREEN_HEIGHT; top_y += STRIP_HEIGHT)
     {
-        draw_strip(in_screen,
+        push_strip(in_screen,
                    top_y);
+    }
 
-        m_canvas.pushSprite(&M5.Display,
-                            0,
-                            top_y);
+    M5.Display.endWrite();
+}
 
-        // The transfer reads the canvas in the background; finish it before drawing the next strip.
-        M5.Display.waitDMA();
+void PCStats::Device::UI::Core::ScreenRenderer::render_changes(const UI::Screens::IScreen& in_screen,
+                                                               const DirtyRegionList&      in_dirty)
+{
+    M5.Display.startWrite();
+
+    for (int32_t top_y = 0; top_y < Theme::SCREEN_HEIGHT; top_y += STRIP_HEIGHT)
+    {
+        const Rect strip_rect = Utils::make_rect(0,
+                                                 top_y,
+                                                 Theme::SCREEN_WIDTH,
+                                                 STRIP_HEIGHT);
+
+        if (in_dirty.overlaps(strip_rect) )
+        {
+            push_strip(in_screen,
+                       top_y);
+        }
     }
 
     M5.Display.endWrite();

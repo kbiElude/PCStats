@@ -1,0 +1,35 @@
+#pragma once
+
+#include "../core/i_painter.h"
+#include "../core/types.h"
+
+namespace PCStats::Device::UI::Widgets
+{
+    // A touchable area: highlighted while the finger is on it, activated when released there.
+    class WidgetBase
+    {
+    public:
+        // The padding enlarges the touch area beyond the visible bounds.
+        WidgetBase(const UI::Core::Rect& in_bounds,
+                   const int32_t         in_touch_padding);
+        virtual ~WidgetBase() = default;
+
+        bool                   contains       (const UI::Core::Point& in_point)   const;
+        virtual void           draw           (UI::Core::IPainter&    in_painter) const = 0;
+        virtual void           draw_overlay   (UI::Core::IPainter&    in_painter) const;
+        const UI::Core::Rect&  get_bounds     ()                                  const;
+        virtual UI::Core::Rect get_redraw_rect()                                  const;
+        bool                   is_pressed     ()                                  const;
+        // Only for touches that started on this widget. True if its appearance changed.
+        bool on_touch(const UI::Core::TouchEvent& in_event);
+        void release ();
+
+    protected:
+        virtual void on_activated() = 0;
+
+    private:
+        const UI::Core::Rect m_bounds;
+        bool                 m_is_pressed    = false;
+        const int32_t        m_touch_padding;
+    };
+}

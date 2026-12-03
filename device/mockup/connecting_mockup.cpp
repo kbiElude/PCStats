@@ -2,23 +2,49 @@
 
 #include "../ui/core/theme.h"
 #include "../ui/core/utils.h"
-#include "utils.h"
 
-void PCStats::Device::Mockup::ConnectingMockup::draw(UI::Core::IPainter& in_painter) const
+namespace PCStats::Device::Mockup
 {
-    constexpr int32_t BAR_HEIGHT     = 6;
-    constexpr int32_t BAR_LEFT_X     = 40;
-    constexpr int32_t BAR_TOP_Y      = 132;
-    constexpr int32_t BAR_WIDTH      = 240;
-    constexpr int32_t CANCEL_WIDTH   = 128;
-    constexpr int32_t CENTER_X       = 160;
-    constexpr int32_t ELAPSED_S      = 6;
-    constexpr int32_t TIMEOUT_S      = 15;
+    static constexpr int32_t CENTER_X = 160;
+}
 
-    const UI::Core::Rect  cancel_rect    = UI::Core::Utils::make_rect (CENTER_X - CANCEL_WIDTH / 2,
-                                                                       180,
-                                                                       CANCEL_WIDTH,
-                                                                       UI::Core::Theme::BUTTON_HEIGHT);
+PCStats::Device::Mockup::ConnectingMockup::ConnectingMockup(const UI::Widgets::ActionFunc& in_on_cancel_func)
+{
+    constexpr int32_t CANCEL_TOP_Y = 180;
+    constexpr int32_t CANCEL_WIDTH = 128;
+
+    const UI::Core::Rect cancel_rect = UI::Core::Utils::make_rect(CENTER_X - CANCEL_WIDTH / 2,
+                                                                  CANCEL_TOP_Y,
+                                                                  CANCEL_WIDTH,
+                                                                  UI::Core::Theme::BUTTON_HEIGHT);
+
+    const UI::Widgets::ButtonStyle cancel_style =
+    {
+        UI::Core::Theme::COLOR_SURFACE_RAISED,
+        /* has_preview */ false,
+        UI::Core::FontSize::BODY,
+        UI::Core::Theme::COLOR_SURFACE_RAISED_PRESSED,
+        UI::Core::Theme::COLOR_TEXT
+    };
+
+    m_cancel_button_ptr.reset(new UI::Widgets::Button(cancel_rect,
+                                                      /* in_touch_padding */ 0,
+                                                      "Cancel",
+                                                      cancel_style,
+                                                      in_on_cancel_func) );
+
+    add_widget(m_cancel_button_ptr.get() );
+}
+
+void PCStats::Device::Mockup::ConnectingMockup::draw_content(UI::Core::IPainter& in_painter) const
+{
+    constexpr int32_t BAR_HEIGHT = 6;
+    constexpr int32_t BAR_LEFT_X = 40;
+    constexpr int32_t BAR_TOP_Y  = 132;
+    constexpr int32_t BAR_WIDTH  = 240;
+    constexpr int32_t ELAPSED_S  = 6;
+    constexpr int32_t TIMEOUT_S  = 15;
+
     const UI::Core::Rect  filled_rect    = UI::Core::Utils::make_rect (BAR_LEFT_X,
                                                                        BAR_TOP_Y,
                                                                        BAR_WIDTH * ELAPSED_S / TIMEOUT_S,
@@ -55,10 +81,4 @@ void PCStats::Device::Mockup::ConnectingMockup::draw(UI::Core::IPainter& in_pain
                                UI::Core::FontSize::SMALL,
                                UI::Core::TextAlign::CENTER,
                                UI::Core::Theme::COLOR_TEXT_DIM);
-    Utils::draw_button        (in_painter,
-                               cancel_rect,
-                               "Cancel",
-                               UI::Core::FontSize::BODY,
-                               UI::Core::Theme::COLOR_SURFACE_RAISED,
-                               UI::Core::Theme::COLOR_TEXT);
 }

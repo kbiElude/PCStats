@@ -9,12 +9,15 @@ namespace PCStats::Device::UI::Core
     {
     public:
         static const uint32_t COLOR_ACCENT;
+        static const uint32_t COLOR_ACCENT_PRESSED;
         static const uint32_t COLOR_BACKGROUND;
         static const uint32_t COLOR_FAILURE;
         static const uint32_t COLOR_ON_ACCENT;
         static const uint32_t COLOR_SUCCESS;
         static const uint32_t COLOR_SURFACE;
+        static const uint32_t COLOR_SURFACE_PRESSED;
         static const uint32_t COLOR_SURFACE_RAISED;
+        static const uint32_t COLOR_SURFACE_RAISED_PRESSED;
         static const uint32_t COLOR_TEXT;
         static const uint32_t COLOR_TEXT_DIM;
 

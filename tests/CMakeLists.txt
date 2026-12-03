@@ -1,0 +1,38 @@
+# PC tests of the device code that does not depend on Arduino.
+enable_language(CXX)
+
+set(CMAKE_CXX_STANDARD          17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(INSTALL_GTEST          OFF CACHE BOOL "" FORCE)
+set(gtest_force_shared_crt ON  CACHE BOOL "" FORCE)
+
+include(FetchContent)
+include(GoogleTest)
+
+FetchContent_Declare(googletest
+                     URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.tar.gz
+                     DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
+FetchContent_MakeAvailable(googletest)
+
+set(DEVICE_DIR "${PROJECT_SOURCE_DIR}/device")
+
+add_executable(DeviceTests
+               "${DEVICE_DIR}/ui/core/dirty_region_list.cpp"
+               "${DEVICE_DIR}/ui/core/theme.cpp"
+               "${DEVICE_DIR}/ui/core/touch_gesture_recognizer.cpp"
+               "${DEVICE_DIR}/ui/core/utils.cpp"
+               "${DEVICE_DIR}/ui/screens/screen_base.cpp"
+               "${DEVICE_DIR}/ui/widgets/button.cpp"
+               "${DEVICE_DIR}/ui/widgets/widget_base.cpp"
+               test_screen_base.cpp
+               test_touch_gesture_recognizer.cpp)
+
+if(MSVC)
+    target_compile_options(DeviceTests PRIVATE /utf-8 /W4)
+endif()
+
+target_include_directories(DeviceTests PRIVATE "${DEVICE_DIR}")
+target_link_libraries     (DeviceTests PRIVATE GTest::gtest_main)
+
+gtest_discover_tests(DeviceTests)
