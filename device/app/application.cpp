@@ -34,6 +34,12 @@ void PCStats::Device::App::Application::connect(const Wifi::WifiCredentials& in_
     open_window                 (&m_connecting_controller);
 }
 
+void PCStats::Device::App::Application::connect_remembered(const Wifi::WifiCredentials& in_credentials)
+{
+    m_connecting_controller.open_remembered(in_credentials);
+    open_window                            (&m_connecting_controller);
+}
+
 uint32_t PCStats::Device::App::Application::get_open_window_index() const
 {
     uint32_t result = 0;
@@ -164,7 +170,7 @@ bool PCStats::Device::App::Application::init()
 
         if (has_credentials)
         {
-            connect(credentials);
+            connect_remembered(credentials);
         }
         else
         {

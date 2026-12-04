@@ -107,3 +107,15 @@ TEST(WifiConnector, CancelDisconnects)
     EXPECT_EQ   (fixture.connector.get_state(), Wifi::WifiConnectionState::IDLE);
     EXPECT_FALSE(fixture.connector.tick(100) );
 }
+
+TEST(WifiConnector, DisconnectsAsSoonAsAnAttemptFails)
+{
+    ConnectorFixture fixture;
+
+    fixture.connector.tick(0);
+    fixture.fail          (Wifi::WifiFailureReason::OTHER);
+    fixture.connector.tick(100);
+
+    EXPECT_EQ(fixture.radio.n_disconnects, 1);
+    EXPECT_EQ(fixture.radio.n_connects,    1);
+}

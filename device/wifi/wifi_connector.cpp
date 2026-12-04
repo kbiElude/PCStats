@@ -102,6 +102,9 @@ void PCStats::Device::Wifi::WifiConnector::record_failure(const Wifi::WifiFailur
 
     if (m_n_attempts < N_MAX_ATTEMPTS)
     {
+        // At once, so that its late events pass during the delay instead of counting against the next attempt.
+        m_radio.disconnect();
+
         m_attempt_due_ms     = in_now_ms + RETRY_DELAY_MS;
         m_is_attempt_pending = true;
     }

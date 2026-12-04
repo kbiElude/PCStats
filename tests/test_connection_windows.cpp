@@ -153,3 +153,50 @@ TEST(ConnectionResultController, OffersToGoBackAfterASuccess)
 
     EXPECT_EQ(fixture.n_dones, 1);
 }
+
+TEST(ConnectingController, TriesTheRememberedNetworkInSeveralRounds)
+{
+    ConnectingFixture fixture;
+    uint32_t          now_ms = 0;
+
+    fixture.controller.open_remembered({"Home", "password"});
+    fixture.controller.on_enter       ();
+
+    // Nothing ever answers: three rounds, each timing out.
+    for (; now_ms < 40000; now_ms += 100)
+    {
+        fixture.controller.tick(now_ms);
+    }
+
+    EXPECT_EQ(fixture.n_ends, 0);
+
+    for (; now_ms < 60000; now_ms += 100)
+    {
+        fixture.controller.tick(now_ms);
+    }
+
+    EXPECT_EQ(fixture.n_ends, 1);
+}
+
+TEST(ConnectingController, TriesTheRememberedNetworkAgainAfterARejection)
+{
+    ConnectingFixture fixture;
+
+    fixture.controller.open_remembered({"Home", "password"});
+    fixture.controller.on_enter       ();
+
+    // Every attempt is rejected: the first round alone is over within 2 s.
+    for (uint32_t now_ms = 0; now_ms < 20000; now_ms += 100)
+    {
+        if (now_ms % 600 == 100)
+        {
+            fixture.radio.connection_info.failure_reason = Wifi::WifiFailureReason::AUTHENTICATION;
+            fixture.radio.connection_state               = Wifi::WifiConnectionState::FAILED;
+        }
+
+        fixture.controller.tick(now_ms);
+    }
+
+    EXPECT_EQ(fixture.n_ends,           1);
+    EXPECT_EQ(fixture.radio.n_connects, 9);
+}

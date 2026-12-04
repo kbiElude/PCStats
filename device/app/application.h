@@ -31,6 +31,7 @@ namespace PCStats::Device::App
         static constexpr uint32_t N_WINDOWS = 5;
 
         void     connect              (const Wifi::WifiCredentials&       in_credentials);
+        void     connect_remembered   (const Wifi::WifiCredentials&       in_credentials);
         uint32_t get_open_window_index() const;
         void     handle_remote_command(const Debug::RemoteCommand&        in_command);
         void     handle_touch         ();
