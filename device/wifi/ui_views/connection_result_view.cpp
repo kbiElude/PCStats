@@ -13,51 +13,52 @@ namespace PCStats::Device::Wifi::UIViews
     static constexpr int32_t FULL_WIDTH   = 288;
     static constexpr int32_t HALF_WIDTH   = (FULL_WIDTH - BUTTON_GAP) / 2;
     static constexpr int32_t LEFT_X       = 16;
+    static constexpr int32_t RIGHT_X      = LEFT_X + HALF_WIDTH + BUTTON_GAP;
 }
 
 PCStats::Device::Wifi::UIViews::ConnectionResultView::ConnectionResultView(IConnectionResultViewListener& in_listener)
-    :m_change_button     (UI::Core::Utils::make_rect(LEFT_X,
-                                                     BUTTON_TOP_Y,
-                                                     HALF_WIDTH,
-                                                     UI::Core::Theme::BUTTON_HEIGHT),
-                          /* in_touch_padding */ 0,
-                          "Change network",
-                          {UI::Core::Theme::COLOR_SURFACE_RAISED,
-                           /* has_preview */ false,
-                           UI::Core::FontSize::SMALL,
-                           UI::Core::Theme::COLOR_SURFACE_RAISED_PRESSED,
-                           UI::Core::Theme::COLOR_TEXT},
-                          [this] { m_listener.on_change_network_requested(); }),
-     m_full_change_button(UI::Core::Utils::make_rect(LEFT_X,
-                                                     BUTTON_TOP_Y,
-                                                     FULL_WIDTH,
-                                                     UI::Core::Theme::BUTTON_HEIGHT),
-                          /* in_touch_padding */ 0,
-                          "Change network",
-                          {UI::Core::Theme::COLOR_SURFACE_RAISED,
-                           /* has_preview */ false,
-                           UI::Core::FontSize::BODY,
-                           UI::Core::Theme::COLOR_SURFACE_RAISED_PRESSED,
-                           UI::Core::Theme::COLOR_TEXT},
-                          [this] { m_listener.on_change_network_requested(); }),
-     m_listener          (in_listener),
-     m_remedy_button     (UI::Core::Utils::make_rect(LEFT_X + HALF_WIDTH + BUTTON_GAP,
-                                                     BUTTON_TOP_Y,
-                                                     HALF_WIDTH,
-                                                     UI::Core::Theme::BUTTON_HEIGHT),
-                          /* in_touch_padding */ 0,
-                          "Retry",
-                          {UI::Core::Theme::COLOR_ACCENT,
-                           /* has_preview */ false,
-                           UI::Core::FontSize::SMALL,
-                           UI::Core::Theme::COLOR_ACCENT_PRESSED,
-                           UI::Core::Theme::COLOR_ON_ACCENT},
-                          [this] { m_listener.on_remedy_requested(); })
+    :m_change_button(UI::Core::Utils::make_rect(LEFT_X,
+                                                BUTTON_TOP_Y,
+                                                HALF_WIDTH,
+                                                UI::Core::Theme::BUTTON_HEIGHT),
+                     /* in_touch_padding */ 0,
+                     "Change network",
+                     {UI::Core::Theme::COLOR_SURFACE_RAISED,
+                      /* has_preview */ false,
+                      UI::Core::FontSize::SMALL,
+                      UI::Core::Theme::COLOR_SURFACE_RAISED_PRESSED,
+                      UI::Core::Theme::COLOR_TEXT},
+                     [this] { m_listener.on_change_network_requested(); }),
+     m_done_button  (UI::Core::Utils::make_rect(RIGHT_X,
+                                                BUTTON_TOP_Y,
+                                                HALF_WIDTH,
+                                                UI::Core::Theme::BUTTON_HEIGHT),
+                     /* in_touch_padding */ 0,
+                     "Done",
+                     {UI::Core::Theme::COLOR_ACCENT,
+                      /* has_preview */ false,
+                      UI::Core::FontSize::SMALL,
+                      UI::Core::Theme::COLOR_ACCENT_PRESSED,
+                      UI::Core::Theme::COLOR_ON_ACCENT},
+                     [this] { m_listener.on_done_requested(); }),
+     m_listener     (in_listener),
+     m_remedy_button(UI::Core::Utils::make_rect(RIGHT_X,
+                                                BUTTON_TOP_Y,
+                                                HALF_WIDTH,
+                                                UI::Core::Theme::BUTTON_HEIGHT),
+                     /* in_touch_padding */ 0,
+                     "Retry",
+                     {UI::Core::Theme::COLOR_ACCENT,
+                      /* has_preview */ false,
+                      UI::Core::FontSize::SMALL,
+                      UI::Core::Theme::COLOR_ACCENT_PRESSED,
+                      UI::Core::Theme::COLOR_ON_ACCENT},
+                     [this] { m_listener.on_remedy_requested(); })
 {
-    m_full_change_button.set_visible(/* in_is_visible */ false);
+    m_done_button.set_visible(/* in_is_visible */ false);
 
     add_widget(&m_change_button);
-    add_widget(&m_full_change_button);
+    add_widget(&m_done_button);
     add_widget(&m_remedy_button);
 }
 
@@ -222,11 +223,10 @@ void PCStats::Device::Wifi::UIViews::ConnectionResultView::show_failure(const st
     m_network_name = in_network_name;
     m_reason       = in_reason;
 
-    m_change_button.set_visible     (/* in_is_visible */ true);
-    m_full_change_button.set_visible(/* in_is_visible */ false);
-    m_remedy_button.set_label       (in_offers_password_edit ? "Edit password"
-                                                             : "Retry");
-    m_remedy_button.set_visible     (/* in_is_visible */ true);
+    m_done_button.set_visible  (/* in_is_visible */ false);
+    m_remedy_button.set_label  (in_offers_password_edit ? "Edit password"
+                                                        : "Retry");
+    m_remedy_button.set_visible(/* in_is_visible */ true);
 
     invalidate_screen();
 }
@@ -240,9 +240,8 @@ void PCStats::Device::Wifi::UIViews::ConnectionResultView::show_success(const st
     m_network_name = in_network_name;
     m_rssi_dbm     = in_rssi_dbm;
 
-    m_change_button.set_visible     (/* in_is_visible */ false);
-    m_full_change_button.set_visible(/* in_is_visible */ true);
-    m_remedy_button.set_visible     (/* in_is_visible */ false);
+    m_done_button.set_visible  (/* in_is_visible */ true);
+    m_remedy_button.set_visible(/* in_is_visible */ false);
 
     invalidate_screen();
 }

@@ -1,6 +1,8 @@
 #pragma once
 
 #include "../debug/serial_remote_control.h"
+#include "../stats/mock_stats_source.h"
+#include "../stats/ui_controllers/dashboard_controller.h"
 #include "../ui/core/dirty_region_list.h"
 #include "../ui/core/font_set.h"
 #include "../ui/core/screen_renderer.h"
@@ -25,8 +27,8 @@ namespace PCStats::Device::App
         void tick();
 
     private:
-        // Network list, password, connecting, result: the remote control numbers them in this order.
-        static constexpr uint32_t N_WINDOWS = 4;
+        // Network list, password, connecting, result, dashboard: the remote control numbers them in this order.
+        static constexpr uint32_t N_WINDOWS = 5;
 
         void     connect              (const Wifi::WifiCredentials&       in_credentials);
         uint32_t get_open_window_index() const;
@@ -34,6 +36,7 @@ namespace PCStats::Device::App
         void     handle_touch         ();
         void     on_connection_ended  (const Wifi::WifiConnectionOutcome& in_outcome);
         void     on_network_chosen    (const Wifi::WifiNetwork&           in_network);
+        void     open_dashboard       ();
         void     open_network_list    ();
         void     open_password_window (const Wifi::WifiCredentials&       in_credentials);
         void     open_window          (IWindowController*                 in_window_ptr);
@@ -42,10 +45,14 @@ namespace PCStats::Device::App
         Wifi::NvsWifiCredentialStore m_credential_store;
         UI::Core::FontSet            m_font_set;
         Wifi::Esp32WifiRadio         m_radio;
+        // Made-up PCs until the PC side exists.
+        Stats::MockStatsSource       m_stats_source;
 
         Wifi::UIControllers::ConnectingController       m_connecting_controller;
         Wifi::UIControllers::ConnectionResultController m_connection_result_controller;
+        Stats::UIControllers::DashboardController       m_dashboard_controller;
         UI::Core::DirtyRegionList                       m_dirty;
+        bool                                            m_is_connected                 = false;
         bool                                            m_is_ready                     = false;
         bool                                            m_is_remote_touched            = false;
         uint32_t                                        m_last_render_us               = 0;

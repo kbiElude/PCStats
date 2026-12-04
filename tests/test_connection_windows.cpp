@@ -36,6 +36,7 @@ namespace
     {
         ResultFixture()
             :controller([this] { n_changes++; },
+                        [this] { n_dones++; },
                         [this](const Wifi::WifiCredentials&) { n_edits++; },
                         [this](const Wifi::WifiCredentials&) { n_retries++; })
         {
@@ -63,6 +64,7 @@ namespace
         }
 
         int                                             n_changes = 0;
+        int                                             n_dones   = 0;
         int                                             n_edits   = 0;
         int                                             n_retries = 0;
         Wifi::UIControllers::ConnectionResultController controller;
@@ -134,4 +136,20 @@ TEST(ConnectionResultController, OffersToRetryOtherwise)
 
     EXPECT_TRUE(fixture.shows("Retry") );
     EXPECT_EQ  (fixture.n_retries, 1);
+}
+
+TEST(ConnectionResultController, OffersToGoBackAfterASuccess)
+{
+    ResultFixture               fixture;
+    Wifi::WifiConnectionOutcome outcome;
+
+    outcome.credentials  = {"Home", "password"};
+    outcome.is_connected = true;
+
+    fixture.controller.open             (outcome);
+    fixture.controller.on_enter         ();
+    EXPECT_TRUE                         (fixture.shows("Done") );
+    fixture.controller.on_done_requested();
+
+    EXPECT_EQ(fixture.n_dones, 1);
 }

@@ -10,7 +10,8 @@ namespace PCStats::Device
 
 void loop()
 {
-    constexpr uint32_t LOOP_PAUSE_MS = 10;
+    // Short: the frame rate is limited by the windows.
+    constexpr uint32_t LOOP_PAUSE_MS = 1;
 
     PCStats::Device::application.tick();
     delay                           (LOOP_PAUSE_MS);

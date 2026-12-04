@@ -8,8 +8,11 @@ PCStats::Device::App::Application::Application()
                                     [this] { open_network_list(); },
                                     [this](const Wifi::WifiConnectionOutcome& in_outcome) { on_connection_ended(in_outcome); }),
      m_connection_result_controller([this] { open_network_list(); },
+                                    [this] { open_dashboard(); },
                                     [this](const Wifi::WifiCredentials& in_credentials) { open_password_window(in_credentials); },
                                     [this](const Wifi::WifiCredentials& in_credentials) { connect(in_credentials); }),
+     m_dashboard_controller        (m_stats_source,
+                                    [this] { open_window(&m_connection_result_controller); }),
      m_network_list_controller     (m_radio,
                                     [this](const Wifi::WifiNetwork& in_network) { on_network_chosen(in_network); }),
      m_password_controller         ([this] { open_network_list(); },
@@ -18,12 +21,15 @@ PCStats::Device::App::Application::Application()
      m_window_ptr_array            {&m_network_list_controller,
                                     &m_password_controller,
                                     &m_connecting_controller,
-                                    &m_connection_result_controller}
+                                    &m_connection_result_controller,
+                                    &m_dashboard_controller}
 {
 }
 
 void PCStats::Device::App::Application::connect(const Wifi::WifiCredentials& in_credentials)
 {
+    m_is_connected = false;
+
     m_connecting_controller.open(in_credentials);
     open_window                 (&m_connecting_controller);
 }
@@ -173,8 +179,19 @@ bool PCStats::Device::App::Application::init()
 
 void PCStats::Device::App::Application::on_connection_ended(const Wifi::WifiConnectionOutcome& in_outcome)
 {
+    // Kept for the dashboard's Wi-Fi button too.
     m_connection_result_controller.open(in_outcome);
-    open_window                        (&m_connection_result_controller);
+
+    m_is_connected = in_outcome.is_connected;
+
+    if (m_is_connected)
+    {
+        open_dashboard();
+    }
+    else
+    {
+        open_window(&m_connection_result_controller);
+    }
 }
 
 void PCStats::Device::App::Application::on_network_chosen(const Wifi::WifiNetwork& in_network)
@@ -188,6 +205,11 @@ void PCStats::Device::App::Application::on_network_chosen(const Wifi::WifiNetwor
     {
         connect({in_network.name, ""});
     }
+}
+
+void PCStats::Device::App::Application::open_dashboard()
+{
+    open_window(&m_dashboard_controller);
 }
 
 void PCStats::Device::App::Application::open_network_list()
@@ -221,6 +243,12 @@ void PCStats::Device::App::Application::tick()
         if (has_command)
         {
             handle_remote_command(command);
+        }
+
+        // PCs are listened to whichever window is open.
+        if (m_is_connected)
+        {
+            m_dashboard_controller.collect(millis() );
         }
 
         // A command that opens a window takes effect before touches are read.

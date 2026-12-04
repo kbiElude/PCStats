@@ -14,11 +14,13 @@ namespace PCStats::Device::Wifi::UIControllers
     {
     public:
         ConnectionResultController(const UI::Widgets::ActionFunc& in_on_change_network_func,
+                                   const UI::Widgets::ActionFunc& in_on_done_func,
                                    const CredentialsFunc&         in_on_edit_password_func,
                                    const CredentialsFunc&         in_on_retry_func);
 
         UI::Screens::IScreen& get_screen                 () override;
         void                  on_change_network_requested() override;
+        void                  on_done_requested          () override;
         void                  on_enter                   () override;
         void                  on_remedy_requested        () override;
         // The outcome shown by the next opening.
@@ -29,6 +31,7 @@ namespace PCStats::Device::Wifi::UIControllers
         bool offers_password_edit() const;
 
         const UI::Widgets::ActionFunc m_on_change_network_func;
+        const UI::Widgets::ActionFunc m_on_done_func;
         const CredentialsFunc         m_on_edit_password_func;
         const CredentialsFunc         m_on_retry_func;
         Wifi::WifiConnectionOutcome   m_outcome;

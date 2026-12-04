@@ -38,7 +38,7 @@ namespace PCStats::Device::Wifi::UIViews
         static const char* get_reason_text(const Wifi::WifiFailureReason in_reason);
 
         UI::Widgets::Button            m_change_button;
-        UI::Widgets::Button            m_full_change_button;
+        UI::Widgets::Button            m_done_button;
         std::string                    m_ip_address;
         bool                           m_is_success         = false;
         IConnectionResultViewListener& m_listener;

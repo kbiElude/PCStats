@@ -18,16 +18,30 @@ FetchContent_MakeAvailable(googletest)
 set(DEVICE_DIR "${PROJECT_SOURCE_DIR}/device")
 
 add_executable(DeviceTests
+               "${DEVICE_DIR}/stats/frame_pacer.cpp"
+               "${DEVICE_DIR}/stats/host_registry.cpp"
+               "${DEVICE_DIR}/stats/mock_stats_source.cpp"
+               "${DEVICE_DIR}/stats/sample_aggregator.cpp"
+               "${DEVICE_DIR}/stats/series_history.cpp"
+               "${DEVICE_DIR}/stats/stats_settings.cpp"
+               "${DEVICE_DIR}/stats/ui_controllers/dashboard_controller.cpp"
+               "${DEVICE_DIR}/stats/ui_views/dashboard_view.cpp"
+               "${DEVICE_DIR}/stats/utils.cpp"
                "${DEVICE_DIR}/ui/core/dirty_region_list.cpp"
                "${DEVICE_DIR}/ui/core/theme.cpp"
                "${DEVICE_DIR}/ui/core/touch_gesture_recognizer.cpp"
                "${DEVICE_DIR}/ui/core/utils.cpp"
                "${DEVICE_DIR}/ui/screens/screen_base.cpp"
+               "${DEVICE_DIR}/ui/widgets/bar_chart.cpp"
                "${DEVICE_DIR}/ui/widgets/button.cpp"
                "${DEVICE_DIR}/ui/widgets/keyboard.cpp"
                "${DEVICE_DIR}/ui/widgets/keyboard_state.cpp"
                "${DEVICE_DIR}/ui/widgets/network_row.cpp"
                "${DEVICE_DIR}/ui/widgets/scroll_list.cpp"
+               "${DEVICE_DIR}/ui/widgets/stat_list_item.cpp"
+               "${DEVICE_DIR}/ui/widgets/stat_table.cpp"
+               "${DEVICE_DIR}/ui/widgets/tab_strip.cpp"
+               "${DEVICE_DIR}/ui/widgets/time_graph.cpp"
                "${DEVICE_DIR}/ui/widgets/widget_base.cpp"
                "${DEVICE_DIR}/wifi/ui_controllers/connecting_controller.cpp"
                "${DEVICE_DIR}/wifi/ui_controllers/connection_result_controller.cpp"
@@ -40,12 +54,14 @@ add_executable(DeviceTests
                "${DEVICE_DIR}/wifi/wifi_connector.cpp"
                "${DEVICE_DIR}/wifi/wifi_scanner.cpp"
                test_connection_windows.cpp
+               test_dashboard_controller.cpp
                test_fit_text.cpp
                test_keyboard.cpp
                test_network_list_controller.cpp
                test_password_controller.cpp
                test_screen_base.cpp
                test_scroll_list.cpp
+               test_stats.cpp
                test_touch_gesture_recognizer.cpp
                test_wifi_connector.cpp
                test_wifi_scanner.cpp)

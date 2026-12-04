@@ -1,9 +1,11 @@
 #include "connection_result_controller.h"
 
 PCStats::Device::Wifi::UIControllers::ConnectionResultController::ConnectionResultController(const UI::Widgets::ActionFunc& in_on_change_network_func,
+                                                                                             const UI::Widgets::ActionFunc& in_on_done_func,
                                                                                              const CredentialsFunc&         in_on_edit_password_func,
                                                                                              const CredentialsFunc&         in_on_retry_func)
     :m_on_change_network_func(in_on_change_network_func),
+     m_on_done_func          (in_on_done_func),
      m_on_edit_password_func (in_on_edit_password_func),
      m_on_retry_func         (in_on_retry_func),
      m_view                  (*this)
@@ -26,6 +28,11 @@ bool PCStats::Device::Wifi::UIControllers::ConnectionResultController::offers_pa
 void PCStats::Device::Wifi::UIControllers::ConnectionResultController::on_change_network_requested()
 {
     m_on_change_network_func();
+}
+
+void PCStats::Device::Wifi::UIControllers::ConnectionResultController::on_done_requested()
+{
+    m_on_done_func();
 }
 
 void PCStats::Device::Wifi::UIControllers::ConnectionResultController::on_enter()

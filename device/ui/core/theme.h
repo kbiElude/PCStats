@@ -12,7 +12,10 @@ namespace PCStats::Device::UI::Core
         static const uint32_t COLOR_ACCENT_PRESSED;
         static const uint32_t COLOR_BACKGROUND;
         static const uint32_t COLOR_FAILURE;
+        // Under a single graph line.
+        static const uint32_t COLOR_GRAPH_FILL;
         static const uint32_t COLOR_ON_ACCENT;
+        static const uint32_t COLOR_SECOND_SERIES;
         static const uint32_t COLOR_SUCCESS;
         static const uint32_t COLOR_SURFACE;
         static const uint32_t COLOR_SURFACE_PRESSED;

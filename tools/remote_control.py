@@ -1,6 +1,6 @@
 """Drives the firmware over USB: screenshots and simulated touches.
 
-Usage: python tools/remote_control.py OUTPUT_DIR [--port COM3] [--screens 0 1 2 3] [--panel]   (needs Pillow, pyserial)
+Usage: python tools/remote_control.py OUTPUT_DIR [--port COM3] [--screens 0 1 2 3 4] [--panel]   (needs Pillow, pyserial)
 Saves the listed screens as PNG files; --panel shows each one and reads it back from the display.
 """
 import argparse
@@ -104,7 +104,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("output_dir", type=pathlib.Path)
     parser.add_argument("--port", default="COM3")
-    parser.add_argument("--screens", type=int, nargs="+", default=[0, 1, 2, 3])
+    parser.add_argument("--screens", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     parser.add_argument("--panel", action="store_true")
     arguments = parser.parse_args()
 
