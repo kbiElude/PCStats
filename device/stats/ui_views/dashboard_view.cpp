@@ -1,5 +1,6 @@
 #include "dashboard_view.h"
 
+#include <cstdlib>
 #include <memory>
 #include <string>
 
@@ -62,7 +63,7 @@ PCStats::Device::Stats::UIViews::DashboardView::DashboardView(IDashboardViewList
 
 void PCStats::Device::Stats::UIViews::DashboardView::draw(UI::Core::IPainter& in_painter) const
 {
-    if (m_is_disconnected)
+    if (m_link_notice != LinkNotice::NONE)
     {
         UI::Core::GreyscalePainter greyscale_painter(in_painter,
                                                      BODY_TOP_Y);
@@ -88,14 +89,18 @@ void PCStats::Device::Stats::UIViews::DashboardView::draw_content(UI::Core::IPai
 
     if (m_is_searching)
     {
-        const UI::Core::Point message_anchor = UI::Core::Utils::make_point(UI::Core::Theme::SCREEN_WIDTH  / 2,
-                                                                           UI::Core::Theme::SCREEN_HEIGHT / 2);
+        // A notice stands in its place.
+        if (m_link_notice == LinkNotice::NONE)
+        {
+            const UI::Core::Point message_anchor = UI::Core::Utils::make_point(UI::Core::Theme::SCREEN_WIDTH  / 2,
+                                                                               UI::Core::Theme::SCREEN_HEIGHT / 2);
 
-        in_painter.draw_text("Searching for PCs\xE2\x80\xA6",
-                             message_anchor,
-                             UI::Core::FontSize::BODY,
-                             UI::Core::TextAlign::CENTER,
-                             UI::Core::Theme::COLOR_TEXT_DIM);
+            in_painter.draw_text("Searching for PCs\xE2\x80\xA6",
+                                 message_anchor,
+                                 UI::Core::FontSize::BODY,
+                                 UI::Core::TextAlign::CENTER,
+                                 UI::Core::Theme::COLOR_TEXT_DIM);
+        }
     }
     else
     {
@@ -135,24 +140,57 @@ void PCStats::Device::Stats::UIViews::DashboardView::draw_content(UI::Core::IPai
 void PCStats::Device::Stats::UIViews::DashboardView::draw_disconnected_notice(UI::Core::IPainter& in_painter) const
 {
     constexpr int32_t HEIGHT = 40;
-    constexpr int32_t WIDTH  = 180;
+    constexpr int32_t WIDTH  = 200;
 
-    // In the middle of the content, clear of the stat list.
-    const UI::Core::Rect  content_rect = make_content_rect();
-    const UI::Core::Rect  notice_rect  = UI::Core::Utils::make_rect(content_rect.x + (content_rect.width  - WIDTH)  / 2,
-                                                                    content_rect.y + (content_rect.height - HEIGHT) / 2,
-                                                                    WIDTH,
-                                                                    HEIGHT);
-    const UI::Core::Point center       = UI::Core::Utils::get_center(notice_rect);
+    // In the middle of the content, clear of the stat list; of the body while there is no list.
+    const UI::Core::Rect  area_rect   = m_is_searching ? make_body_rect   ()
+                                                       : make_content_rect();
+    const UI::Core::Rect  notice_rect = UI::Core::Utils::make_rect(area_rect.x + (area_rect.width  - WIDTH)  / 2,
+                                                                   area_rect.y + (area_rect.height - HEIGHT) / 2,
+                                                                   WIDTH,
+                                                                   HEIGHT);
+    const UI::Core::Point center      = UI::Core::Utils::get_center(notice_rect);
+    const char* const     text_ptr    = get_notice_text_ptr();
 
     in_painter.fill_round_rect(notice_rect,
                                UI::Core::Theme::CORNER_RADIUS,
                                UI::Core::Theme::COLOR_SURFACE);
-    in_painter.draw_text      ("PC disconnected",
+    in_painter.draw_text      (text_ptr,
                                center,
                                UI::Core::FontSize::BODY,
                                UI::Core::TextAlign::CENTER,
                                UI::Core::Theme::COLOR_FAILURE);
+}
+
+const char* PCStats::Device::Stats::UIViews::DashboardView::get_notice_text_ptr() const
+{
+    const char* result_ptr = nullptr;
+
+    switch (m_link_notice)
+    {
+        case LinkNotice::PC_DISCONNECTED:
+        {
+            result_ptr = "PC disconnected";
+
+            break;
+        }
+
+        case LinkNotice::WIFI_DISCONNECTED:
+        {
+            result_ptr = "Wi-Fi disconnected";
+
+            break;
+        }
+
+        case LinkNotice::NONE:
+        default:
+        {
+            // There is no notice to draw then.
+            abort();
+        }
+    }
+
+    return result_ptr;
 }
 
 PCStats::Device::UI::Core::Rect PCStats::Device::Stats::UIViews::DashboardView::make_body_rect()
@@ -210,13 +248,13 @@ void PCStats::Device::Stats::UIViews::DashboardView::show_bars(const UI::Widgets
     invalidate             (content_rect);
 }
 
-void PCStats::Device::Stats::UIViews::DashboardView::show_disconnected(const bool in_is_disconnected)
+void PCStats::Device::Stats::UIViews::DashboardView::show_disconnected(const LinkNotice in_notice)
 {
-    if (in_is_disconnected != m_is_disconnected)
+    if (in_notice != m_link_notice)
     {
         const UI::Core::Rect body_rect = make_body_rect();
 
-        m_is_disconnected = in_is_disconnected;
+        m_link_notice = in_notice;
 
         invalidate(body_rect);
     }
@@ -272,8 +310,7 @@ void PCStats::Device::Stats::UIViews::DashboardView::show_searching()
     m_stat_list.clear_items ();
     show_only               (nullptr);
 
-    m_is_disconnected = false;
-    m_is_searching    = true;
+    m_is_searching = true;
 
     invalidate(body_rect);
 }

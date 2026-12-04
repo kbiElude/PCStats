@@ -43,10 +43,8 @@ void PCStats::Device::Wifi::UIControllers::ConnectingController::open(const Wifi
 
 void PCStats::Device::Wifi::UIControllers::ConnectingController::open_remembered(const Wifi::WifiCredentials& in_credentials)
 {
-    constexpr uint32_t N_EXTRA_ROUNDS = 2;
-
     m_credentials    = in_credentials;
-    m_n_extra_rounds = N_EXTRA_ROUNDS;
+    m_n_extra_rounds = Wifi::PersistentConnector::N_UNLIMITED_ROUNDS;
 }
 
 void PCStats::Device::Wifi::UIControllers::ConnectingController::report_outcome()

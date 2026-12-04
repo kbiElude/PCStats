@@ -55,6 +55,7 @@ add_executable(DeviceTests
                "${DEVICE_DIR}/wifi/ui_views/network_list_view.cpp"
                "${DEVICE_DIR}/wifi/ui_views/password_view.cpp"
                "${DEVICE_DIR}/wifi/wifi_connector.cpp"
+               "${DEVICE_DIR}/wifi/wifi_link_monitor.cpp"
                "${DEVICE_DIR}/wifi/wifi_scanner.cpp"
                mock_host_data_generator.cpp
                test_connection_windows.cpp
@@ -74,6 +75,7 @@ add_executable(DeviceTests
                test_tcp_connection.cpp
                test_touch_gesture_recognizer.cpp
                test_wifi_connector.cpp
+               test_wifi_link_monitor.cpp
                test_wifi_scanner.cpp)
 
 if(MSVC)

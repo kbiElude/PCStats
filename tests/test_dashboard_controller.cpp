@@ -20,11 +20,18 @@ namespace
              laptop    (manager, Tests::MockHost::LAPTOP),
              server    (manager, Tests::MockHost::SERVER),
              controller(manager,
+                        network_state_manager,
                         screen_state_manager,
                         settings,
                         [this] { n_wifi_requests++; })
         {
+            set_link           (true);
             controller.on_enter();
+        }
+
+        void set_link(const bool in_is_up)
+        {
+            network_state_manager.set_link(in_is_up, {});
         }
 
         // The made-up PCs are ticked here rather than by threads, so that runs repeat exactly.
@@ -55,6 +62,7 @@ namespace
         Tests::MockHostDataGenerator              desktop;
         Tests::MockHostDataGenerator              laptop;
         Tests::MockHostDataGenerator              server;
+        PCStats::Device::Wifi::NetworkStateManager network_state_manager;
         PCStats::Device::App::ScreenStateManager  screen_state_manager;
         Stats::StatsSettings                      settings;
         Stats::UIControllers::DashboardController controller;
@@ -156,5 +164,29 @@ TEST(DashboardController, SaysNothingAboutAnUnselectedLostPc)
     fixture.manager.mark_host_stale(3);
     fixture.controller.tick        (fixture.now_ms += 100);
 
+    EXPECT_FALSE(fixture.shows("PC disconnected") );
+}
+
+TEST(DashboardController, BlamesTheNetworkWhenItIsGone)
+{
+    DashboardFixture fixture;
+
+    fixture.set_link       (false);
+    fixture.controller.tick(fixture.now_ms += 100);
+
+    // Before any PC.
+    EXPECT_TRUE (fixture.shows("Wi-Fi disconnected") );
+    EXPECT_FALSE(fixture.shows("Searching for PCs\xE2\x80\xA6") );
+
+    fixture.set_link(true);
+    fixture.run     (500);
+    EXPECT_FALSE    (fixture.shows("Wi-Fi disconnected") );
+
+    // A PC that has gone silent for the same reason is not blamed.
+    fixture.set_link               (false);
+    fixture.manager.mark_host_stale(1);
+    fixture.controller.tick        (fixture.now_ms += 1);
+
+    EXPECT_TRUE (fixture.shows("Wi-Fi disconnected") );
     EXPECT_FALSE(fixture.shows("PC disconnected") );
 }

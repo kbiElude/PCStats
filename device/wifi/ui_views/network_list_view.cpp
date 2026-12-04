@@ -8,15 +8,31 @@
 
 namespace PCStats::Device::Wifi::UIViews
 {
+    static constexpr int32_t BACK_WIDTH     = 56;
+    static constexpr int32_t BUTTON_GAP     = 8;
     static constexpr int32_t RESCAN_HEIGHT  = 32;
     static constexpr int32_t RESCAN_PADDING = 4;
     static constexpr int32_t RESCAN_WIDTH   = 80;
+    // From the right edge of the screen to the left edge of the button.
+    static constexpr int32_t RESCAN_INSET   = RESCAN_WIDTH + BUTTON_GAP;
 }
 
 PCStats::Device::Wifi::UIViews::NetworkListView::NetworkListView(INetworkListViewListener& in_listener)
-    :m_list         (make_list_rect() ),
+    :m_back_button  (UI::Core::Utils::make_rect(UI::Core::Theme::SCREEN_WIDTH - RESCAN_INSET - BUTTON_GAP - BACK_WIDTH,
+                                                (UI::Core::Theme::HEADER_HEIGHT - RESCAN_HEIGHT) / 2,
+                                                BACK_WIDTH,
+                                                RESCAN_HEIGHT),
+                     RESCAN_PADDING,
+                     "Back",
+                     {UI::Core::Theme::COLOR_SURFACE_RAISED,
+                      /* has_preview */ false,
+                      UI::Core::FontSize::SMALL,
+                      UI::Core::Theme::COLOR_SURFACE_RAISED_PRESSED,
+                      UI::Core::Theme::COLOR_TEXT},
+                     [this] { m_listener.on_back_requested(); }),
+     m_list         (make_list_rect() ),
      m_listener     (in_listener),
-     m_rescan_button(UI::Core::Utils::make_rect(UI::Core::Theme::SCREEN_WIDTH - RESCAN_WIDTH - 8,
+     m_rescan_button(UI::Core::Utils::make_rect(UI::Core::Theme::SCREEN_WIDTH - RESCAN_INSET,
                                                 (UI::Core::Theme::HEADER_HEIGHT - RESCAN_HEIGHT) / 2,
                                                 RESCAN_WIDTH,
                                                 RESCAN_HEIGHT),
@@ -29,7 +45,10 @@ PCStats::Device::Wifi::UIViews::NetworkListView::NetworkListView(INetworkListVie
                       UI::Core::Theme::COLOR_TEXT},
                      [this] { m_listener.on_rescan_requested(); })
 {
+    m_back_button.set_visible(/* in_is_visible */ false);
+
     add_widget(&m_list);
+    add_widget(&m_back_button);
     add_widget(&m_rescan_button);
 }
 
@@ -38,7 +57,8 @@ void PCStats::Device::Wifi::UIViews::NetworkListView::draw_content(UI::Core::IPa
     const UI::Core::Point title_anchor = UI::Core::Utils::make_point(UI::Core::Theme::MARGIN,
                                                                      UI::Core::Theme::HEADER_HEIGHT / 2);
 
-    in_painter.draw_text("Wi-Fi networks",
+    // Short enough to leave room for both buttons.
+    in_painter.draw_text("Networks",
                          title_anchor,
                          UI::Core::FontSize::TITLE,
                          UI::Core::TextAlign::LEFT,
@@ -88,6 +108,15 @@ PCStats::Device::UI::Core::Rect PCStats::Device::Wifi::UIViews::NetworkListView:
                                       UI::Core::Theme::HEADER_HEIGHT,
                                       UI::Core::Theme::SCREEN_WIDTH,
                                       UI::Core::Theme::SCREEN_HEIGHT - UI::Core::Theme::HEADER_HEIGHT);
+}
+
+void PCStats::Device::Wifi::UIViews::NetworkListView::show_back_button(const bool in_is_shown)
+{
+    const UI::Core::Rect button_rect = m_back_button.get_bounds();
+
+    m_back_button.set_visible(in_is_shown);
+
+    invalidate(button_rect);
 }
 
 void PCStats::Device::Wifi::UIViews::NetworkListView::show_message(const char* in_message_ptr)

@@ -83,8 +83,12 @@ bool PCStats::Device::Wifi::PersistentConnector::tick(const uint32_t in_now_ms)
                 if (is_retried)
                 {
                     m_is_pausing   = true;
-                    m_n_extra_rounds--;
                     m_round_due_ms = in_now_ms + ROUND_PAUSE_MS;
+
+                    if (m_n_extra_rounds != N_UNLIMITED_ROUNDS)
+                    {
+                        m_n_extra_rounds--;
+                    }
                 }
                 else
                 {

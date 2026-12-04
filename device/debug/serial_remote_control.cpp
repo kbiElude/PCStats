@@ -79,6 +79,14 @@ bool PCStats::Device::Debug::SerialRemoteControl::parse_line(const std::string& 
             break;
         }
 
+        case 'W':
+        {
+            out_command_ptr->type = RemoteCommandType::DROP_WIFI;
+            result                = true;
+
+            break;
+        }
+
         default:
         {
             break;

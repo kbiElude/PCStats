@@ -8,6 +8,7 @@ namespace PCStats::Device::Debug
 {
     enum class RemoteCommandType
     {
+        DROP_WIFI,
         QUERY_RENDER_TIME,
         QUERY_SCREEN,
         READ_PANEL,

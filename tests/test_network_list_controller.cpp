@@ -16,6 +16,8 @@ namespace
     {
         ControllerFixture()
             :controller(radio,
+                        network_state_manager,
+                        [this] { n_backs++; },
                         [this](const Wifi::WifiNetwork& in_network) { chosen_name = in_network.name; })
         {
         }
@@ -47,6 +49,8 @@ namespace
 
         FakeWifiRadio                    radio;
         std::string                      chosen_name;
+        int                              n_backs     = 0;
+        Wifi::NetworkStateManager        network_state_manager;
         Wifi::UIControllers::NetworkListController controller;
     };
 }
@@ -166,4 +170,31 @@ TEST(NetworkListController, RescanButtonScansAgainOnlyWhenIdle)
     fixture.tap            (270, 20);
 
     EXPECT_EQ(fixture.radio.n_scans_started, 2);
+}
+
+TEST(NetworkListController, OffersTheWayBackOnlyToAnEstablishedNetwork)
+{
+    ControllerFixture           fixture;
+    Wifi::WifiConnectionOutcome outcome;
+
+    fixture.controller.on_enter();
+    fixture.tap                (200, 20);
+
+    EXPECT_EQ(fixture.n_backs, 0);
+
+    outcome.is_connected = true;
+
+    fixture.network_state_manager.set_outcome(outcome);
+    // Still the way back while the link is down.
+    fixture.network_state_manager.set_link   (false, {});
+    fixture.controller.on_enter              ();
+    fixture.tap                              (200, 20);
+
+    EXPECT_EQ(fixture.n_backs, 1);
+
+    fixture.network_state_manager.set_connecting();
+    fixture.controller.on_enter                 ();
+    fixture.tap                                 (200, 20);
+
+    EXPECT_EQ(fixture.n_backs, 1);
 }

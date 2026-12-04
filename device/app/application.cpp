@@ -26,10 +26,15 @@ PCStats::Device::App::Application::Application()
                                     [this](const Wifi::WifiCredentials& in_credentials) { open_password_window(in_credentials); },
                                     [this](const Wifi::WifiCredentials& in_credentials) { connect(in_credentials); }),
      m_dashboard_controller        (m_host_data_manager,
+                                    m_network_state_manager,
                                     m_screen_state_manager,
                                     m_stats_settings,
                                     [this] { open_window(&m_connection_result_controller); }),
+     m_link_monitor                (m_radio,
+                                    m_network_state_manager),
      m_network_list_controller     (m_radio,
+                                    m_network_state_manager,
+                                    [this] { open_dashboard(); },
                                     [this](const Wifi::WifiNetwork& in_network) { on_network_chosen(in_network); }),
      m_password_controller         ([this] { open_network_list(); },
                                     [this](const Wifi::WifiNetwork& in_network, const std::string& in_password) { connect({in_network.name, in_password}); }),
@@ -52,6 +57,7 @@ void PCStats::Device::App::Application::apply_sample_rate()
 void PCStats::Device::App::Application::connect(const Wifi::WifiCredentials& in_credentials)
 {
     m_host_connection_manager.stop();
+    m_link_monitor.stop           ();
 
     m_connecting_controller.open(in_credentials);
     open_window                 (&m_connecting_controller);
@@ -82,6 +88,13 @@ void PCStats::Device::App::Application::handle_remote_command(const Debug::Remot
 {
     switch (in_command.type)
     {
+        case Debug::RemoteCommandType::DROP_WIFI:
+        {
+            m_radio.disconnect();
+
+            break;
+        }
+
         case Debug::RemoteCommandType::QUERY_RENDER_TIME:
         {
             m_remote_control.send_render_time(m_last_render_us);
@@ -209,12 +222,21 @@ bool PCStats::Device::App::Application::init()
     return m_is_ready;
 }
 
+bool PCStats::Device::App::Application::is_choosing_network() const
+{
+    return m_window_ptr == &m_network_list_controller ||
+           m_window_ptr == &m_password_controller;
+}
+
 void PCStats::Device::App::Application::on_connection_ended()
 {
     const bool is_connected = m_network_state_manager.is_connected();
 
     if (is_connected)
     {
+        const Wifi::WifiConnectionOutcome& outcome = m_network_state_manager.get_last_outcome();
+
+        m_link_monitor.start           (outcome.credentials);
         m_host_connection_manager.start({});
         open_dashboard                 ();
     }
@@ -275,6 +297,8 @@ void PCStats::Device::App::Application::tick()
             handle_remote_command(command);
         }
 
+        watch_link();
+
         // PCs connect, grey out and are forgotten whichever window is open.
         m_host_connection_manager.tick();
         m_host_data_manager.refresh   ();
@@ -301,7 +325,9 @@ void PCStats::Device::App::Application::update_display()
         m_requested_window_ptr = nullptr;
         m_shown_screen_ptr     = nullptr;
 
-        m_window_ptr->on_enter();
+        // Settled before the window is entered: the network list scans at once.
+        m_link_monitor.set_recovery_allowed(is_choosing_network() == false);
+        m_window_ptr->on_enter             ();
     }
 
     screen_ptr = &m_window_ptr->get_screen();
@@ -330,4 +356,18 @@ void PCStats::Device::App::Application::update_display()
     }
 
     m_dirty.clear();
+}
+
+void PCStats::Device::App::Application::watch_link()
+{
+    const bool has_changed  = m_link_monitor.tick(millis() );
+    const bool is_connected = m_network_state_manager.is_connected();
+
+    // The listeners are opened afresh on a link that is back, possibly with another address.
+    if (has_changed &&
+        is_connected)
+    {
+        m_host_connection_manager.stop ();
+        m_host_connection_manager.start({});
+    }
 }

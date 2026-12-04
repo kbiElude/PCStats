@@ -1,4 +1,4 @@
-"""Drives the firmware over USB: screenshots and simulated touches.
+"""Drives the firmware over USB: screenshots, simulated touches and a dropped Wi-Fi link.
 
 Usage: python tools/remote_control.py OUTPUT_DIR [--port COM3] [--screens 0 1 2 3 4] [--panel]   (needs Pillow, pyserial)
 Saves the listed screens as PNG files; --panel shows each one and reads it back from the display.
@@ -39,6 +39,9 @@ class Board:
 
     def capture_panel(self):
         return self._read_image("C")
+
+    def drop_wifi(self):
+        self._send("W")
 
     def query_render_time_us(self):
         return int(self._request("T", TIME_TAG)[0])

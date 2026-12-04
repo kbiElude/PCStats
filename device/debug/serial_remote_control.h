@@ -8,8 +8,8 @@
 
 namespace PCStats::Device::Debug
 {
-    // Line commands over USB for screenshots and simulated touches (see tools/remote_control.py):
-    // "Q", "T", "G <screen>", "F <screen>", "C", "D <x> <y>", "U".
+    // Line commands over USB for screenshots, simulated touches and a dropped Wi-Fi link (see tools/remote_control.py):
+    // "Q", "T", "G <screen>", "F <screen>", "C", "D <x> <y>", "U", "W".
     class SerialRemoteControl
     {
     public:

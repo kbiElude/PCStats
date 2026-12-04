@@ -14,6 +14,7 @@ namespace PCStats::Device::Wifi::UIViews
     public:
         explicit NetworkListView(INetworkListViewListener& in_listener);
 
+        void show_back_button (const bool                  in_is_shown);
         void show_networks    (const Wifi::WifiNetworkVec& in_network_vec);
         void show_scan_failure();
         void show_scanning    ();
@@ -28,6 +29,7 @@ namespace PCStats::Device::Wifi::UIViews
         static uint32_t       get_n_signal_bars(const int32_t in_rssi_dbm);
         static UI::Core::Rect make_list_rect   ();
 
+        UI::Widgets::Button       m_back_button;
         UI::Widgets::ScrollList   m_list;
         INetworkListViewListener& m_listener;
         const char*               m_message_ptr   = nullptr;

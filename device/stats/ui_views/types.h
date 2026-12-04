@@ -6,6 +6,14 @@
 
 namespace PCStats::Device::Stats::UIViews
 {
+    // Which link the dashboard has to report as missing.
+    enum class LinkNotice
+    {
+        NONE,
+        PC_DISCONNECTED,
+        WIFI_DISCONNECTED
+    };
+
     // A piece of the line above the content, in the colour of what it describes.
     struct HeaderEntry
     {

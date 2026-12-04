@@ -28,8 +28,8 @@ namespace PCStats::Device::Stats::UIViews
 
         void draw               (UI::Core::IPainter&                  in_painter) const override;
         void show_bars          (const UI::Widgets::BarChartContent&  in_content);
-        // The shown PC has no link: everything under the tabs is greyed out, and a notice says why.
-        void show_disconnected  (const bool                           in_is_disconnected);
+        // A link is missing: everything under the tabs is greyed out, and a notice says which.
+        void show_disconnected  (const LinkNotice                     in_notice);
         void show_frame_rate    (const uint32_t                       in_rate_hz);
         void show_graph         (const UI::Widgets::TimeGraphContent& in_content);
         void show_header        (const HeaderEntryVec&                in_entry_vec);
@@ -44,8 +44,9 @@ namespace PCStats::Device::Stats::UIViews
         void draw_content(UI::Core::IPainter& in_painter) const override;
 
     private:
-        void draw_disconnected_notice(UI::Core::IPainter&              in_painter)    const;
-        void show_only               (const UI::Widgets::WidgetBase*   in_widget_ptr);
+        void        draw_disconnected_notice(UI::Core::IPainter&            in_painter) const;
+        const char* get_notice_text_ptr     ()                                          const;
+        void        show_only               (const UI::Widgets::WidgetBase* in_widget_ptr);
 
         static UI::Core::Rect make_body_rect   ();
         static UI::Core::Rect make_content_rect();
@@ -56,9 +57,9 @@ namespace PCStats::Device::Stats::UIViews
         UI::Widgets::BarChart                   m_bar_chart;
         uint32_t                                m_frame_rate_hz   = 0;
         HeaderEntryVec                          m_header_entry_vec;
-        bool                                    m_is_disconnected = false;
         bool                                    m_is_searching    = true;
         std::vector<UI::Widgets::StatListItem*> m_item_ptr_vec;
+        LinkNotice                              m_link_notice     = LinkNotice::NONE;
         IDashboardViewListener&                 m_listener;
         Protocol::StringVec                     m_stat_name_vec;
         UI::Widgets::ScrollList                 m_stat_list;

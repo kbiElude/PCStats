@@ -6,15 +6,17 @@
 #include "../../ui/core/theme.h"
 #include "../utils.h"
 
-PCStats::Device::Stats::UIControllers::DashboardController::DashboardController(Stats::HostDataManager&        in_data_manager,
-                                                                                App::ScreenStateManager&       in_screen_state_manager,
-                                                                                const Stats::StatsSettings&    in_settings,
-                                                                                const UI::Widgets::ActionFunc& in_on_wifi_func)
-    :m_data_manager        (in_data_manager),
-     m_on_wifi_func        (in_on_wifi_func),
-     m_screen_state_manager(in_screen_state_manager),
-     m_settings            (in_settings),
-     m_view                (*this)
+PCStats::Device::Stats::UIControllers::DashboardController::DashboardController(Stats::HostDataManager&          in_data_manager,
+                                                                                const Wifi::NetworkStateManager& in_network_state_manager,
+                                                                                App::ScreenStateManager&         in_screen_state_manager,
+                                                                                const Stats::StatsSettings&      in_settings,
+                                                                                const UI::Widgets::ActionFunc&   in_on_wifi_func)
+    :m_data_manager         (in_data_manager),
+     m_network_state_manager(in_network_state_manager),
+     m_on_wifi_func         (in_on_wifi_func),
+     m_screen_state_manager (in_screen_state_manager),
+     m_settings             (in_settings),
+     m_view                 (*this)
 {
 }
 
@@ -300,6 +302,7 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_layout()
     if (record_ptr == nullptr)
     {
         m_view.show_searching();
+        show_notice          (/* in_is_host_stale */ false);
     }
     else
     {
@@ -319,8 +322,28 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_layout()
 
         m_view.show_stat_names    (name_vec);
         m_view.show_stat_selection(selected_index);
-        m_view.show_disconnected  (record_ptr->is_stale);
+        show_notice               (record_ptr->is_stale);
     }
+}
+
+void PCStats::Device::Stats::UIControllers::DashboardController::show_notice(const bool in_is_host_stale)
+{
+    UIViews::LinkNotice notice = UIViews::LinkNotice::NONE;
+
+    // Without the network no PC can be heard, so that is what gets said.
+    m_shown_is_link_up = m_network_state_manager.is_connected();
+
+    if (m_shown_is_link_up == false)
+    {
+        notice = UIViews::LinkNotice::WIFI_DISCONNECTED;
+    }
+    else
+    if (in_is_host_stale)
+    {
+        notice = UIViews::LinkNotice::PC_DISCONNECTED;
+    }
+
+    m_view.show_disconnected(notice);
 }
 
 void PCStats::Device::Stats::UIControllers::DashboardController::show_table(const Protocol::StatDescriptor& in_stat)
@@ -369,8 +392,14 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_table(cons
 void PCStats::Device::Stats::UIControllers::DashboardController::tick(const uint32_t in_now_ms)
 {
     const bool is_frame_due = m_pacer.is_frame_due(in_now_ms);
+    const bool is_link_up   = m_network_state_manager.is_connected();
 
-    // A touch is answered at once; data waits for its frame.
+    if (is_link_up != m_shown_is_link_up)
+    {
+        m_is_layout_stale = true;
+    }
+
+    // A touch or a change of the network link is answered at once; data waits for its frame.
     if (m_is_layout_stale ||
         is_frame_due)
     {

@@ -34,6 +34,13 @@ public:
         return result;
     }
 
+    bool poll_link(PCStats::Device::Wifi::WifiConnectionInfo* out_info_ptr) override
+    {
+        *out_info_ptr = connection_info;
+
+        return is_link_up;
+    }
+
     PCStats::Device::Wifi::WifiScanState poll_scan(PCStats::Device::Wifi::WifiNetworkVec* out_network_vec_ptr) override
     {
         *out_network_vec_ptr = heard_vec;
@@ -64,6 +71,7 @@ public:
     PCStats::Device::Wifi::WifiConnectionInfo  connection_info;
     PCStats::Device::Wifi::WifiConnectionState connection_state = PCStats::Device::Wifi::WifiConnectionState::CONNECTING;
     PCStats::Device::Wifi::WifiNetworkVec      heard_vec;
+    bool                                       is_link_up       = false;
     PCStats::Device::Wifi::WifiCredentials     last_credentials;
     int                                        n_connects       = 0;
     int                                        n_disconnects    = 0;

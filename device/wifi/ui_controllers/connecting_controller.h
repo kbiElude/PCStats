@@ -27,8 +27,8 @@ namespace PCStats::Device::Wifi::UIControllers
         void on_enter() override;
         // Names the network of the next opening.
         void open(const Wifi::WifiCredentials& in_credentials);
-        // The same for the network remembered from before: it worked once, so any failure is tried again, even one
-        // that looks like a wrong password (a weak signal can look the same).
+        // The same for the network remembered from before: it worked once, so any failure is tried again until it
+        // connects or is cancelled, even one that looks like a wrong password (a weak signal can look the same).
         void open_remembered(const Wifi::WifiCredentials& in_credentials);
         void tick           (const uint32_t               in_now_ms)      override;
 

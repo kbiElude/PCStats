@@ -16,6 +16,7 @@
 #include "../wifi/ui_controllers/connection_result_controller.h"
 #include "../wifi/ui_controllers/network_list_controller.h"
 #include "../wifi/ui_controllers/password_controller.h"
+#include "../wifi/wifi_link_monitor.h"
 #include "i_window_controller.h"
 #include "screen_state_manager.h"
 
@@ -34,19 +35,21 @@ namespace PCStats::Device::App
         // Network list, password, connecting, result, dashboard: the remote control numbers them in this order.
         static constexpr uint32_t N_WINDOWS = 5;
 
-        void     apply_sample_rate     ();
-        void     connect               (const Wifi::WifiCredentials&       in_credentials);
-        void     connect_remembered    (const Wifi::WifiCredentials&       in_credentials);
-        uint32_t get_open_window_index () const;
-        void     handle_remote_command (const Debug::RemoteCommand&        in_command);
-        void     handle_touch          ();
-        void     on_connection_ended   ();
-        void     on_network_chosen     (const Wifi::WifiNetwork&           in_network);
-        void     open_dashboard        ();
-        void     open_network_list     ();
-        void     open_password_window  (const Wifi::WifiCredentials&       in_credentials);
-        void     open_window           (IWindowController*                 in_window_ptr);
-        void     update_display        ();
+        void     apply_sample_rate    ();
+        void     connect              (const Wifi::WifiCredentials& in_credentials);
+        void     connect_remembered   (const Wifi::WifiCredentials& in_credentials);
+        uint32_t get_open_window_index() const;
+        void     handle_remote_command(const Debug::RemoteCommand&  in_command);
+        void     handle_touch         ();
+        bool     is_choosing_network  () const;
+        void     on_connection_ended  ();
+        void     on_network_chosen    (const Wifi::WifiNetwork&     in_network);
+        void     open_dashboard       ();
+        void     open_network_list    ();
+        void     open_password_window (const Wifi::WifiCredentials& in_credentials);
+        void     open_window          (IWindowController*           in_window_ptr);
+        void     update_display       ();
+        void     watch_link           ();
 
         Wifi::NvsWifiCredentialStore m_credential_store;
         UI::Core::FontSet            m_font_set;
@@ -64,6 +67,7 @@ namespace PCStats::Device::App
         bool                                            m_is_ready                     = false;
         bool                                            m_is_remote_touched            = false;
         uint32_t                                        m_last_render_us               = 0;
+        Wifi::WifiLinkMonitor                           m_link_monitor;
         Wifi::UIControllers::NetworkListController      m_network_list_controller;
         Wifi::NetworkStateManager                       m_network_state_manager;
         Wifi::UIControllers::PasswordController         m_password_controller;

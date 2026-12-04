@@ -9,7 +9,8 @@
 
 namespace PCStats::Device::Wifi::UIControllers
 {
-    // Drives the connection result window: shows how the last connection ended and decides what can be done then.
+    // Drives the connection result window: shows how the last connection ended, or how an established link is doing,
+    // and decides what can be done then.
     class ConnectionResultController : public App::IWindowController,
                                        public UIViews::IConnectionResultViewListener
     {
@@ -28,13 +29,18 @@ namespace PCStats::Device::Wifi::UIControllers
         void                  tick                       (const uint32_t in_now_ms) override;
 
     private:
+        bool is_link_changed     () const;
         bool offers_password_edit() const;
+        void show_link           ();
 
         const Wifi::NetworkStateManager& m_network_state_manager;
         const UI::Widgets::ActionFunc    m_on_change_network_func;
         const UI::Widgets::ActionFunc    m_on_done_func;
         const CredentialsFunc            m_on_edit_password_func;
         const CredentialsFunc            m_on_retry_func;
+        // The link as last shown.
+        Wifi::WifiConnectionInfo         m_shown_info;
+        bool                             m_shown_is_up            = false;
         UIViews::ConnectionResultView    m_view;
     };
 }

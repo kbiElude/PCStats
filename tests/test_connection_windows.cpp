@@ -157,28 +157,21 @@ TEST(ConnectionResultController, OffersToGoBackAfterASuccess)
     EXPECT_EQ(fixture.n_dones, 1);
 }
 
-TEST(ConnectingController, TriesTheRememberedNetworkInSeveralRounds)
+TEST(ConnectingController, TriesTheRememberedNetworkUntilCancelled)
 {
     ConnectingFixture fixture;
-    uint32_t          now_ms = 0;
 
     fixture.controller.open_remembered({"Home", "password"});
     fixture.controller.on_enter       ();
 
-    // Nothing ever answers: three rounds, each timing out.
-    for (; now_ms < 40000; now_ms += 100)
+    // Nothing ever answers: round after round times out.
+    for (uint32_t now_ms = 0; now_ms < 200000; now_ms += 100)
     {
         fixture.controller.tick(now_ms);
     }
 
     EXPECT_EQ(fixture.n_ends, 0);
-
-    for (; now_ms < 60000; now_ms += 100)
-    {
-        fixture.controller.tick(now_ms);
-    }
-
-    EXPECT_EQ(fixture.n_ends, 1);
+    EXPECT_GT(fixture.radio.n_connects, 9);
 }
 
 TEST(ConnectingController, TriesTheRememberedNetworkAgainAfterARejection)
@@ -200,6 +193,31 @@ TEST(ConnectingController, TriesTheRememberedNetworkAgainAfterARejection)
         fixture.controller.tick(now_ms);
     }
 
-    EXPECT_EQ(fixture.n_ends,           1);
-    EXPECT_EQ(fixture.radio.n_connects, 9);
+    EXPECT_EQ(fixture.n_ends, 0);
+    EXPECT_GT(fixture.radio.n_connects, 9);
+}
+
+TEST(ConnectionResultController, FollowsAnEstablishedLink)
+{
+    ResultFixture               fixture;
+    Wifi::WifiConnectionOutcome outcome;
+
+    outcome.credentials     = {"Home", "password"};
+    outcome.info.ip_address = "10.0.0.2";
+    outcome.info.rssi_dbm   = -60;
+    outcome.is_connected    = true;
+
+    fixture.network_state_manager.set_outcome(outcome);
+    fixture.controller.on_enter              ();
+    EXPECT_TRUE                              (fixture.shows("-60 dBm") );
+
+    fixture.network_state_manager.set_link(false, {});
+    fixture.controller.tick               (0);
+    EXPECT_TRUE                           (fixture.shows("Link lost") );
+    EXPECT_TRUE                           (fixture.shows("Done") );
+
+    fixture.network_state_manager.set_link(true, {Wifi::WifiFailureReason::OTHER, "10.0.0.3", -50});
+    fixture.controller.tick               (0);
+    EXPECT_TRUE                           (fixture.shows("10.0.0.3") );
+    EXPECT_TRUE                           (fixture.shows("-50 dBm") );
 }

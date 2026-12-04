@@ -10,18 +10,19 @@
 
 namespace PCStats::Device::Wifi::UIViews
 {
-    // Draws how a connection ended and reports what the user asks for.
+    // Draws how a connection ended or how its link is doing, and reports what the user asks for.
     class ConnectionResultView : public UI::Screens::ScreenBase
     {
     public:
         explicit ConnectionResultView(IConnectionResultViewListener& in_listener);
 
-        void show_failure(const std::string&            in_network_name,
-                          const Wifi::WifiFailureReason in_reason,
-                          const bool                    in_offers_password_edit);
-        void show_success(const std::string&            in_network_name,
-                          const std::string&            in_ip_address,
-                          const int32_t                 in_rssi_dbm);
+        void show_failure  (const std::string&            in_network_name,
+                            const Wifi::WifiFailureReason in_reason,
+                            const bool                    in_offers_password_edit);
+        void show_link_lost(const std::string&            in_network_name);
+        void show_success  (const std::string&            in_network_name,
+                            const std::string&            in_ip_address,
+                            const int32_t                 in_rssi_dbm);
 
     protected:
         void draw_content(UI::Core::IPainter& in_painter) const override;
@@ -40,6 +41,7 @@ namespace PCStats::Device::Wifi::UIViews
         UI::Widgets::Button            m_change_button;
         UI::Widgets::Button            m_done_button;
         std::string                    m_ip_address;
+        bool                           m_is_link_lost       = false;
         bool                           m_is_success         = false;
         IConnectionResultViewListener& m_listener;
         std::string                    m_network_name;

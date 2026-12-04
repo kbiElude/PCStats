@@ -83,8 +83,13 @@ void PCStats::Device::Wifi::UIViews::ConnectionResultView::draw_content(UI::Core
                                                                      max_name_width);
     const UI::Core::Point title_anchor = UI::Core::Utils::make_point(TITLE_X,
                                                                      TITLE_CENTER_Y);
-    const char* const     title_ptr    = m_is_success ? "Connected"
+    const char*           title_ptr    = m_is_success ? "Connected"
                                                       : "Not connected";
+
+    if (m_is_link_lost)
+    {
+        title_ptr = "Link lost";
+    }
 
     in_painter.fill_circle(dot_center,
                            DOT_RADIUS,
@@ -136,7 +141,8 @@ void PCStats::Device::Wifi::UIViews::ConnectionResultView::draw_failure_details(
 {
     const UI::Core::Point reason_anchor = UI::Core::Utils::make_point(LEFT_X,
                                                                       FIRST_ROW_Y);
-    const char* const     reason_ptr    = get_reason_text(m_reason);
+    const char* const     reason_ptr    = m_is_link_lost ? "Reconnecting\xE2\x80\xA6"
+                                                         : get_reason_text(m_reason);
 
     in_painter.draw_text(reason_ptr,
                          reason_anchor,
@@ -219,6 +225,7 @@ void PCStats::Device::Wifi::UIViews::ConnectionResultView::show_failure(const st
                                                                         const Wifi::WifiFailureReason in_reason,
                                                                         const bool                    in_offers_password_edit)
 {
+    m_is_link_lost = false;
     m_is_success   = false;
     m_network_name = in_network_name;
     m_reason       = in_reason;
@@ -231,11 +238,24 @@ void PCStats::Device::Wifi::UIViews::ConnectionResultView::show_failure(const st
     invalidate_screen();
 }
 
+void PCStats::Device::Wifi::UIViews::ConnectionResultView::show_link_lost(const std::string& in_network_name)
+{
+    m_is_link_lost = true;
+    m_is_success   = false;
+    m_network_name = in_network_name;
+
+    m_done_button.set_visible  (/* in_is_visible */ true);
+    m_remedy_button.set_visible(/* in_is_visible */ false);
+
+    invalidate_screen();
+}
+
 void PCStats::Device::Wifi::UIViews::ConnectionResultView::show_success(const std::string& in_network_name,
                                                                         const std::string& in_ip_address,
                                                                         const int32_t      in_rssi_dbm)
 {
     m_ip_address   = in_ip_address;
+    m_is_link_lost = false;
     m_is_success   = true;
     m_network_name = in_network_name;
     m_rssi_dbm     = in_rssi_dbm;

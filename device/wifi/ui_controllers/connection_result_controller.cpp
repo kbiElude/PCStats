@@ -19,6 +19,16 @@ PCStats::Device::UI::Screens::IScreen& PCStats::Device::Wifi::UIControllers::Con
     return m_view;
 }
 
+bool PCStats::Device::Wifi::UIControllers::ConnectionResultController::is_link_changed() const
+{
+    const Wifi::WifiConnectionInfo& info  = m_network_state_manager.get_link_info();
+    const bool                      is_up = m_network_state_manager.is_connected();
+
+    return is_up           != m_shown_is_up           ||
+           info.ip_address != m_shown_info.ip_address ||
+           info.rssi_dbm   != m_shown_info.rssi_dbm;
+}
+
 bool PCStats::Device::Wifi::UIControllers::ConnectionResultController::offers_password_edit() const
 {
     const Wifi::WifiConnectionOutcome& outcome      = m_network_state_manager.get_last_outcome();
@@ -40,17 +50,16 @@ void PCStats::Device::Wifi::UIControllers::ConnectionResultController::on_done_r
 
 void PCStats::Device::Wifi::UIControllers::ConnectionResultController::on_enter()
 {
-    const Wifi::WifiConnectionOutcome& outcome = m_network_state_manager.get_last_outcome();
+    const bool has_network = m_network_state_manager.has_network();
 
-    if (outcome.is_connected)
+    if (has_network)
     {
-        m_view.show_success(outcome.credentials.name,
-                            outcome.info.ip_address,
-                            outcome.info.rssi_dbm);
+        show_link();
     }
     else
     {
-        const bool offers_edit = offers_password_edit();
+        const Wifi::WifiConnectionOutcome& outcome     = m_network_state_manager.get_last_outcome();
+        const bool                         offers_edit = offers_password_edit();
 
         m_view.show_failure(outcome.credentials.name,
                             outcome.info.failure_reason,
@@ -73,6 +82,36 @@ void PCStats::Device::Wifi::UIControllers::ConnectionResultController::on_remedy
     }
 }
 
+void PCStats::Device::Wifi::UIControllers::ConnectionResultController::show_link()
+{
+    const Wifi::WifiConnectionOutcome& outcome = m_network_state_manager.get_last_outcome();
+
+    m_shown_info  = m_network_state_manager.get_link_info();
+    m_shown_is_up = m_network_state_manager.is_connected();
+
+    if (m_shown_is_up)
+    {
+        m_view.show_success(outcome.credentials.name,
+                            m_shown_info.ip_address,
+                            m_shown_info.rssi_dbm);
+    }
+    else
+    {
+        m_view.show_link_lost(outcome.credentials.name);
+    }
+}
+
 void PCStats::Device::Wifi::UIControllers::ConnectionResultController::tick(const uint32_t)
 {
+    const bool has_network = m_network_state_manager.has_network();
+
+    if (has_network)
+    {
+        const bool is_changed = is_link_changed();
+
+        if (is_changed)
+        {
+            show_link();
+        }
+    }
 }

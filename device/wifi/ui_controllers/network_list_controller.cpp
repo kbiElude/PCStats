@@ -2,9 +2,13 @@
 
 #include <cstdlib>
 
-PCStats::Device::Wifi::UIControllers::NetworkListController::NetworkListController(Wifi::IWifiRadio&        in_radio,
-                                                                                   const NetworkChosenFunc& in_on_network_chosen_func)
-    :m_on_network_chosen_func(in_on_network_chosen_func),
+PCStats::Device::Wifi::UIControllers::NetworkListController::NetworkListController(Wifi::IWifiRadio&                in_radio,
+                                                                                   const Wifi::NetworkStateManager& in_network_state_manager,
+                                                                                   const UI::Widgets::ActionFunc&   in_on_back_func,
+                                                                                   const NetworkChosenFunc&         in_on_network_chosen_func)
+    :m_network_state_manager (in_network_state_manager),
+     m_on_back_func          (in_on_back_func),
+     m_on_network_chosen_func(in_on_network_chosen_func),
      m_scanner               (in_radio),
      m_view                  (*this)
 {
@@ -15,10 +19,18 @@ PCStats::Device::UI::Screens::IScreen& PCStats::Device::Wifi::UIControllers::Net
     return m_view;
 }
 
+void PCStats::Device::Wifi::UIControllers::NetworkListController::on_back_requested()
+{
+    m_on_back_func();
+}
+
 void PCStats::Device::Wifi::UIControllers::NetworkListController::on_enter()
 {
+    const bool                has_network   = m_network_state_manager.has_network();
     const bool                is_list_empty = m_scanner.get_networks().empty();
     const Wifi::WifiScanState scan_state    = m_scanner.get_state();
+
+    m_view.show_back_button(has_network);
 
     const bool has_cached_list = scan_state    == Wifi::WifiScanState::SUCCEEDED &&
                                  is_list_empty == false;

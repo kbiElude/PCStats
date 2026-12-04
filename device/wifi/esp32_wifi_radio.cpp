@@ -75,9 +75,9 @@ PCStats::Device::Wifi::WifiConnectionState PCStats::Device::Wifi::Esp32WifiRadio
 
     if (m_has_address)
     {
-        out_info_ptr->ip_address = WiFi.localIP().toString().c_str();
-        out_info_ptr->rssi_dbm   = WiFi.RSSI();
-        result                   = WifiConnectionState::CONNECTED;
+        read_link(out_info_ptr);
+
+        result = WifiConnectionState::CONNECTED;
 
         // From now on a dropped link is restored by itself.
         WiFi.setAutoReconnect(/* autoReconnect */ true);
@@ -94,6 +94,18 @@ PCStats::Device::Wifi::WifiConnectionState PCStats::Device::Wifi::Esp32WifiRadio
     }
 
     return result;
+}
+
+bool PCStats::Device::Wifi::Esp32WifiRadio::poll_link(WifiConnectionInfo* out_info_ptr)
+{
+    const bool is_up = m_has_address;
+
+    if (is_up)
+    {
+        read_link(out_info_ptr);
+    }
+
+    return is_up;
 }
 
 PCStats::Device::Wifi::WifiScanState PCStats::Device::Wifi::Esp32WifiRadio::poll_scan(WifiNetworkVec* out_network_vec_ptr)
@@ -127,6 +139,12 @@ PCStats::Device::Wifi::WifiScanState PCStats::Device::Wifi::Esp32WifiRadio::poll
     }
 
     return result;
+}
+
+void PCStats::Device::Wifi::Esp32WifiRadio::read_link(WifiConnectionInfo* out_info_ptr) const
+{
+    out_info_ptr->ip_address = WiFi.localIP().toString().c_str();
+    out_info_ptr->rssi_dbm   = WiFi.RSSI();
 }
 
 void PCStats::Device::Wifi::Esp32WifiRadio::register_event_handlers()

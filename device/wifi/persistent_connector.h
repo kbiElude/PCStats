@@ -12,6 +12,9 @@ namespace PCStats::Device::Wifi
     class PersistentConnector
     {
     public:
+        // Rounds follow one another until the connection succeeds or is cancelled.
+        static constexpr uint32_t N_UNLIMITED_ROUNDS = UINT32_MAX;
+
         explicit PersistentConnector(IWifiRadio& in_radio);
 
         // Abandons a running connection, also during a pause.
