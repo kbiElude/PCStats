@@ -9,3 +9,10 @@ if(MSVC)
 endif()
 
 target_link_libraries(PCStatsConsole PRIVATE Agent)
+
+install(TARGETS PCStatsConsole
+        RUNTIME DESTINATION .)
+
+# The Visual C++ runtime goes next to the program, so that the folder works on a PC without it.
+set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION .)
+include(InstallRequiredSystemLibraries)

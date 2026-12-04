@@ -13,8 +13,16 @@ if(WIN32)
     set(CMAKE_CXX_STANDARD          17)
     set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+    # What cmake --install gathers stays in the repository, not under Program Files.
+    if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+        set(CMAKE_INSTALL_PREFIX "${PROJECT_SOURCE_DIR}/build_final" CACHE PATH "Where cmake --install puts the program" FORCE)
+    endif()
+
     add_subdirectory(protocol)
     add_subdirectory(win64)
+
+    install(FILES README.md
+            DESTINATION .)
 endif()
 
 if(PCSTATS_BUILD_TESTS)
