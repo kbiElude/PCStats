@@ -7,7 +7,7 @@
 
 namespace PCStats::Device::UI::Core
 {
-    // Paints into an off-screen canvas that covers the screen from a given line down.
+    // Paints into an off-screen canvas that covers the part of the screen starting at the origin.
     class CanvasPainter : public IPainter
     {
     public:
@@ -31,13 +31,13 @@ namespace PCStats::Device::UI::Core
         int32_t get_text_width (const char*     in_text_ptr,
                                 const FontSize  in_size) override;
         void    set_clip       (const Rect&     in_rect) override;
-        void    set_origin_y   (const int32_t   in_origin_y);
+        void    set_origin     (const Point&    in_origin);
 
     private:
         void select_font(const FontSize in_size);
 
         M5Canvas&      m_canvas;
         const FontSet& m_font_set;
-        int32_t        m_origin_y = 0;
+        Point          m_origin;
     };
 }

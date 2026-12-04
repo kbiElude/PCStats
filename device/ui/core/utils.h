@@ -19,6 +19,9 @@ namespace PCStats::Device::UI::Core::Utils
     Rect        get_bounding_rect(const Rect&        in_first_rect,
                                   const Rect&        in_second_rect);
     Point       get_center       (const Rect&        in_rect);
+    // Empty if they do not intersect.
+    Rect        get_intersection (const Rect&        in_first_rect,
+                                  const Rect&        in_second_rect);
     bool        intersects       (const Rect&        in_first_rect,
                                   const Rect&        in_second_rect);
     Point       make_point       (const int32_t      in_x,

@@ -19,7 +19,8 @@ void PCStats::Device::UI::Core::CanvasPainter::draw_text(const char*     in_text
                                                          const uint32_t  in_color)
 {
     textdatum_t   datum = textdatum_t::middle_left;
-    const int32_t y     = in_anchor.y - m_origin_y;
+    const int32_t x     = in_anchor.x - m_origin.x;
+    const int32_t y     = in_anchor.y - m_origin.y;
 
     switch (in_align)
     {
@@ -55,7 +56,7 @@ void PCStats::Device::UI::Core::CanvasPainter::draw_text(const char*     in_text
     m_canvas.setTextColor(in_color);
     m_canvas.setTextDatum(datum);
     m_canvas.drawString  (in_text_ptr,
-                          in_anchor.x,
+                          x,
                           y);
 }
 
@@ -63,9 +64,10 @@ void PCStats::Device::UI::Core::CanvasPainter::fill_circle(const Point&   in_cen
                                                            const int32_t  in_radius,
                                                            const uint32_t in_color)
 {
-    const int32_t y = in_center.y - m_origin_y;
+    const int32_t x = in_center.x - m_origin.x;
+    const int32_t y = in_center.y - m_origin.y;
 
-    m_canvas.fillSmoothCircle(in_center.x,
+    m_canvas.fillSmoothCircle(x,
                               y,
                               in_radius,
                               in_color);
@@ -74,9 +76,10 @@ void PCStats::Device::UI::Core::CanvasPainter::fill_circle(const Point&   in_cen
 void PCStats::Device::UI::Core::CanvasPainter::fill_rect(const Rect&    in_rect,
                                                          const uint32_t in_color)
 {
-    const int32_t y = in_rect.y - m_origin_y;
+    const int32_t x = in_rect.x - m_origin.x;
+    const int32_t y = in_rect.y - m_origin.y;
 
-    m_canvas.fillRect(in_rect.x,
+    m_canvas.fillRect(x,
                       y,
                       in_rect.width,
                       in_rect.height,
@@ -87,9 +90,10 @@ void PCStats::Device::UI::Core::CanvasPainter::fill_round_rect(const Rect&    in
                                                                const int32_t  in_radius,
                                                                const uint32_t in_color)
 {
-    const int32_t y = in_rect.y - m_origin_y;
+    const int32_t x = in_rect.x - m_origin.x;
+    const int32_t y = in_rect.y - m_origin.y;
 
-    m_canvas.fillSmoothRoundRect(in_rect.x,
+    m_canvas.fillSmoothRoundRect(x,
                                  y,
                                  in_rect.width,
                                  in_rect.height,
@@ -118,15 +122,16 @@ void PCStats::Device::UI::Core::CanvasPainter::select_font(const FontSize in_siz
 
 void PCStats::Device::UI::Core::CanvasPainter::set_clip(const Rect& in_rect)
 {
-    const int32_t y = in_rect.y - m_origin_y;
+    const int32_t x = in_rect.x - m_origin.x;
+    const int32_t y = in_rect.y - m_origin.y;
 
-    m_canvas.setClipRect(in_rect.x,
+    m_canvas.setClipRect(x,
                          y,
                          in_rect.width,
                          in_rect.height);
 }
 
-void PCStats::Device::UI::Core::CanvasPainter::set_origin_y(const int32_t in_origin_y)
+void PCStats::Device::UI::Core::CanvasPainter::set_origin(const Point& in_origin)
 {
-    m_origin_y = in_origin_y;
+    m_origin = in_origin;
 }

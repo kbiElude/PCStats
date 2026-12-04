@@ -89,6 +89,29 @@ PCStats::Device::UI::Core::Point PCStats::Device::UI::Core::Utils::get_center(co
     return result;
 }
 
+PCStats::Device::UI::Core::Rect PCStats::Device::UI::Core::Utils::get_intersection(const Rect& in_first_rect,
+                                                                                   const Rect& in_second_rect)
+{
+    const int32_t bottom = std::min(in_first_rect.y  + in_first_rect.height,
+                                    in_second_rect.y + in_second_rect.height);
+    const int32_t left   = std::max(in_first_rect.x,
+                                    in_second_rect.x);
+    const int32_t right  = std::min(in_first_rect.x  + in_first_rect.width,
+                                    in_second_rect.x + in_second_rect.width);
+    const int32_t top    = std::max(in_first_rect.y,
+                                    in_second_rect.y);
+
+    const int32_t height = std::max<int32_t>(bottom - top,
+                                             0);
+    const int32_t width  = std::max<int32_t>(right - left,
+                                             0);
+
+    return make_rect(left,
+                     top,
+                     width,
+                     height);
+}
+
 bool PCStats::Device::UI::Core::Utils::intersects(const Rect& in_first_rect,
                                                   const Rect& in_second_rect)
 {

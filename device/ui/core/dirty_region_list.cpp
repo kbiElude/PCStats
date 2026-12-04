@@ -12,24 +12,31 @@ void PCStats::Device::UI::Core::DirtyRegionList::clear()
     m_rect_vec.clear();
 }
 
-bool PCStats::Device::UI::Core::DirtyRegionList::is_empty() const
-{
-    return m_rect_vec.empty();
-}
-
-bool PCStats::Device::UI::Core::DirtyRegionList::overlaps(const Rect& in_rect) const
+bool PCStats::Device::UI::Core::DirtyRegionList::find_bounds_within(const Rect& in_area,
+                                                                    Rect*       out_bounds_ptr) const
 {
     bool result = false;
 
     for (const Rect& dirty_rect : m_rect_vec)
     {
-        if (Utils::intersects(dirty_rect, in_rect) )
-        {
-            result = true;
+        const bool is_inside = Utils::intersects(dirty_rect,
+                                                 in_area);
 
-            break;
+        if (is_inside)
+        {
+            const Rect part_rect = Utils::get_intersection(dirty_rect,
+                                                           in_area);
+
+            *out_bounds_ptr = result ? Utils::get_bounding_rect(*out_bounds_ptr, part_rect)
+                                     : part_rect;
+            result          = true;
         }
     }
 
     return result;
+}
+
+bool PCStats::Device::UI::Core::DirtyRegionList::is_empty() const
+{
+    return m_rect_vec.empty();
 }
