@@ -18,9 +18,11 @@ FetchContent_MakeAvailable(googletest)
 set(DEVICE_DIR "${PROJECT_SOURCE_DIR}/device")
 
 add_executable(DeviceTests
+               "${DEVICE_DIR}/stats/dashboard_selection.cpp"
+               "${DEVICE_DIR}/stats/data_connection_thread.cpp"
                "${DEVICE_DIR}/stats/frame_pacer.cpp"
-               "${DEVICE_DIR}/stats/host_registry.cpp"
-               "${DEVICE_DIR}/stats/mock_stats_source.cpp"
+               "${DEVICE_DIR}/stats/host_data_manager.cpp"
+               "${DEVICE_DIR}/stats/mock_data_connection.cpp"
                "${DEVICE_DIR}/stats/sample_aggregator.cpp"
                "${DEVICE_DIR}/stats/series_history.cpp"
                "${DEVICE_DIR}/stats/stats_settings.cpp"
@@ -56,6 +58,7 @@ add_executable(DeviceTests
                test_connection_windows.cpp
                test_dashboard_controller.cpp
                test_fit_text.cpp
+               test_host_data_manager.cpp
                test_keyboard.cpp
                test_network_list_controller.cpp
                test_password_controller.cpp

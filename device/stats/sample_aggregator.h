@@ -10,11 +10,11 @@ namespace PCStats::Device::Stats
     class SampleAggregator
     {
     public:
-        void add  (const ValueVec& in_value_vec);
-        void reset();
-        // False if nothing was added since the last call.
-        bool take(ValueVec* out_average_vec_ptr,
-                  ValueVec* out_peak_vec_ptr);
+        void add(const ValueVec& in_value_vec);
+        // False if nothing was added since the last reading.
+        bool read_and_reset(ValueVec* out_average_vec_ptr,
+                            ValueVec* out_peak_vec_ptr);
+        void reset         ();
 
     private:
         uint32_t m_n_samples = 0;

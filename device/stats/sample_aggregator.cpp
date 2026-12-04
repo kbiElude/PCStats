@@ -29,13 +29,8 @@ void PCStats::Device::Stats::SampleAggregator::add(const ValueVec& in_value_vec)
     m_n_samples++;
 }
 
-void PCStats::Device::Stats::SampleAggregator::reset()
-{
-    m_n_samples = 0;
-}
-
-bool PCStats::Device::Stats::SampleAggregator::take(ValueVec* out_average_vec_ptr,
-                                                    ValueVec* out_peak_vec_ptr)
+bool PCStats::Device::Stats::SampleAggregator::read_and_reset(ValueVec* out_average_vec_ptr,
+                                                              ValueVec* out_peak_vec_ptr)
 {
     const bool result = (m_n_samples > 0);
 
@@ -53,4 +48,9 @@ bool PCStats::Device::Stats::SampleAggregator::take(ValueVec* out_average_vec_pt
     }
 
     return result;
+}
+
+void PCStats::Device::Stats::SampleAggregator::reset()
+{
+    m_n_samples = 0;
 }

@@ -3,8 +3,7 @@
 #include <cmath>
 
 #include "stats/frame_pacer.h"
-#include "stats/host_registry.h"
-#include "stats/mock_stats_source.h"
+#include "stats/dashboard_selection.h"
 #include "stats/sample_aggregator.h"
 #include "stats/series_history.h"
 #include "stats/stats_settings.h"
@@ -14,27 +13,14 @@ namespace Stats = PCStats::Device::Stats;
 
 namespace
 {
-    constexpr Stats::GraphSpan SPAN = Stats::GraphSpan::TEN_SECONDS;
-
-    Stats::StatsUpdate make_announcement(const uint32_t in_host_id)
-    {
-        Stats::HostDescriptor host;
-        Stats::StatsUpdate    update;
-
-        host.id       = in_host_id;
-        host.name     = "PC";
-        host.stat_vec = { {{""}, 1, Stats::StatKind::GRAPH, 100.0f, "Load", "%"} };
-
-        update.host_vec.push_back(host);
-
-        return update;
-    }
+    constexpr uint32_t         N_COLUMNS = 220;
+    constexpr Stats::GraphSpan SPAN      = Stats::GraphSpan::TEN_SECONDS;
 }
 
 TEST(SeriesHistory, KeepsThePeakOfAColumn)
 {
-    Stats::SeriesHistory history(1);
-    const uint32_t       column_ms = Stats::SeriesHistory::get_column_duration_ms(SPAN);
+    Stats::SeriesHistory history(1, N_COLUMNS);
+    const uint32_t       column_ms = history.get_column_duration_ms(SPAN);
 
     history.add(10 * column_ms,     {20.0f});
     history.add(10 * column_ms + 1, {70.0f});
@@ -46,24 +32,24 @@ TEST(SeriesHistory, KeepsThePeakOfAColumn)
 
 TEST(SeriesHistory, ScrollsOnceFull)
 {
-    Stats::SeriesHistory history(1);
-    const uint32_t       column_ms = Stats::SeriesHistory::get_column_duration_ms(SPAN);
-    const uint32_t       n_added   = Stats::SeriesHistory::N_COLUMNS + 5;
+    Stats::SeriesHistory history(1, N_COLUMNS);
+    const uint32_t       column_ms = history.get_column_duration_ms(SPAN);
+    const uint32_t       n_added   = N_COLUMNS + 5;
 
     for (uint32_t n_column = 0; n_column < n_added; n_column++)
     {
         history.add(n_column * column_ms, {static_cast<float>(n_column)});
     }
 
-    ASSERT_EQ(history.get_n_columns(SPAN), Stats::SeriesHistory::N_COLUMNS + 0);
+    ASSERT_EQ(history.get_n_columns(SPAN), N_COLUMNS);
     EXPECT_EQ(history.get_value(SPAN, 0, 0),                                   5.0f);
-    EXPECT_EQ(history.get_value(SPAN, Stats::SeriesHistory::N_COLUMNS - 1, 0), static_cast<float>(n_added - 1) );
+    EXPECT_EQ(history.get_value(SPAN, N_COLUMNS - 1, 0), static_cast<float>(n_added - 1) );
 }
 
 TEST(SeriesHistory, BridgesShortSilenceAndShowsLongOne)
 {
-    Stats::SeriesHistory history(1);
-    const uint32_t       column_ms = Stats::SeriesHistory::get_column_duration_ms(SPAN);
+    Stats::SeriesHistory history(1, N_COLUMNS);
+    const uint32_t       column_ms = history.get_column_duration_ms(SPAN);
 
     history.add(0,             {40.0f});
     history.add(3 * column_ms, {50.0f});
@@ -76,49 +62,36 @@ TEST(SeriesHistory, BridgesShortSilenceAndShowsLongOne)
     EXPECT_TRUE(std::isnan(history.get_value(SPAN, history.get_n_columns(SPAN) - 2, 0) ) );
 }
 
-TEST(HostRegistry, GreysThenForgetsASilentPc)
+TEST(DashboardSelection, FallsBackToWhatExists)
 {
-    Stats::HostRegistry registry;
+    Stats::DashboardSelection selection;
+    Stats::HostRecord         record;
 
-    registry.apply  (make_announcement(1), 0);
-    registry.refresh(Stats::HostRegistry::STALE_MS, 0);
+    record.descriptor.id       = 4;
+    record.descriptor.stat_vec = { {{""}, 7, Stats::StatKind::GRAPH, 100.0f, "Load", "%"} };
 
-    ASSERT_EQ  (registry.get_hosts().size(), 1u);
-    EXPECT_TRUE(registry.get_hosts()[0].is_stale);
+    EXPECT_FALSE(selection.keep_valid({}) );
+    EXPECT_TRUE (selection.keep_valid({record}) );
+    EXPECT_EQ   (selection.get_host_id(), 4u);
+    EXPECT_EQ   (selection.get_stat_id(), 7u);
 
-    registry.refresh(Stats::HostRegistry::REMOVAL_MS, 0);
+    selection.select_host(9);
 
-    EXPECT_TRUE(registry.get_hosts().empty() );
+    EXPECT_TRUE(selection.keep_valid({record}) );
+    EXPECT_EQ  (selection.get_host_id(), 4u);
 }
 
-TEST(HostRegistry, KeepsTheSelectedPcAndRevivesIt)
+TEST(DashboardSelection, StepsThroughTheSpans)
 {
-    Stats::HostRegistry registry;
+    Stats::DashboardSelection selection;
 
-    registry.apply  (make_announcement(1), 0);
-    registry.refresh(Stats::HostRegistry::REMOVAL_MS, 1);
+    EXPECT_EQ(selection.get_graph_span(), Stats::GraphSpan::ONE_MINUTE);
 
-    ASSERT_EQ(registry.get_hosts().size(), 1u);
+    selection.cycle_graph_span();
+    EXPECT_EQ(selection.get_graph_span(), Stats::GraphSpan::FIVE_MINUTES);
 
-    registry.apply(make_announcement(1), Stats::HostRegistry::REMOVAL_MS + 1);
-
-    EXPECT_FALSE(registry.get_hosts()[0].is_stale);
-}
-
-TEST(HostRegistry, IgnoresSamplesNobodyAnnounced)
-{
-    Stats::HostRegistry registry;
-    Stats::StatsUpdate  update = make_announcement(1);
-
-    update.sample_vec.push_back({1, {}, 1, {5.0f}});
-    update.sample_vec.push_back({1, {}, 9, {5.0f}});
-    update.sample_vec.push_back({2, {}, 1, {5.0f}});
-
-    registry.apply(update, 0);
-
-    EXPECT_NE(registry.find_history_ptr(1, 1), nullptr);
-    EXPECT_EQ(registry.find_latest_ptr (1, 9), nullptr);
-    EXPECT_EQ(registry.find_latest_ptr (2, 1), nullptr);
+    selection.cycle_graph_span();
+    EXPECT_EQ(selection.get_graph_span(), Stats::GraphSpan::TEN_SECONDS);
 }
 
 TEST(SampleAggregator, GivesAverageAndPeak)
@@ -131,10 +104,10 @@ TEST(SampleAggregator, GivesAverageAndPeak)
     aggregator.add({90.0f});
     aggregator.add({20.0f});
 
-    ASSERT_TRUE (aggregator.take(&average_vec, &peak_vec) );
+    ASSERT_TRUE (aggregator.read_and_reset(&average_vec, &peak_vec) );
     EXPECT_EQ   (average_vec[0], 40.0f);
     EXPECT_EQ   (peak_vec[0],    90.0f);
-    EXPECT_FALSE(aggregator.take(&average_vec, &peak_vec) );
+    EXPECT_FALSE(aggregator.read_and_reset(&average_vec, &peak_vec) );
 }
 
 TEST(FramePacer, KeepsTheRateAndSkipsMissedFrames)
@@ -172,41 +145,4 @@ TEST(StatsUtils, FormatsValuesAndPicksCeilings)
     EXPECT_EQ(Stats::Utils::get_nice_ceiling(0.2f),         1.0f);
     EXPECT_EQ(Stats::Utils::get_nice_ceiling(37.0f),        50.0f);
     EXPECT_EQ(Stats::Utils::get_nice_ceiling(100.0f),       100.0f);
-}
-
-TEST(MockStatsSource, BringsPcsAndTakesOneAway)
-{
-    Stats::HostRegistry    registry;
-    Stats::MockStatsSource source;
-    size_t                 n_hosts_early = 0;
-    size_t                 n_hosts_later = 0;
-    size_t                 n_hosts_gone  = 0;
-
-    for (uint32_t now_ms = 0; now_ms <= 80000; now_ms += 33)
-    {
-        Stats::StatsUpdate update;
-
-        source.poll     (now_ms, &update);
-        registry.apply  (update, now_ms);
-        registry.refresh(now_ms, 1);
-
-        if (now_ms == 990)
-        {
-            n_hosts_early = registry.get_hosts().size();
-        }
-
-        if (now_ms == 9900)
-        {
-            n_hosts_later = registry.get_hosts().size();
-        }
-
-        if (now_ms == 75900)
-        {
-            n_hosts_gone = registry.get_hosts().size();
-        }
-    }
-
-    EXPECT_EQ(n_hosts_early, 1u);
-    EXPECT_EQ(n_hosts_later, 3u);
-    EXPECT_EQ(n_hosts_gone,  2u);
 }

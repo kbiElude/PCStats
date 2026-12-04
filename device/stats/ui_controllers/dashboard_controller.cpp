@@ -1,65 +1,21 @@
 #include "dashboard_controller.h"
 
-#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 
 #include "../../ui/core/theme.h"
 #include "../utils.h"
 
-PCStats::Device::Stats::UIControllers::DashboardController::DashboardController(Stats::IStatsSource&           in_source,
+PCStats::Device::Stats::UIControllers::DashboardController::DashboardController(Stats::HostDataManager&        in_data_manager,
+                                                                                Stats::DashboardSelection&     in_selection,
+                                                                                const Stats::StatsSettings&    in_settings,
                                                                                 const UI::Widgets::ActionFunc& in_on_wifi_func)
-    :m_on_wifi_func(in_on_wifi_func),
-     m_source      (in_source),
+    :m_data_manager(in_data_manager),
+     m_on_wifi_func(in_on_wifi_func),
+     m_selection   (in_selection),
+     m_settings    (in_settings),
      m_view        (*this)
 {
-    const uint32_t draw_rate_hz   = m_settings.get_draw_rate_hz  ();
-    const uint32_t sample_rate_hz = m_settings.get_sample_rate_hz();
-
-    m_pacer.set_rate        (draw_rate_hz);
-    m_source.set_sample_rate(sample_rate_hz);
-}
-
-void PCStats::Device::Stats::UIControllers::DashboardController::collect(const uint32_t in_now_ms)
-{
-    Stats::StatsUpdate update;
-
-    m_source.poll     (in_now_ms,
-                       &update);
-    m_registry.apply  (update,
-                       in_now_ms);
-    m_registry.refresh(in_now_ms,
-                       m_host_id);
-
-    for (const Stats::StatSample& sample : update.sample_vec)
-    {
-        if (sample.host_id == m_host_id &&
-            sample.stat_id == m_stat_id)
-        {
-            m_aggregator.add(sample.value_vec);
-
-            m_has_new_data = true;
-        }
-    }
-}
-
-const PCStats::Device::Stats::StatDescriptor* PCStats::Device::Stats::UIControllers::DashboardController::find_selected_stat_ptr() const
-{
-    const Stats::HostRecord*     record_ptr = m_registry.find_host_ptr(m_host_id);
-    const Stats::StatDescriptor* result_ptr = nullptr;
-
-    if (record_ptr != nullptr)
-    {
-        for (const Stats::StatDescriptor& stat : record_ptr->descriptor.stat_vec)
-        {
-            if (stat.id == m_stat_id)
-            {
-                result_ptr = &stat;
-            }
-        }
-    }
-
-    return result_ptr;
 }
 
 PCStats::Device::UI::Screens::IScreen& PCStats::Device::Stats::UIControllers::DashboardController::get_screen()
@@ -67,88 +23,58 @@ PCStats::Device::UI::Screens::IScreen& PCStats::Device::Stats::UIControllers::Da
     return m_view;
 }
 
-void PCStats::Device::Stats::UIControllers::DashboardController::keep_selection_valid()
-{
-    const Stats::HostRecordVec& host_vec = m_registry.get_hosts();
-
-    uint32_t                 host_id    = m_host_id;
-    const Stats::HostRecord* record_ptr = m_registry.find_host_ptr(host_id);
-
-    if (record_ptr == nullptr)
-    {
-        host_id    = host_vec.empty() ? 0
-                                      : host_vec.front().descriptor.id;
-        record_ptr = m_registry.find_host_ptr(host_id);
-    }
-
-    {
-        uint32_t stat_id = m_stat_id;
-
-        if (record_ptr != nullptr)
-        {
-            const Stats::StatDescriptorVec& stat_vec = record_ptr->descriptor.stat_vec;
-
-            const auto is_selected_func = [stat_id](const Stats::StatDescriptor& in_stat)
-            {
-                return in_stat.id == stat_id;
-            };
-
-            const bool is_offered = std::any_of(stat_vec.begin(),
-                                                stat_vec.end  (),
-                                                is_selected_func);
-
-            if (is_offered         == false &&
-                stat_vec.empty()   == false)
-            {
-                stat_id = stat_vec.front().id;
-            }
-        }
-
-        if (host_id != m_host_id ||
-            stat_id != m_stat_id)
-        {
-            select(host_id,
-                   stat_id);
-        }
-    }
-}
-
 void PCStats::Device::Stats::UIControllers::DashboardController::on_enter()
 {
-    m_is_layout_stale = true;
+    const uint32_t draw_rate_hz = m_settings.get_draw_rate_hz();
 
-    m_aggregator.reset();
+    m_pacer.set_rate(draw_rate_hz);
+
+    on_selection_changed();
 }
 
 void PCStats::Device::Stats::UIControllers::DashboardController::on_graph_tapped()
 {
-    const uint32_t next_span = (static_cast<uint32_t>(m_graph_span) + 1) % Stats::SeriesHistory::N_SPANS;
+    m_selection.cycle_graph_span();
 
-    m_graph_span      = static_cast<Stats::GraphSpan>(next_span);
     m_is_layout_stale = true;
 }
 
 void PCStats::Device::Stats::UIControllers::DashboardController::on_host_selected(const uint32_t in_host_index)
 {
-    const Stats::HostRecordVec& host_vec = m_registry.get_hosts();
-
-    if (in_host_index < host_vec.size() )
+    if (in_host_index < m_shown_host_id_vec.size() )
     {
-        // The same stat is kept, if the other PC offers it.
-        select(host_vec[in_host_index].descriptor.id,
-               m_stat_id);
+        m_selection.select_host(m_shown_host_id_vec[in_host_index]);
+
+        on_selection_changed();
     }
+}
+
+void PCStats::Device::Stats::UIControllers::DashboardController::on_selection_changed()
+{
+    Stats::ValueVec average_vec;
+    Stats::ValueVec peak_vec;
+
+    const uint32_t host_id = m_selection.get_host_id();
+    const uint32_t stat_id = m_selection.get_stat_id();
+
+    m_data_manager.pin_host(host_id);
+
+    // What gathered while nobody looked is not a frame.
+    m_data_manager.read_and_reset_frame(host_id,
+                                        stat_id,
+                                        &average_vec,
+                                        &peak_vec);
+
+    m_is_layout_stale = true;
 }
 
 void PCStats::Device::Stats::UIControllers::DashboardController::on_stat_selected(const uint32_t in_stat_index)
 {
-    const Stats::HostRecord* record_ptr = m_registry.find_host_ptr(m_host_id);
-
-    if (record_ptr    != nullptr &&
-        in_stat_index <  record_ptr->descriptor.stat_vec.size() )
+    if (in_stat_index < m_shown_stat_id_vec.size() )
     {
-        select(m_host_id,
-               record_ptr->descriptor.stat_vec[in_stat_index].id);
+        m_selection.select_stat(m_shown_stat_id_vec[in_stat_index]);
+
+        on_selection_changed();
     }
 }
 
@@ -157,34 +83,31 @@ void PCStats::Device::Stats::UIControllers::DashboardController::on_wifi_request
     m_on_wifi_func();
 }
 
-void PCStats::Device::Stats::UIControllers::DashboardController::select(const uint32_t in_host_id,
-                                                                        const uint32_t in_stat_id)
-{
-    m_host_id         = in_host_id;
-    m_is_layout_stale = true;
-    m_stat_id         = in_stat_id;
-
-    m_aggregator.reset();
-}
-
 void PCStats::Device::Stats::UIControllers::DashboardController::show_bars(const Stats::StatDescriptor& in_stat)
 {
     UI::Widgets::BarChartContent content;
     UIViews::HeaderEntry         entry;
     float                        sum     = 0.0f;
 
-    const bool has_aggregate = m_aggregator.take(&content.average_vec,
-                                                 &content.peak_vec);
+    const uint32_t host_id = m_selection.get_host_id();
 
-    if (has_aggregate == false)
+    const bool has_frame = m_data_manager.read_and_reset_frame(host_id,
+                                                               in_stat.id,
+                                                               &content.average_vec,
+                                                               &content.peak_vec);
+
+    if (has_frame == false)
     {
-        const Stats::StatSample* latest_ptr = m_registry.find_latest_ptr(m_host_id,
-                                                                         m_stat_id);
+        Stats::StatSample latest;
 
-        if (latest_ptr != nullptr)
+        const bool has_latest = m_data_manager.get_latest(host_id,
+                                                          in_stat.id,
+                                                          &latest);
+
+        if (has_latest)
         {
-            content.average_vec = latest_ptr->value_vec;
-            content.peak_vec    = latest_ptr->value_vec;
+            content.average_vec = latest.value_vec;
+            content.peak_vec    = latest.value_vec;
         }
     }
 
@@ -213,7 +136,24 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_bars(const
 
 void PCStats::Device::Stats::UIControllers::DashboardController::show_content()
 {
-    const Stats::StatDescriptor* stat_ptr = find_selected_stat_ptr();
+    Stats::HostRecord            record;
+    const uint32_t               stat_id  = m_selection.get_stat_id();
+    const Stats::StatDescriptor* stat_ptr = nullptr;
+
+    const uint32_t host_id  = m_selection.get_host_id();
+    const bool     has_host = m_data_manager.get_host(host_id,
+                                                      &record);
+
+    if (has_host)
+    {
+        for (const Stats::StatDescriptor& stat : record.descriptor.stat_vec)
+        {
+            if (stat.id == stat_id)
+            {
+                stat_ptr = &stat;
+            }
+        }
+    }
 
     if (stat_ptr != nullptr)
     {
@@ -250,50 +190,46 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_content()
 
 void PCStats::Device::Stats::UIControllers::DashboardController::show_graph(const Stats::StatDescriptor& in_stat)
 {
-    const Stats::SeriesHistory* history_ptr = m_registry.find_history_ptr(m_host_id,
-                                                                          m_stat_id);
-    const Stats::StatSample*    latest_ptr  = m_registry.find_latest_ptr (m_host_id,
-                                                                          m_stat_id);
-
     UI::Widgets::TimeGraphContent content;
     UIViews::HeaderEntryVec       entry_vec;
+    Stats::StatSample             latest;
     float                         visible_peak = 0.0f;
 
-    if (history_ptr != nullptr)
+    const uint32_t         host_id = m_selection.get_host_id();
+    const Stats::GraphSpan span    = m_selection.get_graph_span();
+
+    const bool has_latest = m_data_manager.get_latest(host_id,
+                                                      in_stat.id,
+                                                      &latest);
+
+    m_data_manager.get_graph(host_id,
+                             in_stat.id,
+                             span,
+                             &content.channel_vec);
+
+    for (const Stats::ValueVec& value_vec : content.channel_vec)
     {
-        const uint32_t n_columns = history_ptr->get_n_columns(m_graph_span);
-
-        for (uint32_t n_channel = 0; n_channel < history_ptr->get_n_channels(); n_channel++)
+        for (const float value : value_vec)
         {
-            std::vector<float> value_vec(n_columns);
-
-            for (uint32_t n_column = 0; n_column < n_columns; n_column++)
-            {
-                value_vec[n_column] = history_ptr->get_value(m_graph_span,
-                                                             n_column,
-                                                             n_channel);
-                visible_peak        = std::fmax(visible_peak,
-                                                value_vec[n_column]);
-            }
-
-            content.channel_vec.push_back(value_vec);
+            visible_peak = std::fmax(visible_peak,
+                                     value);
         }
     }
 
     content.max_value  = (in_stat.max_value > 0.0f) ? in_stat.max_value
                                                     : Stats::Utils::get_nice_ceiling(visible_peak);
-    content.span_label = Stats::Utils::get_span_label(m_graph_span);
+    content.span_label = Stats::Utils::get_span_label(span);
 
     content.scale_label = Stats::Utils::format_value(content.max_value,
                                                      in_stat.unit);
 
-    if (latest_ptr != nullptr)
+    if (has_latest)
     {
-        const bool is_single = (latest_ptr->value_vec.size() == 1);
+        const bool is_single = (latest.value_vec.size() == 1);
 
-        for (size_t n_channel = 0; n_channel < latest_ptr->value_vec.size(); n_channel++)
+        for (size_t n_channel = 0; n_channel < latest.value_vec.size(); n_channel++)
         {
-            const std::string value_text = Stats::Utils::format_value(latest_ptr->value_vec[n_channel],
+            const std::string value_text = Stats::Utils::format_value(latest.value_vec[n_channel],
                                                                       in_stat.unit);
 
             UIViews::HeaderEntry entry;
@@ -332,20 +268,31 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_graph(cons
 
 void PCStats::Device::Stats::UIControllers::DashboardController::show_layout()
 {
-    const Stats::HostRecordVec& host_vec   = m_registry.get_hosts();
-    const Stats::HostRecord*    record_ptr = m_registry.find_host_ptr(m_host_id);
+    const uint32_t             host_id  = m_selection.get_host_id();
+    const Stats::HostRecordVec host_vec = m_data_manager.get_hosts();
+    const uint32_t             stat_id  = m_selection.get_stat_id();
 
+    const Stats::HostRecord*   record_ptr = nullptr;
     UI::Widgets::TabContentVec tab_vec;
+
+    m_shown_host_id_vec.clear();
+    m_shown_stat_id_vec.clear();
 
     for (const Stats::HostRecord& record : host_vec)
     {
         UI::Widgets::TabContent tab;
 
-        tab.is_selected = (record.descriptor.id == m_host_id);
+        tab.is_selected = (record.descriptor.id == host_id);
         tab.is_stale    = record.is_stale;
         tab.label       = record.descriptor.name;
 
-        tab_vec.push_back(tab);
+        if (tab.is_selected)
+        {
+            record_ptr = &record;
+        }
+
+        m_shown_host_id_vec.push_back(record.descriptor.id);
+        tab_vec.push_back            (tab);
     }
 
     m_view.show_tabs(tab_vec);
@@ -361,12 +308,13 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_layout()
 
         for (const Stats::StatDescriptor& stat : record_ptr->descriptor.stat_vec)
         {
-            if (stat.id == m_stat_id)
+            if (stat.id == stat_id)
             {
                 selected_index = static_cast<uint32_t>(name_vec.size() );
             }
 
-            name_vec.push_back(stat.name);
+            m_shown_stat_id_vec.push_back(stat.id);
+            name_vec.push_back           (stat.name);
         }
 
         m_view.show_stat_names    (name_vec);
@@ -376,29 +324,33 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_layout()
 
 void PCStats::Device::Stats::UIControllers::DashboardController::show_table(const Stats::StatDescriptor& in_stat)
 {
-    const Stats::StatSample* latest_ptr = m_registry.find_latest_ptr(m_host_id,
-                                                                     m_stat_id);
-    const size_t             n_columns  = in_stat.channel_name_vec.size();
+    Stats::StatSample latest;
+
+    const uint32_t host_id    = m_selection.get_host_id();
+    const size_t   n_columns  = in_stat.channel_name_vec.size();
+    const bool     has_latest = m_data_manager.get_latest(host_id,
+                                                          in_stat.id,
+                                                          &latest);
 
     UI::Widgets::TableContent content;
 
     content.column_name_vec = in_stat.channel_name_vec;
 
-    if (latest_ptr != nullptr)
+    if (has_latest)
     {
-        for (size_t n_row = 0; n_row < latest_ptr->row_name_vec.size(); n_row++)
+        for (size_t n_row = 0; n_row < latest.row_name_vec.size(); n_row++)
         {
             UI::Widgets::TableRow row;
 
-            row.name = latest_ptr->row_name_vec[n_row];
+            row.name = latest.row_name_vec[n_row];
 
             for (size_t n_column = 0; n_column < n_columns; n_column++)
             {
                 const size_t n_value = n_row * n_columns + n_column;
 
-                if (n_value < latest_ptr->value_vec.size() )
+                if (n_value < latest.value_vec.size() )
                 {
-                    const std::string cell = Stats::Utils::format_value(latest_ptr->value_vec[n_value],
+                    const std::string cell = Stats::Utils::format_value(latest.value_vec[n_value],
                                                                         "");
 
                     row.cell_vec.push_back(cell);
@@ -421,28 +373,40 @@ void PCStats::Device::Stats::UIControllers::DashboardController::tick(const uint
     if (m_is_layout_stale ||
         is_frame_due)
     {
-        uint32_t revision = 0;
+        // Read before the data it stands for: a change made meanwhile is then picked up by the next frame.
+        const uint32_t             revision = m_data_manager.get_revision();
+        const Stats::HostRecordVec host_vec = m_data_manager.get_hosts();
 
-        keep_selection_valid();
+        const bool is_moved = m_selection.keep_valid(host_vec);
 
-        revision = m_registry.get_revision();
-
-        if (m_is_layout_stale             ||
-            revision != m_shown_revision)
+        if (is_moved)
         {
-            show_layout ();
-            show_content();
-
-            m_has_new_data    = false;
-            m_is_layout_stale = false;
-            m_shown_revision  = revision;
+            on_selection_changed();
         }
-        else
-        if (m_has_new_data)
-        {
-            show_content();
 
-            m_has_new_data = false;
+        {
+            const uint32_t host_id = m_selection.get_host_id();
+            const uint32_t stat_id = m_selection.get_stat_id();
+            const uint32_t serial  = m_data_manager.get_data_serial(host_id,
+                                                                    stat_id);
+
+            if (m_is_layout_stale            ||
+                revision != m_shown_revision)
+            {
+                show_layout ();
+                show_content();
+
+                m_is_layout_stale = false;
+                m_shown_revision  = revision;
+                m_shown_serial    = serial;
+            }
+            else
+            if (serial != m_shown_serial)
+            {
+                show_content();
+
+                m_shown_serial = serial;
+            }
         }
 
         {

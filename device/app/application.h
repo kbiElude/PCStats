@@ -1,7 +1,11 @@
 #pragma once
 
 #include "../debug/serial_remote_control.h"
-#include "../stats/mock_stats_source.h"
+#include "../stats/dashboard_selection.h"
+#include "../stats/data_connection_thread.h"
+#include "../stats/host_data_manager.h"
+#include "../stats/mock_data_connection.h"
+#include "../stats/stats_settings.h"
 #include "../stats/ui_controllers/dashboard_controller.h"
 #include "../ui/core/dirty_region_list.h"
 #include "../ui/core/font_set.h"
@@ -30,24 +34,37 @@ namespace PCStats::Device::App
         // Network list, password, connecting, result, dashboard: the remote control numbers them in this order.
         static constexpr uint32_t N_WINDOWS = 5;
 
-        void     connect              (const Wifi::WifiCredentials&       in_credentials);
-        void     connect_remembered   (const Wifi::WifiCredentials&       in_credentials);
-        uint32_t get_open_window_index() const;
-        void     handle_remote_command(const Debug::RemoteCommand&        in_command);
-        void     handle_touch         ();
-        void     on_connection_ended  (const Wifi::WifiConnectionOutcome& in_outcome);
-        void     on_network_chosen    (const Wifi::WifiNetwork&           in_network);
-        void     open_dashboard       ();
-        void     open_network_list    ();
-        void     open_password_window (const Wifi::WifiCredentials&       in_credentials);
-        void     open_window          (IWindowController*                 in_window_ptr);
-        void     update_display       ();
+        void     apply_sample_rate     ();
+        void     connect               (const Wifi::WifiCredentials&       in_credentials);
+        void     connect_remembered    (const Wifi::WifiCredentials&       in_credentials);
+        uint32_t get_open_window_index () const;
+        void     handle_remote_command (const Debug::RemoteCommand&        in_command);
+        void     handle_touch          ();
+        void     on_connection_ended   (const Wifi::WifiConnectionOutcome& in_outcome);
+        void     on_network_chosen     (const Wifi::WifiNetwork&           in_network);
+        void     open_dashboard        ();
+        void     open_network_list     ();
+        void     open_password_window  (const Wifi::WifiCredentials&       in_credentials);
+        void     open_window           (IWindowController*                 in_window_ptr);
+        void     start_data_connections();
+        void     stop_data_connections ();
+        void     update_display        ();
 
         Wifi::NvsWifiCredentialStore m_credential_store;
         UI::Core::FontSet            m_font_set;
         Wifi::Esp32WifiRadio         m_radio;
-        // Made-up PCs until the PC side exists.
-        Stats::MockStatsSource       m_stats_source;
+
+        // What the hosts send, and what feeds it: made-up PCs until the PC side exists, each in a thread of its own.
+        // The threads come last, so that they end before what they use is destroyed.
+        Stats::HostDataManager      m_host_data_manager;
+        Stats::MockDataConnection   m_desktop_connection;
+        Stats::MockDataConnection   m_laptop_connection;
+        Stats::MockDataConnection   m_server_connection;
+        Stats::DataConnectionThread m_desktop_thread;
+        Stats::DataConnectionThread m_laptop_thread;
+        Stats::DataConnectionThread m_server_thread;
+        Stats::DashboardSelection   m_dashboard_selection;
+        Stats::StatsSettings        m_stats_settings;
 
         Wifi::UIControllers::ConnectingController       m_connecting_controller;
         Wifi::UIControllers::ConnectionResultController m_connection_result_controller;

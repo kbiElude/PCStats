@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -12,6 +13,14 @@ namespace PCStats::Device::Stats
         TEN_SECONDS,
         ONE_MINUTE,
         FIVE_MINUTES
+    };
+
+    // The made-up PCs.
+    enum class MockHost
+    {
+        DESKTOP,
+        LAPTOP,
+        SERVER
     };
 
     // How a stat is displayed.
@@ -27,6 +36,11 @@ namespace PCStats::Device::Stats
 
     typedef std::vector<std::string> StringVec;
     typedef std::vector<float>       ValueVec;
+
+    // One list of values per line of a graph, oldest first.
+    typedef std::vector<ValueVec>     ChannelValuesVec;
+    // Milliseconds; may be called from any thread.
+    typedef std::function<uint32_t()> ClockFunc;
 
     struct StatDescriptor
     {
@@ -51,8 +65,6 @@ namespace PCStats::Device::Stats
         StatDescriptorVec stat_vec;
     };
 
-    typedef std::vector<HostDescriptor> HostDescriptorVec;
-
     struct HostRecord
     {
         HostDescriptor descriptor;
@@ -71,14 +83,5 @@ namespace PCStats::Device::Stats
         uint32_t  stat_id = 0;
         // Tables: row by row.
         ValueVec  value_vec;
-    };
-
-    typedef std::vector<StatSample> StatSampleVec;
-
-    struct StatsUpdate
-    {
-        // PCs announcing themselves.
-        HostDescriptorVec host_vec;
-        StatSampleVec     sample_vec;
     };
 }

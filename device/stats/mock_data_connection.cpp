@@ -1,6 +1,7 @@
-#include "mock_stats_source.h"
+#include "mock_data_connection.h"
 
 #include <algorithm>
+#include <cstdlib>
 
 namespace PCStats::Device::Stats
 {
@@ -17,33 +18,62 @@ namespace PCStats::Device::Stats
     static constexpr uint32_t ID_TEMPS      = 9;
 }
 
-PCStats::Device::Stats::MockStatsSource::MockStatsSource()
+PCStats::Device::Stats::MockDataConnection::MockDataConnection(IHostDataSink& in_sink,
+                                                               const MockHost in_host)
+    :m_host_kind   (in_host),
+     m_random_state(static_cast<uint32_t>(in_host) + 1),
+     m_sink        (in_sink)
 {
     constexpr uint32_t N_DESKTOP_CORES = 16;
     constexpr uint32_t N_LAPTOP_CORES  = 8;
     constexpr uint32_t N_SERVER_CORES  = 64;
-    constexpr uint32_t SERVER_ID       = 3;
 
-    // The server has no graphics card, so it offers fewer stats.
-    m_host_vec.push_back(make_host(1,
-                                   "DESKTOP",
-                                   N_DESKTOP_CORES,
-                                   32.0f,
-                                   12.0f) );
-    m_host_vec.push_back(make_host(2,
-                                   "LAPTOP",
-                                   N_LAPTOP_CORES,
-                                   16.0f,
-                                   4.0f) );
-    m_host_vec.push_back(make_host(SERVER_ID,
-                                   "SERVER",
-                                   N_SERVER_CORES,
-                                   128.0f,
-                                   0.0f) );
+    const uint32_t host_id = static_cast<uint32_t>(in_host) + 1;
+
+    switch (in_host)
+    {
+        case MockHost::DESKTOP:
+        {
+            m_host = make_host(host_id,
+                               "DESKTOP",
+                               N_DESKTOP_CORES,
+                               32.0f,
+                               12.0f);
+
+            break;
+        }
+
+        case MockHost::LAPTOP:
+        {
+            m_host = make_host(host_id,
+                               "LAPTOP",
+                               N_LAPTOP_CORES,
+                               16.0f,
+                               4.0f);
+
+            break;
+        }
+
+        case MockHost::SERVER:
+        {
+            // No graphics card, so it offers fewer stats.
+            m_host = make_host(host_id,
+                               "SERVER",
+                               N_SERVER_CORES,
+                               128.0f,
+                               0.0f);
+
+            break;
+        }
+
+        default:
+        {
+            abort();
+        }
+    }
 }
 
-void PCStats::Device::Stats::MockStatsSource::add_process_table(const Host&  in_host,
-                                                                StatsUpdate* out_update_ptr)
+void PCStats::Device::Stats::MockDataConnection::add_process_table()
 {
     static const char* const NAME_PTR_ARRAY[] = {"chrome", "devenv", "cl", "explorer", "Discord", "System", "python", "Code"};
 
@@ -52,7 +82,7 @@ void PCStats::Device::Stats::MockStatsSource::add_process_table(const Host&  in_
     StatSample sample;
     float      cpu_share = 40.0f;
 
-    sample.host_id = in_host.descriptor.id;
+    sample.host_id = m_host.descriptor.id;
     sample.stat_id = ID_PROCESSES;
 
     // Busiest first.
@@ -69,67 +99,66 @@ void PCStats::Device::Stats::MockStatsSource::add_process_table(const Host&  in_
         sample.value_vec.push_back   (memory_mb);
     }
 
-    out_update_ptr->sample_vec.push_back(sample);
+    m_sink.add_sample(sample);
 }
 
-void PCStats::Device::Stats::MockStatsSource::add_samples(const Host&  in_host,
-                                                          StatsUpdate* out_update_ptr) const
+void PCStats::Device::Stats::MockDataConnection::add_samples()
 {
     float core_sum = 0.0f;
 
-    for (const float core_load : in_host.core_vec)
+    for (const float core_load : m_host.core_vec)
     {
         core_sum += core_load;
     }
 
     {
-        const float total_load = core_sum / static_cast<float>(in_host.core_vec.size() );
+        const float total_load = core_sum / static_cast<float>(m_host.core_vec.size() );
 
-        const auto add_func = [&in_host, out_update_ptr](const uint32_t in_stat_id, const ValueVec& in_value_vec)
+        const auto add_func = [this](const uint32_t in_stat_id, const ValueVec& in_value_vec)
         {
             StatSample sample;
 
-            sample.host_id   = in_host.descriptor.id;
+            sample.host_id   = m_host.descriptor.id;
             sample.stat_id   = in_stat_id;
             sample.value_vec = in_value_vec;
 
-            out_update_ptr->sample_vec.push_back(sample);
+            m_sink.add_sample(sample);
         };
 
         add_func(ID_CPU_CORES,
-                 in_host.core_vec);
+                 m_host.core_vec);
         add_func(ID_CPU_TOTAL,
                  {total_load});
         add_func(ID_COMMITTED,
-                 {in_host.committed_gb});
+                 {m_host.committed_gb});
         add_func(ID_PHYSICAL,
-                 {in_host.physical_gb});
+                 {m_host.physical_gb});
         add_func(ID_DISK,
-                 in_host.disk_vec);
+                 m_host.disk_vec);
         add_func(ID_NETWORK,
-                 in_host.network_vec);
+                 m_host.network_vec);
         add_func(ID_TEMPS,
-                 {35.0f + total_load * 0.5f, 32.0f + in_host.gpu_load * 0.45f});
+                 {35.0f + total_load * 0.5f, 32.0f + m_host.gpu_load * 0.45f});
 
-        if (in_host.gpu_total_gb > 0.0f)
+        if (m_host.gpu_total_gb > 0.0f)
         {
             add_func(ID_FANS,
                      {600.0f + total_load * 14.0f, 500.0f + total_load * 6.0f});
             add_func(ID_GPU_LOAD,
-                     {in_host.gpu_load});
+                     {m_host.gpu_load});
             add_func(ID_GPU_MEMORY,
-                     {in_host.gpu_memory_gb});
+                     {m_host.gpu_memory_gb});
         }
     }
 }
 
-void PCStats::Device::Stats::MockStatsSource::advance(Host* inout_host_ptr)
+void PCStats::Device::Stats::MockDataConnection::advance()
 {
     constexpr float CORE_STEP   = 9.0f;
     constexpr float MEMORY_STEP = 0.08f;
     constexpr float PERCENT     = 100.0f;
 
-    for (float& core_load : inout_host_ptr->core_vec)
+    for (float& core_load : m_host.core_vec)
     {
         const float chance = get_random(0.0f,
                                         PERCENT);
@@ -145,25 +174,25 @@ void PCStats::Device::Stats::MockStatsSource::advance(Host* inout_host_ptr)
         }
     }
 
-    walk          (&inout_host_ptr->committed_gb,
+    walk          (&m_host.committed_gb,
                    MEMORY_STEP,
-                   inout_host_ptr->commit_limit_gb);
-    walk          (&inout_host_ptr->physical_gb,
+                   m_host.commit_limit_gb);
+    walk          (&m_host.physical_gb,
                    MEMORY_STEP,
-                   inout_host_ptr->ram_gb);
-    walk          (&inout_host_ptr->gpu_load,
+                   m_host.ram_gb);
+    walk          (&m_host.gpu_load,
                    CORE_STEP,
                    PERCENT);
-    walk          (&inout_host_ptr->gpu_memory_gb,
+    walk          (&m_host.gpu_memory_gb,
                    MEMORY_STEP / 2.0f,
-                   inout_host_ptr->gpu_total_gb);
-    advance_bursts(&inout_host_ptr->disk_vec,
+                   m_host.gpu_total_gb);
+    advance_bursts(&m_host.disk_vec,
                    400.0f);
-    advance_bursts(&inout_host_ptr->network_vec,
+    advance_bursts(&m_host.network_vec,
                    60.0f);
 }
 
-void PCStats::Device::Stats::MockStatsSource::advance_bursts(ValueVec*   inout_value_vec_ptr,
+void PCStats::Device::Stats::MockDataConnection::advance_bursts(ValueVec*   inout_value_vec_ptr,
                                                              const float in_burst_size)
 {
     for (float& value : *inout_value_vec_ptr)
@@ -181,7 +210,7 @@ void PCStats::Device::Stats::MockStatsSource::advance_bursts(ValueVec*   inout_v
     }
 }
 
-float PCStats::Device::Stats::MockStatsSource::get_random(const float in_min,
+float PCStats::Device::Stats::MockDataConnection::get_random(const float in_min,
                                                           const float in_max)
 {
     // The low bits of such a generator repeat quickly.
@@ -198,8 +227,7 @@ float PCStats::Device::Stats::MockStatsSource::get_random(const float in_min,
     }
 }
 
-bool PCStats::Device::Stats::MockStatsSource::is_present(const uint32_t in_host_index,
-                                                         const uint32_t in_elapsed_ms)
+bool PCStats::Device::Stats::MockDataConnection::is_present(const uint32_t in_elapsed_ms) const
 {
     constexpr uint32_t LAPTOP_ARRIVAL_MS = 4000;
     constexpr uint32_t LAPTOP_CYCLE_MS   = 75000;
@@ -208,9 +236,16 @@ bool PCStats::Device::Stats::MockStatsSource::is_present(const uint32_t in_host_
 
     bool result = true;
 
-    switch (in_host_index)
+    switch (m_host_kind)
     {
-        case 1:
+        case MockHost::DESKTOP:
+        {
+            result = true;
+
+            break;
+        }
+
+        case MockHost::LAPTOP:
         {
             result = in_elapsed_ms                                         >= LAPTOP_ARRIVAL_MS &&
                      (in_elapsed_ms - LAPTOP_ARRIVAL_MS) % LAPTOP_CYCLE_MS <  LAPTOP_STAY_MS;
@@ -218,7 +253,7 @@ bool PCStats::Device::Stats::MockStatsSource::is_present(const uint32_t in_host_
             break;
         }
 
-        case 2:
+        case MockHost::SERVER:
         {
             result = (in_elapsed_ms >= SERVER_ARRIVAL_MS);
 
@@ -227,20 +262,18 @@ bool PCStats::Device::Stats::MockStatsSource::is_present(const uint32_t in_host_
 
         default:
         {
-            result = true;
-
-            break;
+            abort();
         }
     }
 
     return result;
 }
 
-PCStats::Device::Stats::MockStatsSource::Host PCStats::Device::Stats::MockStatsSource::make_host(const uint32_t in_id,
-                                                                                                 const char*    in_name_ptr,
-                                                                                                 const uint32_t in_n_cores,
-                                                                                                 const float    in_ram_gb,
-                                                                                                 const float    in_gpu_memory_gb)
+PCStats::Device::Stats::MockDataConnection::Host PCStats::Device::Stats::MockDataConnection::make_host(const uint32_t in_id,
+                                                                                                       const char*    in_name_ptr,
+                                                                                                       const uint32_t in_n_cores,
+                                                                                                       const float    in_ram_gb,
+                                                                                                       const float    in_gpu_memory_gb)
 {
     const float commit_limit_gb = in_ram_gb * 1.5f;
     const bool  has_gpu         = (in_gpu_memory_gb > 0.0f);
@@ -282,8 +315,14 @@ PCStats::Device::Stats::MockStatsSource::Host PCStats::Device::Stats::MockStatsS
     return result;
 }
 
-void PCStats::Device::Stats::MockStatsSource::poll(const uint32_t in_now_ms,
-                                                   StatsUpdate*   out_update_ptr)
+void PCStats::Device::Stats::MockDataConnection::set_sample_rate(const uint32_t in_rate_hz)
+{
+    constexpr uint32_t MS_PER_S = 1000;
+
+    m_sample_interval_ms = MS_PER_S / std::max<uint32_t>(in_rate_hz, 1);
+}
+
+void PCStats::Device::Stats::MockDataConnection::tick(const uint32_t in_now_ms)
 {
     constexpr uint32_t ANNOUNCE_INTERVAL_MS = 1000;
     constexpr uint32_t TABLE_INTERVAL_MS    = 1000;
@@ -299,65 +338,46 @@ void PCStats::Device::Stats::MockStatsSource::poll(const uint32_t in_now_ms,
 
     {
         const uint32_t elapsed_ms      = in_now_ms - m_start_ms;
+        const bool     is_here         = is_present(elapsed_ms);
         const bool     is_announce_due = (static_cast<int32_t>(in_now_ms - m_next_announce_ms) >= 0);
         const bool     is_sample_due   = (static_cast<int32_t>(in_now_ms - m_next_sample_ms)   >= 0);
         const bool     is_table_due    = (static_cast<int32_t>(in_now_ms - m_next_table_ms)    >= 0);
-
-        for (uint32_t n_host = 0; n_host < m_host_vec.size(); n_host++)
-        {
-            const bool is_here = is_present(n_host,
-                                            elapsed_ms);
-
-            if (is_here)
-            {
-                Host& host = m_host_vec[n_host];
-
-                if (is_announce_due)
-                {
-                    out_update_ptr->host_vec.push_back(host.descriptor);
-                }
-
-                if (is_sample_due)
-                {
-                    advance    (&host);
-                    add_samples(host,
-                                out_update_ptr);
-                }
-
-                if (is_table_due)
-                {
-                    add_process_table(host,
-                                      out_update_ptr);
-                }
-            }
-        }
 
         // A late call yields one batch: missed samples are not made up for.
         if (is_announce_due)
         {
             m_next_announce_ms = in_now_ms + ANNOUNCE_INTERVAL_MS;
+
+            if (is_here)
+            {
+                m_sink.announce_host(m_host.descriptor);
+            }
         }
 
         if (is_sample_due)
         {
             m_next_sample_ms = in_now_ms + m_sample_interval_ms;
+
+            if (is_here)
+            {
+                advance    ();
+                add_samples();
+            }
         }
 
         if (is_table_due)
         {
             m_next_table_ms = in_now_ms + TABLE_INTERVAL_MS;
+
+            if (is_here)
+            {
+                add_process_table();
+            }
         }
     }
 }
 
-void PCStats::Device::Stats::MockStatsSource::set_sample_rate(const uint32_t in_rate_hz)
-{
-    constexpr uint32_t MS_PER_S = 1000;
-
-    m_sample_interval_ms = MS_PER_S / std::max<uint32_t>(in_rate_hz, 1);
-}
-
-void PCStats::Device::Stats::MockStatsSource::walk(float*      inout_value_ptr,
+void PCStats::Device::Stats::MockDataConnection::walk(float*      inout_value_ptr,
                                                    const float in_step,
                                                    const float in_max)
 {

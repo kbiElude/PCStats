@@ -2,8 +2,30 @@
 
 #include <M5Unified.h>
 
+namespace PCStats::Device::App
+{
+    static uint32_t get_time_ms()
+    {
+        return millis();
+    }
+}
+
 PCStats::Device::App::Application::Application()
-    :m_connecting_controller       (m_radio,
+    :m_host_data_manager           (&get_time_ms,
+                                    Stats::UIViews::DashboardView::N_GRAPH_COLUMNS),
+     m_desktop_connection          (m_host_data_manager,
+                                    Stats::MockHost::DESKTOP),
+     m_laptop_connection           (m_host_data_manager,
+                                    Stats::MockHost::LAPTOP),
+     m_server_connection           (m_host_data_manager,
+                                    Stats::MockHost::SERVER),
+     m_desktop_thread              (m_desktop_connection,
+                                    &get_time_ms),
+     m_laptop_thread               (m_laptop_connection,
+                                    &get_time_ms),
+     m_server_thread               (m_server_connection,
+                                    &get_time_ms),
+     m_connecting_controller       (m_radio,
                                     m_credential_store,
                                     [this] { open_network_list(); },
                                     [this](const Wifi::WifiConnectionOutcome& in_outcome) { on_connection_ended(in_outcome); }),
@@ -11,7 +33,9 @@ PCStats::Device::App::Application::Application()
                                     [this] { open_dashboard(); },
                                     [this](const Wifi::WifiCredentials& in_credentials) { open_password_window(in_credentials); },
                                     [this](const Wifi::WifiCredentials& in_credentials) { connect(in_credentials); }),
-     m_dashboard_controller        (m_stats_source,
+     m_dashboard_controller        (m_host_data_manager,
+                                    m_dashboard_selection,
+                                    m_stats_settings,
                                     [this] { open_window(&m_connection_result_controller); }),
      m_network_list_controller     (m_radio,
                                     [this](const Wifi::WifiNetwork& in_network) { on_network_chosen(in_network); }),
@@ -26,9 +50,20 @@ PCStats::Device::App::Application::Application()
 {
 }
 
+void PCStats::Device::App::Application::apply_sample_rate()
+{
+    const uint32_t rate_hz = m_stats_settings.get_sample_rate_hz();
+
+    m_desktop_connection.set_sample_rate(rate_hz);
+    m_laptop_connection.set_sample_rate (rate_hz);
+    m_server_connection.set_sample_rate (rate_hz);
+}
+
 void PCStats::Device::App::Application::connect(const Wifi::WifiCredentials& in_credentials)
 {
     m_is_connected = false;
+
+    stop_data_connections();
 
     m_connecting_controller.open(in_credentials);
     open_window                 (&m_connecting_controller);
@@ -165,8 +200,11 @@ bool PCStats::Device::App::Application::init()
     if (m_is_ready)
     {
         Wifi::WifiCredentials credentials;
+        bool                  has_credentials = false;
 
-        const bool has_credentials = m_credential_store.load(&credentials);
+        apply_sample_rate();
+
+        has_credentials = m_credential_store.load(&credentials);
 
         if (has_credentials)
         {
@@ -192,7 +230,8 @@ void PCStats::Device::App::Application::on_connection_ended(const Wifi::WifiConn
 
     if (m_is_connected)
     {
-        open_dashboard();
+        start_data_connections();
+        open_dashboard        ();
     }
     else
     {
@@ -235,6 +274,20 @@ void PCStats::Device::App::Application::open_window(IWindowController* in_window
     m_requested_window_ptr = in_window_ptr;
 }
 
+void PCStats::Device::App::Application::start_data_connections()
+{
+    m_desktop_thread.start();
+    m_laptop_thread.start ();
+    m_server_thread.start ();
+}
+
+void PCStats::Device::App::Application::stop_data_connections()
+{
+    m_desktop_thread.stop();
+    m_laptop_thread.stop ();
+    m_server_thread.stop ();
+}
+
 void PCStats::Device::App::Application::tick()
 {
     if (m_is_ready)
@@ -251,11 +304,8 @@ void PCStats::Device::App::Application::tick()
             handle_remote_command(command);
         }
 
-        // PCs are listened to whichever window is open.
-        if (m_is_connected)
-        {
-            m_dashboard_controller.collect(millis() );
-        }
+        // Hosts grey out and are forgotten whichever window is open.
+        m_host_data_manager.refresh();
 
         // A command that opens a window takes effect before touches are read.
         if (m_requested_window_ptr == nullptr)

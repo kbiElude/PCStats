@@ -21,6 +21,9 @@ namespace PCStats::Device::Stats::UIViews
     class DashboardView : public UI::Screens::ScreenBase
     {
     public:
+        // The width of the graph, in values.
+        static constexpr uint32_t N_GRAPH_COLUMNS = 220;
+
         explicit DashboardView(IDashboardViewListener& in_listener);
 
         void show_bars          (const UI::Widgets::BarChartContent&  in_content);

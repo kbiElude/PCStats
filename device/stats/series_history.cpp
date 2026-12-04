@@ -4,12 +4,14 @@
 #include <cmath>
 #include <cstdlib>
 
-PCStats::Device::Stats::SeriesHistory::SeriesHistory(const uint32_t in_n_channels)
-    :m_n_channels(in_n_channels)
+PCStats::Device::Stats::SeriesHistory::SeriesHistory(const uint32_t in_n_channels,
+                                                     const uint32_t in_n_columns)
+    :m_n_channels(in_n_channels),
+     m_n_columns (in_n_columns)
 {
     for (Ring& ring : m_ring_array)
     {
-        ring.value_vec.assign(N_COLUMNS * in_n_channels,
+        ring.value_vec.assign(in_n_columns * in_n_channels,
                               NAN);
     }
 }
@@ -44,7 +46,8 @@ void PCStats::Device::Stats::SeriesHistory::add(const uint32_t  in_now_ms,
             if (ring.n_columns > 0)
             {
                 const uint32_t n_skipped  = slice_index - ring.last_slice_index - 1;
-                const uint32_t n_appended = std::min<uint32_t>(n_skipped, N_COLUMNS);
+                const uint32_t n_appended = std::min(n_skipped,
+                                                     m_n_columns);
                 const bool     is_bridged = (n_skipped < MAX_BRIDGED_MS / column_ms);
                 ValueVec       filler_vec;
 
@@ -78,8 +81,9 @@ void PCStats::Device::Stats::SeriesHistory::append_column(const ValueVec& in_val
                                                           Ring*           inout_ring_ptr) const
 {
     inout_ring_ptr->newest_column = (inout_ring_ptr->n_columns == 0) ? 0
-                                                                     : (inout_ring_ptr->newest_column + 1) % N_COLUMNS;
-    inout_ring_ptr->n_columns     = std::min<uint32_t>(inout_ring_ptr->n_columns + 1, N_COLUMNS);
+                                                                     : (inout_ring_ptr->newest_column + 1) % m_n_columns;
+    inout_ring_ptr->n_columns     = std::min(inout_ring_ptr->n_columns + 1,
+                                             m_n_columns);
 
     for (uint32_t n_channel = 0; n_channel < m_n_channels; n_channel++)
     {
@@ -87,7 +91,7 @@ void PCStats::Device::Stats::SeriesHistory::append_column(const ValueVec& in_val
     }
 }
 
-uint32_t PCStats::Device::Stats::SeriesHistory::get_column_duration_ms(const GraphSpan in_span)
+uint32_t PCStats::Device::Stats::SeriesHistory::get_column_duration_ms(const GraphSpan in_span) const
 {
     constexpr uint32_t FIVE_MINUTES_MS = 300000;
     constexpr uint32_t ONE_MINUTE_MS   = 60000;
@@ -124,7 +128,7 @@ uint32_t PCStats::Device::Stats::SeriesHistory::get_column_duration_ms(const Gra
         }
     }
 
-    return span_ms / N_COLUMNS;
+    return span_ms / m_n_columns;
 }
 
 uint32_t PCStats::Device::Stats::SeriesHistory::get_n_channels() const
@@ -142,7 +146,7 @@ float PCStats::Device::Stats::SeriesHistory::get_value(const GraphSpan in_span,
                                                        const uint32_t  in_channel) const
 {
     const Ring&    ring        = m_ring_array[static_cast<uint32_t>(in_span)];
-    const uint32_t ring_column = (ring.newest_column + N_COLUMNS - (ring.n_columns - 1 - in_column) ) % N_COLUMNS;
+    const uint32_t ring_column = (ring.newest_column + m_n_columns - (ring.n_columns - 1 - in_column) ) % m_n_columns;
 
     return ring.value_vec[ring_column * m_n_channels + in_channel];
 }
