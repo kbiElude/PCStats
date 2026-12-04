@@ -16,9 +16,10 @@ namespace
     {
         ConnectingFixture()
             :controller(radio,
+                        network_state_manager,
                         store,
                         [this] { n_cancels++; },
-                        [this](const Wifi::WifiConnectionOutcome& in_outcome) { outcome = in_outcome; n_ends++; })
+                        [this] { n_ends++; })
         {
             controller.open    ({"Home", "password"});
             controller.on_enter();
@@ -28,14 +29,15 @@ namespace
         FakeWifiCredentialStore                   store;
         int                                       n_cancels  = 0;
         int                                       n_ends     = 0;
-        Wifi::WifiConnectionOutcome               outcome;
+        Wifi::NetworkStateManager                 network_state_manager;
         Wifi::UIControllers::ConnectingController controller;
     };
 
     struct ResultFixture
     {
         ResultFixture()
-            :controller([this] { n_changes++; },
+            :controller(network_state_manager,
+                        [this] { n_changes++; },
                         [this] { n_dones++; },
                         [this](const Wifi::WifiCredentials&) { n_edits++; },
                         [this](const Wifi::WifiCredentials&) { n_retries++; })
@@ -50,8 +52,8 @@ namespace
             outcome.credentials         = {"Home", in_password_ptr};
             outcome.info.failure_reason = in_reason;
 
-            controller.open    (outcome);
-            controller.on_enter();
+            network_state_manager.set_outcome(outcome);
+            controller.on_enter              ();
         }
 
         bool shows(const std::string& in_text)
@@ -67,6 +69,7 @@ namespace
         int                                             n_dones   = 0;
         int                                             n_edits   = 0;
         int                                             n_retries = 0;
+        Wifi::NetworkStateManager                       network_state_manager;
         Wifi::UIControllers::ConnectionResultController controller;
     };
 }
@@ -83,7 +86,7 @@ TEST(ConnectingController, RemembersANetworkThatWorked)
     fixture.controller.tick(200);
 
     EXPECT_EQ  (fixture.n_ends,         1);
-    EXPECT_TRUE(fixture.outcome.is_connected);
+    EXPECT_TRUE(fixture.network_state_manager.is_connected() );
     EXPECT_EQ  (fixture.store.n_saves,  1);
     EXPECT_EQ  (fixture.store.saved.name, "Home");
 }
@@ -96,7 +99,7 @@ TEST(ConnectingController, RemembersNothingAfterAFailure)
     fixture.controller.tick(15000);
 
     EXPECT_EQ   (fixture.n_ends,        1);
-    EXPECT_FALSE(fixture.outcome.is_connected);
+    EXPECT_FALSE(fixture.network_state_manager.is_connected() );
     EXPECT_EQ   (fixture.store.n_saves, 0);
 }
 
@@ -146,7 +149,7 @@ TEST(ConnectionResultController, OffersToGoBackAfterASuccess)
     outcome.credentials  = {"Home", "password"};
     outcome.is_connected = true;
 
-    fixture.controller.open             (outcome);
+    fixture.network_state_manager.set_outcome(outcome);
     fixture.controller.on_enter         ();
     EXPECT_TRUE                         (fixture.shows("Done") );
     fixture.controller.on_done_requested();

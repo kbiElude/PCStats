@@ -26,10 +26,12 @@ PCStats::Device::App::Application::Application()
      m_server_thread               (m_server_connection,
                                     &get_time_ms),
      m_connecting_controller       (m_radio,
+                                    m_network_state_manager,
                                     m_credential_store,
                                     [this] { open_network_list(); },
-                                    [this](const Wifi::WifiConnectionOutcome& in_outcome) { on_connection_ended(in_outcome); }),
-     m_connection_result_controller([this] { open_network_list(); },
+                                    [this] { on_connection_ended(); }),
+     m_connection_result_controller(m_network_state_manager,
+                                    [this] { open_network_list(); },
                                     [this] { open_dashboard(); },
                                     [this](const Wifi::WifiCredentials& in_credentials) { open_password_window(in_credentials); },
                                     [this](const Wifi::WifiCredentials& in_credentials) { connect(in_credentials); }),
@@ -61,8 +63,6 @@ void PCStats::Device::App::Application::apply_sample_rate()
 
 void PCStats::Device::App::Application::connect(const Wifi::WifiCredentials& in_credentials)
 {
-    m_is_connected = false;
-
     stop_data_connections();
 
     m_connecting_controller.open(in_credentials);
@@ -221,14 +221,11 @@ bool PCStats::Device::App::Application::init()
     return m_is_ready;
 }
 
-void PCStats::Device::App::Application::on_connection_ended(const Wifi::WifiConnectionOutcome& in_outcome)
+void PCStats::Device::App::Application::on_connection_ended()
 {
-    // Kept for the dashboard's Wi-Fi button too.
-    m_connection_result_controller.open(in_outcome);
+    const bool is_connected = m_network_state_manager.is_connected();
 
-    m_is_connected = in_outcome.is_connected;
-
-    if (m_is_connected)
+    if (is_connected)
     {
         start_data_connections();
         open_dashboard        ();

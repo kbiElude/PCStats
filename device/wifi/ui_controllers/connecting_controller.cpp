@@ -1,20 +1,16 @@
 #include "connecting_controller.h"
 
-namespace PCStats::Device::Wifi::UIControllers
-{
-    // Long enough for the radio to settle between rounds.
-    static constexpr uint32_t ROUND_PAUSE_MS = 2000;
-}
-
 PCStats::Device::Wifi::UIControllers::ConnectingController::ConnectingController(Wifi::IWifiRadio&              in_radio,
+                                                                                 Wifi::NetworkStateManager&     in_network_state_manager,
                                                                                  Wifi::IWifiCredentialStore&    in_store,
                                                                                  const UI::Widgets::ActionFunc& in_on_cancel_func,
-                                                                                 const ConnectionEndedFunc&     in_on_ended_func)
-    :m_connector     (in_radio),
-     m_on_cancel_func(in_on_cancel_func),
-     m_on_ended_func (in_on_ended_func),
-     m_store         (in_store),
-     m_view          (*this)
+                                                                                 const UI::Widgets::ActionFunc& in_on_ended_func)
+    :m_connector            (in_radio),
+     m_network_state_manager(in_network_state_manager),
+     m_on_cancel_func       (in_on_cancel_func),
+     m_on_ended_func        (in_on_ended_func),
+     m_store                (in_store),
+     m_view                 (*this)
 {
 }
 
@@ -31,9 +27,10 @@ void PCStats::Device::Wifi::UIControllers::ConnectingController::on_cancel_reque
 
 void PCStats::Device::Wifi::UIControllers::ConnectingController::on_enter()
 {
-    m_is_pausing = false;
+    m_network_state_manager.set_connecting();
 
-    m_connector.start       (m_credentials);
+    m_connector.start       (m_credentials,
+                             m_n_extra_rounds);
     m_view.show_network_name(m_credentials.name);
     show_progress           ();
 }
@@ -66,7 +63,8 @@ void PCStats::Device::Wifi::UIControllers::ConnectingController::report_outcome(
         m_store.save(outcome.credentials);
     }
 
-    m_on_ended_func(outcome);
+    m_network_state_manager.set_outcome(outcome);
+    m_on_ended_func                    ();
 }
 
 void PCStats::Device::Wifi::UIControllers::ConnectingController::show_progress()
@@ -79,39 +77,13 @@ void PCStats::Device::Wifi::UIControllers::ConnectingController::show_progress()
 
 void PCStats::Device::Wifi::UIControllers::ConnectingController::tick(const uint32_t in_now_ms)
 {
-    if (m_is_pausing)
+    // A running connection changes state once: when it ends.
+    const bool has_changed = m_connector.tick(in_now_ms);
+
+    show_progress();
+
+    if (has_changed)
     {
-        if (static_cast<int32_t>(in_now_ms - m_round_due_ms) >= 0)
-        {
-            m_is_pausing = false;
-
-            m_connector.start(m_credentials);
-        }
-    }
-    else
-    {
-        const bool has_changed = m_connector.tick(in_now_ms);
-
-        show_progress();
-
-        // A running connection changes state once: when it ends.
-        if (has_changed)
-        {
-            const bool is_failed = (m_connector.get_state() == Wifi::WifiConnectionState::FAILED);
-
-            const bool is_retried = is_failed            &&
-                                    m_n_extra_rounds > 0;
-
-            if (is_retried)
-            {
-                m_is_pausing   = true;
-                m_n_extra_rounds--;
-                m_round_due_ms = in_now_ms + ROUND_PAUSE_MS;
-            }
-            else
-            {
-                report_outcome();
-            }
-        }
+        report_outcome();
     }
 }

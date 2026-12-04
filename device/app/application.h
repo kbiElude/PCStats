@@ -12,6 +12,7 @@
 #include "../ui/core/screen_renderer.h"
 #include "../ui/core/touch_gesture_recognizer.h"
 #include "../wifi/esp32_wifi_radio.h"
+#include "../wifi/network_state_manager.h"
 #include "../wifi/nvs_wifi_credential_store.h"
 #include "../wifi/ui_controllers/connecting_controller.h"
 #include "../wifi/ui_controllers/connection_result_controller.h"
@@ -40,7 +41,7 @@ namespace PCStats::Device::App
         uint32_t get_open_window_index () const;
         void     handle_remote_command (const Debug::RemoteCommand&        in_command);
         void     handle_touch          ();
-        void     on_connection_ended   (const Wifi::WifiConnectionOutcome& in_outcome);
+        void     on_connection_ended   ();
         void     on_network_chosen     (const Wifi::WifiNetwork&           in_network);
         void     open_dashboard        ();
         void     open_network_list     ();
@@ -70,11 +71,11 @@ namespace PCStats::Device::App
         Wifi::UIControllers::ConnectionResultController m_connection_result_controller;
         Stats::UIControllers::DashboardController       m_dashboard_controller;
         UI::Core::DirtyRegionList                       m_dirty;
-        bool                                            m_is_connected                 = false;
         bool                                            m_is_ready                     = false;
         bool                                            m_is_remote_touched            = false;
         uint32_t                                        m_last_render_us               = 0;
         Wifi::UIControllers::NetworkListController      m_network_list_controller;
+        Wifi::NetworkStateManager                       m_network_state_manager;
         Wifi::UIControllers::PasswordController         m_password_controller;
         Debug::SerialRemoteControl                      m_remote_control;
         UI::Core::Point                                 m_remote_position;

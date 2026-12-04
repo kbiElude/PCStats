@@ -45,6 +45,8 @@ add_executable(DeviceTests
                "${DEVICE_DIR}/ui/widgets/tab_strip.cpp"
                "${DEVICE_DIR}/ui/widgets/time_graph.cpp"
                "${DEVICE_DIR}/ui/widgets/widget_base.cpp"
+               "${DEVICE_DIR}/wifi/network_state_manager.cpp"
+               "${DEVICE_DIR}/wifi/persistent_connector.cpp"
                "${DEVICE_DIR}/wifi/ui_controllers/connecting_controller.cpp"
                "${DEVICE_DIR}/wifi/ui_controllers/connection_result_controller.cpp"
                "${DEVICE_DIR}/wifi/ui_controllers/network_list_controller.cpp"
@@ -62,6 +64,7 @@ add_executable(DeviceTests
                test_keyboard.cpp
                test_network_list_controller.cpp
                test_password_controller.cpp
+               test_persistent_connector.cpp
                test_screen_base.cpp
                test_scroll_list.cpp
                test_stats.cpp
