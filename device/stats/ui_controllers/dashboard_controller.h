@@ -35,11 +35,11 @@ namespace PCStats::Device::Stats::UIControllers
 
     private:
         void on_selection_changed();
-        void show_bars           (const Stats::StatDescriptor& in_stat);
+        void show_bars           (const Protocol::StatDescriptor& in_stat);
         void show_content        ();
-        void show_graph          (const Stats::StatDescriptor& in_stat);
+        void show_graph          (const Protocol::StatDescriptor& in_stat);
         void show_layout         ();
-        void show_table          (const Stats::StatDescriptor& in_stat);
+        void show_table          (const Protocol::StatDescriptor& in_stat);
 
         Stats::HostDataManager&       m_data_manager;
         bool                          m_is_layout_stale = true;

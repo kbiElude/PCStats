@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-void PCStats::Device::Stats::SampleAggregator::add(const ValueVec& in_value_vec)
+void PCStats::Device::Stats::SampleAggregator::add(const Protocol::ValueVec& in_value_vec)
 {
     if (in_value_vec.size() != m_sum_vec.size() )
     {
@@ -29,8 +29,8 @@ void PCStats::Device::Stats::SampleAggregator::add(const ValueVec& in_value_vec)
     m_n_samples++;
 }
 
-bool PCStats::Device::Stats::SampleAggregator::read_and_reset(ValueVec* out_average_vec_ptr,
-                                                              ValueVec* out_peak_vec_ptr)
+bool PCStats::Device::Stats::SampleAggregator::read_and_reset(Protocol::ValueVec* out_average_vec_ptr,
+                                                              Protocol::ValueVec* out_peak_vec_ptr)
 {
     const bool result = (m_n_samples > 0);
 

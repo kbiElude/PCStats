@@ -11,7 +11,7 @@ namespace PCStats::Device::Stats
         virtual ~IHostDataSink() = default;
 
         // Ignored unless the host and the stat have been announced.
-        virtual void add_sample   (const StatSample&     in_sample)     = 0;
-        virtual void announce_host(const HostDescriptor& in_descriptor) = 0;
+        virtual void add_sample   (const Protocol::StatSample&     in_sample)     = 0;
+        virtual void announce_host(const Protocol::HostDescriptor& in_descriptor) = 0;
     };
 }

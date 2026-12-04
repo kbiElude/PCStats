@@ -16,8 +16,8 @@ PCStats::Device::Stats::SeriesHistory::SeriesHistory(const uint32_t in_n_channel
     }
 }
 
-void PCStats::Device::Stats::SeriesHistory::add(const uint32_t  in_now_ms,
-                                                const ValueVec& in_value_vec)
+void PCStats::Device::Stats::SeriesHistory::add(const uint32_t            in_now_ms,
+                                                const Protocol::ValueVec& in_value_vec)
 {
     // Silence up to this long is bridged with the last value.
     constexpr uint32_t MAX_BRIDGED_MS = 1000;
@@ -45,11 +45,11 @@ void PCStats::Device::Stats::SeriesHistory::add(const uint32_t  in_now_ms,
         {
             if (ring.n_columns > 0)
             {
-                const uint32_t n_skipped  = slice_index - ring.last_slice_index - 1;
-                const uint32_t n_appended = std::min(n_skipped,
-                                                     m_n_columns);
-                const bool     is_bridged = (n_skipped < MAX_BRIDGED_MS / column_ms);
-                ValueVec       filler_vec;
+                const uint32_t     n_skipped  = slice_index - ring.last_slice_index - 1;
+                const uint32_t     n_appended = std::min(n_skipped,
+                                                         m_n_columns);
+                const bool         is_bridged = (n_skipped < MAX_BRIDGED_MS / column_ms);
+                Protocol::ValueVec filler_vec;
 
                 filler_vec.assign(m_n_channels,
                                   NAN);
@@ -77,8 +77,8 @@ void PCStats::Device::Stats::SeriesHistory::add(const uint32_t  in_now_ms,
     }
 }
 
-void PCStats::Device::Stats::SeriesHistory::append_column(const ValueVec& in_value_vec,
-                                                          Ring*           inout_ring_ptr) const
+void PCStats::Device::Stats::SeriesHistory::append_column(const Protocol::ValueVec& in_value_vec,
+                                                          Ring*                     inout_ring_ptr) const
 {
     inout_ring_ptr->newest_column = (inout_ring_ptr->n_columns == 0) ? 0
                                                                      : (inout_ring_ptr->newest_column + 1) % m_n_columns;

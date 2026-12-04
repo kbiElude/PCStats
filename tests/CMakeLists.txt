@@ -15,7 +15,8 @@ FetchContent_Declare(googletest
                      DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
 FetchContent_MakeAvailable(googletest)
 
-set(DEVICE_DIR "${PROJECT_SOURCE_DIR}/device")
+set(DEVICE_DIR   "${PROJECT_SOURCE_DIR}/device")
+set(PROTOCOL_DIR "${PROJECT_SOURCE_DIR}/protocol")
 
 add_executable(DeviceTests
                "${DEVICE_DIR}/app/screen_state_manager.cpp"
@@ -57,17 +58,22 @@ add_executable(DeviceTests
                "${DEVICE_DIR}/wifi/ui_views/password_view.cpp"
                "${DEVICE_DIR}/wifi/wifi_connector.cpp"
                "${DEVICE_DIR}/wifi/wifi_scanner.cpp"
+               "${PROTOCOL_DIR}/message_decoder.cpp"
+               "${PROTOCOL_DIR}/message_encoder.cpp"
+               "${PROTOCOL_DIR}/tcp_connection.cpp"
                test_connection_windows.cpp
                test_dashboard_controller.cpp
                test_fit_text.cpp
                test_host_data_manager.cpp
                test_keyboard.cpp
+               test_message_codec.cpp
                test_network_list_controller.cpp
                test_password_controller.cpp
                test_persistent_connector.cpp
                test_screen_base.cpp
                test_scroll_list.cpp
                test_stats.cpp
+               test_tcp_connection.cpp
                test_touch_gesture_recognizer.cpp
                test_wifi_connector.cpp
                test_wifi_scanner.cpp)
@@ -76,7 +82,11 @@ if(MSVC)
     target_compile_options(DeviceTests PRIVATE /utf-8 /W4)
 endif()
 
-target_include_directories(DeviceTests PRIVATE "${DEVICE_DIR}")
+target_include_directories(DeviceTests PRIVATE "${DEVICE_DIR}" "${PROJECT_SOURCE_DIR}")
 target_link_libraries     (DeviceTests PRIVATE GTest::gtest_main)
+
+if(WIN32)
+    target_link_libraries(DeviceTests PRIVATE ws2_32)
+endif()
 
 gtest_discover_tests(DeviceTests)

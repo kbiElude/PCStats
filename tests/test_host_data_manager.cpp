@@ -8,6 +8,7 @@
 #include "stats/host_data_manager.h"
 #include "stats/mock_data_connection.h"
 
+namespace Protocol = PCStats::Protocol;
 namespace Stats = PCStats::Device::Stats;
 
 namespace
@@ -17,14 +18,14 @@ namespace
     constexpr uint32_t STAT_BARS = 1;
     constexpr uint32_t STAT_LINE = 2;
 
-    Stats::HostDescriptor make_descriptor(const uint32_t in_host_id)
+    Protocol::HostDescriptor make_descriptor(const uint32_t in_host_id)
     {
-        Stats::HostDescriptor result;
+        Protocol::HostDescriptor result;
 
         result.id       = in_host_id;
         result.name     = "PC";
-        result.stat_vec = { {{},   STAT_BARS, Stats::StatKind::BARS,  100.0f, "Cores", "%"},
-                            {{""}, STAT_LINE, Stats::StatKind::GRAPH, 100.0f, "Load",  "%"} };
+        result.stat_vec = { {{},   STAT_BARS, Protocol::StatKind::BARS,  100.0f, "Cores", "%"},
+                            {{""}, STAT_LINE, Protocol::StatKind::GRAPH, 100.0f, "Load",  "%"} };
 
         return result;
     }
@@ -80,7 +81,7 @@ TEST(HostDataManager, KeepsThePinnedHostAndRevivesIt)
 TEST(HostDataManager, IgnoresSamplesNobodyAnnounced)
 {
     ManagerFixture    fixture;
-    Stats::StatSample sample;
+    Protocol::StatSample sample;
 
     fixture.manager.announce_host(make_descriptor(1) );
     fixture.manager.add_sample   ({1, {}, STAT_LINE, {5.0f}});
@@ -95,8 +96,8 @@ TEST(HostDataManager, IgnoresSamplesNobodyAnnounced)
 TEST(HostDataManager, ReadingAFrameResetsIt)
 {
     ManagerFixture  fixture;
-    Stats::ValueVec average_vec;
-    Stats::ValueVec peak_vec;
+    Protocol::ValueVec average_vec;
+    Protocol::ValueVec peak_vec;
 
     fixture.manager.announce_host(make_descriptor(1) );
     fixture.manager.add_sample   ({1, {}, STAT_BARS, {10.0f}});
@@ -149,8 +150,8 @@ TEST(HostDataManager, SurvivesWritersAndAReaderAtOnce)
     while (n_finished < N_WRITERS)
     {
         Stats::ChannelValuesVec channel_vec;
-        Stats::ValueVec         average_vec;
-        Stats::ValueVec         peak_vec;
+        Protocol::ValueVec         average_vec;
+        Protocol::ValueVec         peak_vec;
 
         // Long jumps make hosts expire while they are being written.
         fixture.now_ms += 700;

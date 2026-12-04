@@ -53,10 +53,10 @@ bool PCStats::Device::App::ScreenStateManager::keep_valid(const Stats::HostRecor
 
     if (record_ptr != nullptr)
     {
-        const Stats::StatDescriptorVec& stat_vec = record_ptr->descriptor.stat_vec;
-        const uint32_t                  stat_id  = m_stat_id;
+        const Protocol::StatDescriptorVec& stat_vec = record_ptr->descriptor.stat_vec;
+        const uint32_t                     stat_id  = m_stat_id;
 
-        const auto is_selected_func = [stat_id](const Stats::StatDescriptor& in_stat)
+        const auto is_selected_func = [stat_id](const Protocol::StatDescriptor& in_stat)
         {
             return in_stat.id == stat_id;
         };

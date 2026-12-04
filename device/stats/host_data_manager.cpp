@@ -15,7 +15,7 @@ PCStats::Device::Stats::HostDataManager::HostDataManager(const ClockFunc& in_clo
 {
 }
 
-void PCStats::Device::Stats::HostDataManager::add_sample(const StatSample& in_sample)
+void PCStats::Device::Stats::HostDataManager::add_sample(const Protocol::StatSample& in_sample)
 {
     {
         std::lock_guard<std::mutex> lock(m_state.mutex);
@@ -29,7 +29,7 @@ void PCStats::Device::Stats::HostDataManager::add_sample(const StatSample& in_sa
             hear(now_ms,
                  record_ptr);
 
-            for (const StatDescriptor& stat : record_ptr->descriptor.stat_vec)
+            for (const Protocol::StatDescriptor& stat : record_ptr->descriptor.stat_vec)
             {
                 if (stat.id == in_sample.stat_id)
                 {
@@ -42,7 +42,7 @@ void PCStats::Device::Stats::HostDataManager::add_sample(const StatSample& in_sa
     }
 }
 
-void PCStats::Device::Stats::HostDataManager::announce_host(const HostDescriptor& in_descriptor)
+void PCStats::Device::Stats::HostDataManager::announce_host(const Protocol::HostDescriptor& in_descriptor)
 {
     {
         std::lock_guard<std::mutex> lock(m_state.mutex);
@@ -145,7 +145,7 @@ bool PCStats::Device::Stats::HostDataManager::get_graph(const uint32_t    in_hos
             const uint32_t       n_columns  = history.get_n_columns (in_span);
 
             out_channel_vec_ptr->assign(n_channels,
-                                        ValueVec(n_columns) );
+                                        Protocol::ValueVec(n_columns) );
 
             for (uint32_t n_channel = 0; n_channel < n_channels; n_channel++)
             {
@@ -198,9 +198,9 @@ PCStats::Device::Stats::HostRecordVec PCStats::Device::Stats::HostDataManager::g
     return result;
 }
 
-bool PCStats::Device::Stats::HostDataManager::get_latest(const uint32_t in_host_id,
-                                                         const uint32_t in_stat_id,
-                                                         StatSample*    out_sample_ptr) const
+bool PCStats::Device::Stats::HostDataManager::get_latest(const uint32_t        in_host_id,
+                                                         const uint32_t        in_stat_id,
+                                                         Protocol::StatSample* out_sample_ptr) const
 {
     bool result = false;
 
@@ -233,10 +233,10 @@ uint32_t PCStats::Device::Stats::HostDataManager::get_revision() const
     return result;
 }
 
-bool PCStats::Device::Stats::HostDataManager::has_same_layout(const HostDescriptor& in_first,
-                                                              const HostDescriptor& in_second)
+bool PCStats::Device::Stats::HostDataManager::has_same_layout(const Protocol::HostDescriptor& in_first,
+                                                              const Protocol::HostDescriptor& in_second)
 {
-    const auto is_same_stat_func = [](const StatDescriptor& in_first_stat, const StatDescriptor& in_second_stat)
+    const auto is_same_stat_func = [](const Protocol::StatDescriptor& in_first_stat, const Protocol::StatDescriptor& in_second_stat)
     {
         return in_first_stat.id   == in_second_stat.id   &&
                in_first_stat.kind == in_second_stat.kind &&
@@ -285,10 +285,10 @@ void PCStats::Device::Stats::HostDataManager::pin_host(const uint32_t in_host_id
     }
 }
 
-bool PCStats::Device::Stats::HostDataManager::read_and_reset_frame(const uint32_t in_host_id,
-                                                                   const uint32_t in_stat_id,
-                                                                   ValueVec*      out_average_vec_ptr,
-                                                                   ValueVec*      out_peak_vec_ptr)
+bool PCStats::Device::Stats::HostDataManager::read_and_reset_frame(const uint32_t      in_host_id,
+                                                                   const uint32_t      in_stat_id,
+                                                                   Protocol::ValueVec* out_average_vec_ptr,
+                                                                   Protocol::ValueVec* out_peak_vec_ptr)
 {
     bool result = false;
 
@@ -356,9 +356,9 @@ void PCStats::Device::Stats::HostDataManager::remove_data(const uint32_t in_host
                            m_state.data_map.lower_bound(end_key) );
 }
 
-void PCStats::Device::Stats::HostDataManager::store_sample(const StatDescriptor& in_stat,
-                                                           const StatSample&     in_sample,
-                                                           const uint32_t        in_now_ms)
+void PCStats::Device::Stats::HostDataManager::store_sample(const Protocol::StatDescriptor& in_stat,
+                                                           const Protocol::StatSample&     in_sample,
+                                                           const uint32_t                  in_now_ms)
 {
     const uint64_t key  = make_key(in_sample.host_id,
                                    in_sample.stat_id);
@@ -367,12 +367,12 @@ void PCStats::Device::Stats::HostDataManager::store_sample(const StatDescriptor&
     data.latest = in_sample;
     data.serial++;
 
-    if (in_stat.kind == StatKind::BARS)
+    if (in_stat.kind == Protocol::StatKind::BARS)
     {
         data.aggregator.add(in_sample.value_vec);
     }
 
-    if (in_stat.kind == StatKind::GRAPH)
+    if (in_stat.kind == Protocol::StatKind::GRAPH)
     {
         const uint32_t n_channels = static_cast<uint32_t>(in_sample.value_vec.size() );
 

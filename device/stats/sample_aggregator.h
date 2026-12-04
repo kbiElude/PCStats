@@ -10,15 +10,15 @@ namespace PCStats::Device::Stats
     class SampleAggregator
     {
     public:
-        void add(const ValueVec& in_value_vec);
+        void add(const Protocol::ValueVec& in_value_vec);
         // False if nothing was added since the last reading.
-        bool read_and_reset(ValueVec* out_average_vec_ptr,
-                            ValueVec* out_peak_vec_ptr);
+        bool read_and_reset(Protocol::ValueVec* out_average_vec_ptr,
+                            Protocol::ValueVec* out_peak_vec_ptr);
         void reset         ();
 
     private:
         uint32_t m_n_samples = 0;
-        ValueVec m_peak_vec;
-        ValueVec m_sum_vec;
+        Protocol::ValueVec m_peak_vec;
+        Protocol::ValueVec m_sum_vec;
     };
 }

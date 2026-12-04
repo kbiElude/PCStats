@@ -32,7 +32,7 @@ namespace PCStats::Device::Stats::UIViews
         void show_header        (const HeaderEntryVec&                in_entry_vec);
         // Without a PC to show.
         void show_searching     ();
-        void show_stat_names    (const Stats::StringVec&              in_name_vec);
+        void show_stat_names    (const Protocol::StringVec&           in_name_vec);
         void show_stat_selection(const uint32_t                       in_stat_index);
         void show_table         (const UI::Widgets::TableContent&     in_content);
         void show_tabs          (const UI::Widgets::TabContentVec&    in_tab_vec);
@@ -55,7 +55,7 @@ namespace PCStats::Device::Stats::UIViews
         bool                                    m_is_searching  = true;
         std::vector<UI::Widgets::StatListItem*> m_item_ptr_vec;
         IDashboardViewListener&                 m_listener;
-        Stats::StringVec                        m_stat_name_vec;
+        Protocol::StringVec                     m_stat_name_vec;
         UI::Widgets::ScrollList                 m_stat_list;
         UI::Widgets::StatTable                  m_stat_table;
         UI::Widgets::TabStrip                   m_tab_strip;

@@ -225,7 +225,7 @@ void PCStats::Device::Stats::UIViews::DashboardView::show_searching()
     invalidate(body_rect);
 }
 
-void PCStats::Device::Stats::UIViews::DashboardView::show_stat_names(const Stats::StringVec& in_name_vec)
+void PCStats::Device::Stats::UIViews::DashboardView::show_stat_names(const Protocol::StringVec& in_name_vec)
 {
     const bool is_changed = m_is_searching                  ||
                             in_name_vec != m_stat_name_vec;

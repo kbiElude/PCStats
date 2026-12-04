@@ -9,6 +9,7 @@
 #include "stats/stats_settings.h"
 #include "stats/utils.h"
 
+namespace Protocol = PCStats::Protocol;
 namespace Stats = PCStats::Device::Stats;
 
 namespace
@@ -68,7 +69,7 @@ TEST(ScreenStateManager, FallsBackToWhatExists)
     Stats::HostRecord                        record;
 
     record.descriptor.id       = 4;
-    record.descriptor.stat_vec = { {{""}, 7, Stats::StatKind::GRAPH, 100.0f, "Load", "%"} };
+    record.descriptor.stat_vec = { {{""}, 7, Protocol::StatKind::GRAPH, 100.0f, "Load", "%"} };
 
     EXPECT_FALSE(manager.keep_valid({}) );
     EXPECT_TRUE (manager.keep_valid({record}) );
@@ -97,8 +98,8 @@ TEST(ScreenStateManager, StepsThroughTheSpans)
 TEST(SampleAggregator, GivesAverageAndPeak)
 {
     Stats::SampleAggregator aggregator;
-    Stats::ValueVec         average_vec;
-    Stats::ValueVec         peak_vec;
+    Protocol::ValueVec         average_vec;
+    Protocol::ValueVec         peak_vec;
 
     aggregator.add({10.0f});
     aggregator.add({90.0f});

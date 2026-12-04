@@ -79,8 +79,8 @@ void PCStats::Device::Stats::MockDataConnection::add_process_table()
 
     constexpr float MAX_MEMORY_MB = 2400.0f;
 
-    StatSample sample;
-    float      cpu_share = 40.0f;
+    Protocol::StatSample sample;
+    float                cpu_share = 40.0f;
 
     sample.host_id = m_host.descriptor.id;
     sample.stat_id = ID_PROCESSES;
@@ -114,9 +114,9 @@ void PCStats::Device::Stats::MockDataConnection::add_samples()
     {
         const float total_load = core_sum / static_cast<float>(m_host.core_vec.size() );
 
-        const auto add_func = [this](const uint32_t in_stat_id, const ValueVec& in_value_vec)
+        const auto add_func = [this](const uint32_t in_stat_id, const Protocol::ValueVec& in_value_vec)
         {
-            StatSample sample;
+            Protocol::StatSample sample;
 
             sample.host_id   = m_host.descriptor.id;
             sample.stat_id   = in_stat_id;
@@ -192,8 +192,8 @@ void PCStats::Device::Stats::MockDataConnection::advance()
                    60.0f);
 }
 
-void PCStats::Device::Stats::MockDataConnection::advance_bursts(ValueVec*   inout_value_vec_ptr,
-                                                             const float in_burst_size)
+void PCStats::Device::Stats::MockDataConnection::advance_bursts(Protocol::ValueVec* inout_value_vec_ptr,
+                                                                const float         in_burst_size)
 {
     for (float& value : *inout_value_vec_ptr)
     {
@@ -295,21 +295,21 @@ PCStats::Device::Stats::MockDataConnection::Host PCStats::Device::Stats::MockDat
     result.descriptor.name     = in_name_ptr;
     result.descriptor.stat_vec =
     {
-        {{},                ID_CPU_CORES, StatKind::BARS,  100.0f,          "CPU cores",  "%"},
-        {{""},              ID_CPU_TOTAL, StatKind::GRAPH, 100.0f,          "CPU total",  "%"},
-        {{""},              ID_COMMITTED, StatKind::GRAPH, commit_limit_gb, "Committed",  "GB"},
-        {{""},              ID_PHYSICAL,  StatKind::GRAPH, in_ram_gb,       "Physical",   "GB"},
-        {{"Read", "Write"}, ID_DISK,      StatKind::GRAPH, 0.0f,            "Disk",       "MB/s"},
-        {{"Down", "Up"},    ID_NETWORK,   StatKind::GRAPH, 0.0f,            "Network",    "MB/s"},
-        {{"CPU", "GPU"},    ID_TEMPS,     StatKind::GRAPH, 100.0f,          "Temps",      "\xC2\xB0""C"},
-        {{"CPU %", "MB"},   ID_PROCESSES, StatKind::TABLE, 0.0f,            "Processes",  ""}
+        {{},                ID_CPU_CORES, Protocol::StatKind::BARS,  100.0f,          "CPU cores",  "%"},
+        {{""},              ID_CPU_TOTAL, Protocol::StatKind::GRAPH, 100.0f,          "CPU total",  "%"},
+        {{""},              ID_COMMITTED, Protocol::StatKind::GRAPH, commit_limit_gb, "Committed",  "GB"},
+        {{""},              ID_PHYSICAL,  Protocol::StatKind::GRAPH, in_ram_gb,       "Physical",   "GB"},
+        {{"Read", "Write"}, ID_DISK,      Protocol::StatKind::GRAPH, 0.0f,            "Disk",       "MB/s"},
+        {{"Down", "Up"},    ID_NETWORK,   Protocol::StatKind::GRAPH, 0.0f,            "Network",    "MB/s"},
+        {{"CPU", "GPU"},    ID_TEMPS,     Protocol::StatKind::GRAPH, 100.0f,          "Temps",      "\xC2\xB0""C"},
+        {{"CPU %", "MB"},   ID_PROCESSES, Protocol::StatKind::TABLE, 0.0f,            "Processes",  ""}
     };
 
     if (has_gpu)
     {
-        result.descriptor.stat_vec.push_back({{"CPU", "Case"}, ID_FANS,       StatKind::GRAPH, 0.0f,             "Fans",       "rpm"});
-        result.descriptor.stat_vec.push_back({{""},            ID_GPU_LOAD,   StatKind::GRAPH, 100.0f,           "GPU load",   "%"});
-        result.descriptor.stat_vec.push_back({{""},            ID_GPU_MEMORY, StatKind::GRAPH, in_gpu_memory_gb, "VRAM",       "GB"});
+        result.descriptor.stat_vec.push_back({{"CPU", "Case"}, ID_FANS,       Protocol::StatKind::GRAPH, 0.0f,             "Fans",       "rpm"});
+        result.descriptor.stat_vec.push_back({{""},            ID_GPU_LOAD,   Protocol::StatKind::GRAPH, 100.0f,           "GPU load",   "%"});
+        result.descriptor.stat_vec.push_back({{""},            ID_GPU_MEMORY, Protocol::StatKind::GRAPH, in_gpu_memory_gb, "VRAM",       "GB"});
     }
 
     return result;

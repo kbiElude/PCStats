@@ -22,31 +22,31 @@ namespace PCStats::Device::Stats
     private:
         struct Host
         {
-            float          commit_limit_gb = 0.0f;
-            float          committed_gb    = 0.0f;
-            ValueVec       core_vec;
-            HostDescriptor descriptor;
-            ValueVec       disk_vec;
-            float          gpu_load        = 0.0f;
-            float          gpu_memory_gb   = 0.0f;
+            float                    commit_limit_gb = 0.0f;
+            float                    committed_gb    = 0.0f;
+            Protocol::ValueVec       core_vec;
+            Protocol::HostDescriptor descriptor;
+            Protocol::ValueVec       disk_vec;
+            float                    gpu_load        = 0.0f;
+            float                    gpu_memory_gb   = 0.0f;
             // Zero: no graphics card.
-            float          gpu_total_gb    = 0.0f;
-            ValueVec       network_vec;
-            float          physical_gb     = 0.0f;
-            float          ram_gb          = 0.0f;
+            float                    gpu_total_gb    = 0.0f;
+            Protocol::ValueVec       network_vec;
+            float                    physical_gb     = 0.0f;
+            float                    ram_gb          = 0.0f;
         };
 
         void  add_process_table();
         void  add_samples      ();
         void  advance          ();
-        void  advance_bursts   (ValueVec*      inout_value_vec_ptr,
-                                const float    in_burst_size);
-        float get_random       (const float    in_min,
-                                const float    in_max);
-        bool  is_present       (const uint32_t in_elapsed_ms)       const;
-        void  walk             (float*         inout_value_ptr,
-                                const float    in_step,
-                                const float    in_max);
+        void  advance_bursts   (Protocol::ValueVec* inout_value_vec_ptr,
+                                const float         in_burst_size);
+        float get_random       (const float         in_min,
+                                const float         in_max);
+        bool  is_present       (const uint32_t      in_elapsed_ms) const;
+        void  walk             (float*              inout_value_ptr,
+                                const float         in_step,
+                                const float         in_max);
 
         static Host make_host(const uint32_t in_id,
                               const char*    in_name_ptr,

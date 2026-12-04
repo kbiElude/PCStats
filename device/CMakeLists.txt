@@ -14,7 +14,7 @@ set(SKETCH_DIR "${PROJECT_BINARY_DIR}/sketch_source/pc_stats")
 add_custom_target(pc_stats ALL
                   COMMAND "${CMAKE_COMMAND}"
                           "-DSKETCH_DIR=${SKETCH_DIR}"
-                          "-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+                          "-DREPOSITORY_DIR=${PROJECT_SOURCE_DIR}"
                           -P "${PROJECT_SOURCE_DIR}/cmake/assemble_sketch.cmake"
                   COMMAND "${ARDUINO_CLI}" compile
                           --fqbn       "${PCSTATS_FQBN}"

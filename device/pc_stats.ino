@@ -1,7 +1,7 @@
 #include <M5Unified.h>
 
-// Paths are those of the assembled sketch, where the module folders sit under src/.
-#include "src/app/application.h"
+// Paths are those of the assembled sketch, where the repository's source folders sit under src/.
+#include "src/device/app/application.h"
 
 namespace PCStats::Device
 {

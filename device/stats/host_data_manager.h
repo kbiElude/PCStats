@@ -23,8 +23,8 @@ namespace PCStats::Device::Stats
         HostDataManager(const ClockFunc& in_clock_func,
                         const uint32_t   in_n_history_columns);
 
-        void add_sample   (const StatSample&     in_sample)     override;
-        void announce_host(const HostDescriptor& in_descriptor) override;
+        void add_sample   (const Protocol::StatSample&     in_sample)     override;
+        void announce_host(const Protocol::HostDescriptor& in_descriptor) override;
         // Changes with every sample of the stat; zero while there is none.
         uint32_t get_data_serial(const uint32_t    in_host_id,
                                  const uint32_t    in_stat_id) const;
@@ -38,18 +38,18 @@ namespace PCStats::Device::Stats
         // In the order of first appearance.
         HostRecordVec get_hosts() const;
         // False if the stat has no data yet.
-        bool get_latest(const uint32_t in_host_id,
-                        const uint32_t in_stat_id,
-                        StatSample*    out_sample_ptr) const;
+        bool get_latest(const uint32_t        in_host_id,
+                        const uint32_t        in_stat_id,
+                        Protocol::StatSample* out_sample_ptr) const;
         // Changes whenever the hosts, their stats or their staleness do.
         uint32_t get_revision() const;
         // This host is not forgotten however long it is silent; zero for none.
         void pin_host(const uint32_t in_host_id);
         // The bar values since the last such call; false if there were none.
-        bool read_and_reset_frame(const uint32_t in_host_id,
-                                  const uint32_t in_stat_id,
-                                  ValueVec*      out_average_vec_ptr,
-                                  ValueVec*      out_peak_vec_ptr);
+        bool read_and_reset_frame(const uint32_t      in_host_id,
+                                  const uint32_t      in_stat_id,
+                                  Protocol::ValueVec* out_average_vec_ptr,
+                                  Protocol::ValueVec* out_peak_vec_ptr);
         // Marks silent hosts stale and forgets those silent for long.
         void refresh();
 
@@ -60,7 +60,7 @@ namespace PCStats::Device::Stats
             SampleAggregator               aggregator;
             // Graph stats only.
             std::unique_ptr<SeriesHistory> history_ptr;
-            StatSample                     latest;
+            Protocol::StatSample           latest;
             uint32_t                       serial      = 0;
         };
 
@@ -77,20 +77,20 @@ namespace PCStats::Device::Stats
         };
 
         // All of these expect the mutex to be held.
-        const StatData* find_data_ptr  (const uint32_t        in_host_id,
-                                        const uint32_t        in_stat_id)       const;
-        HostRecord*     find_record_ptr(const uint32_t        in_host_id);
-        void            hear           (const uint32_t        in_now_ms,
-                                        HostRecord*           inout_record_ptr);
-        void            remove_data    (const uint32_t        in_host_id);
-        void            store_sample   (const StatDescriptor& in_stat,
-                                        const StatSample&     in_sample,
-                                        const uint32_t        in_now_ms);
+        const StatData* find_data_ptr  (const uint32_t                  in_host_id,
+                                        const uint32_t                  in_stat_id) const;
+        HostRecord*     find_record_ptr(const uint32_t                  in_host_id);
+        void            hear           (const uint32_t                  in_now_ms,
+                                        HostRecord*                     inout_record_ptr);
+        void            remove_data    (const uint32_t                  in_host_id);
+        void            store_sample   (const Protocol::StatDescriptor& in_stat,
+                                        const Protocol::StatSample&     in_sample,
+                                        const uint32_t                  in_now_ms);
 
-        static bool     has_same_layout(const HostDescriptor& in_first,
-                                        const HostDescriptor& in_second);
-        static uint64_t make_key       (const uint32_t        in_host_id,
-                                        const uint32_t        in_stat_id);
+        static bool     has_same_layout(const Protocol::HostDescriptor& in_first,
+                                        const Protocol::HostDescriptor& in_second);
+        static uint64_t make_key       (const uint32_t                  in_host_id,
+                                        const uint32_t                  in_stat_id);
 
         const ClockFunc m_clock_func;
         const uint32_t  m_n_history_columns;

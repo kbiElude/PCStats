@@ -51,8 +51,8 @@ void PCStats::Device::Stats::UIControllers::DashboardController::on_host_selecte
 
 void PCStats::Device::Stats::UIControllers::DashboardController::on_selection_changed()
 {
-    Stats::ValueVec average_vec;
-    Stats::ValueVec peak_vec;
+    Protocol::ValueVec average_vec;
+    Protocol::ValueVec peak_vec;
 
     const uint32_t host_id = m_screen_state_manager.get_host_id();
     const uint32_t stat_id = m_screen_state_manager.get_stat_id();
@@ -83,7 +83,7 @@ void PCStats::Device::Stats::UIControllers::DashboardController::on_wifi_request
     m_on_wifi_func();
 }
 
-void PCStats::Device::Stats::UIControllers::DashboardController::show_bars(const Stats::StatDescriptor& in_stat)
+void PCStats::Device::Stats::UIControllers::DashboardController::show_bars(const Protocol::StatDescriptor& in_stat)
 {
     UI::Widgets::BarChartContent content;
     UIViews::HeaderEntry         entry;
@@ -98,7 +98,7 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_bars(const
 
     if (has_frame == false)
     {
-        Stats::StatSample latest;
+        Protocol::StatSample latest;
 
         const bool has_latest = m_data_manager.get_latest(host_id,
                                                           in_stat.id,
@@ -136,9 +136,9 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_bars(const
 
 void PCStats::Device::Stats::UIControllers::DashboardController::show_content()
 {
-    Stats::HostRecord            record;
-    const uint32_t               stat_id  = m_screen_state_manager.get_stat_id();
-    const Stats::StatDescriptor* stat_ptr = nullptr;
+    Stats::HostRecord               record;
+    const uint32_t                  stat_id  = m_screen_state_manager.get_stat_id();
+    const Protocol::StatDescriptor* stat_ptr = nullptr;
 
     const uint32_t host_id  = m_screen_state_manager.get_host_id();
     const bool     has_host = m_data_manager.get_host(host_id,
@@ -146,7 +146,7 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_content()
 
     if (has_host)
     {
-        for (const Stats::StatDescriptor& stat : record.descriptor.stat_vec)
+        for (const Protocol::StatDescriptor& stat : record.descriptor.stat_vec)
         {
             if (stat.id == stat_id)
             {
@@ -159,21 +159,21 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_content()
     {
         switch (stat_ptr->kind)
         {
-            case Stats::StatKind::BARS:
+            case Protocol::StatKind::BARS:
             {
                 show_bars(*stat_ptr);
 
                 break;
             }
 
-            case Stats::StatKind::GRAPH:
+            case Protocol::StatKind::GRAPH:
             {
                 show_graph(*stat_ptr);
 
                 break;
             }
 
-            case Stats::StatKind::TABLE:
+            case Protocol::StatKind::TABLE:
             {
                 show_table(*stat_ptr);
 
@@ -188,11 +188,11 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_content()
     }
 }
 
-void PCStats::Device::Stats::UIControllers::DashboardController::show_graph(const Stats::StatDescriptor& in_stat)
+void PCStats::Device::Stats::UIControllers::DashboardController::show_graph(const Protocol::StatDescriptor& in_stat)
 {
     UI::Widgets::TimeGraphContent content;
     UIViews::HeaderEntryVec       entry_vec;
-    Stats::StatSample             latest;
+    Protocol::StatSample          latest;
     float                         visible_peak = 0.0f;
 
     const uint32_t         host_id = m_screen_state_manager.get_host_id();
@@ -207,7 +207,7 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_graph(cons
                              span,
                              &content.channel_vec);
 
-    for (const Stats::ValueVec& value_vec : content.channel_vec)
+    for (const Protocol::ValueVec& value_vec : content.channel_vec)
     {
         for (const float value : value_vec)
         {
@@ -303,10 +303,10 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_layout()
     }
     else
     {
-        Stats::StringVec name_vec;
-        uint32_t         selected_index = 0;
+        Protocol::StringVec name_vec;
+        uint32_t            selected_index = 0;
 
-        for (const Stats::StatDescriptor& stat : record_ptr->descriptor.stat_vec)
+        for (const Protocol::StatDescriptor& stat : record_ptr->descriptor.stat_vec)
         {
             if (stat.id == stat_id)
             {
@@ -322,9 +322,9 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_layout()
     }
 }
 
-void PCStats::Device::Stats::UIControllers::DashboardController::show_table(const Stats::StatDescriptor& in_stat)
+void PCStats::Device::Stats::UIControllers::DashboardController::show_table(const Protocol::StatDescriptor& in_stat)
 {
-    Stats::StatSample latest;
+    Protocol::StatSample latest;
 
     const uint32_t host_id    = m_screen_state_manager.get_host_id();
     const size_t   n_columns  = in_stat.channel_name_vec.size();
