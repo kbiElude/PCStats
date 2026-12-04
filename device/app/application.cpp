@@ -13,17 +13,7 @@ namespace PCStats::Device::App
 PCStats::Device::App::Application::Application()
     :m_host_data_manager           (&get_time_ms,
                                     Stats::UIViews::DashboardView::N_GRAPH_COLUMNS),
-     m_desktop_connection          (m_host_data_manager,
-                                    Stats::MockHost::DESKTOP),
-     m_laptop_connection           (m_host_data_manager,
-                                    Stats::MockHost::LAPTOP),
-     m_server_connection           (m_host_data_manager,
-                                    Stats::MockHost::SERVER),
-     m_desktop_handler             (m_desktop_connection,
-                                    &get_time_ms),
-     m_laptop_handler              (m_laptop_connection,
-                                    &get_time_ms),
-     m_server_handler              (m_server_connection,
+     m_host_connection_manager     (m_host_data_manager,
                                     &get_time_ms),
      m_connecting_controller       (m_radio,
                                     m_network_state_manager,
@@ -56,14 +46,12 @@ void PCStats::Device::App::Application::apply_sample_rate()
 {
     const uint32_t rate_hz = m_stats_settings.get_sample_rate_hz();
 
-    m_desktop_connection.set_sample_rate(rate_hz);
-    m_laptop_connection.set_sample_rate (rate_hz);
-    m_server_connection.set_sample_rate (rate_hz);
+    m_host_connection_manager.set_sample_rate(rate_hz);
 }
 
 void PCStats::Device::App::Application::connect(const Wifi::WifiCredentials& in_credentials)
 {
-    stop_data_connections();
+    m_host_connection_manager.stop();
 
     m_connecting_controller.open(in_credentials);
     open_window                 (&m_connecting_controller);
@@ -227,8 +215,8 @@ void PCStats::Device::App::Application::on_connection_ended()
 
     if (is_connected)
     {
-        start_data_connections();
-        open_dashboard        ();
+        m_host_connection_manager.start({});
+        open_dashboard                 ();
     }
     else
     {
@@ -271,20 +259,6 @@ void PCStats::Device::App::Application::open_window(IWindowController* in_window
     m_requested_window_ptr = in_window_ptr;
 }
 
-void PCStats::Device::App::Application::start_data_connections()
-{
-    m_desktop_handler.start();
-    m_laptop_handler.start ();
-    m_server_handler.start ();
-}
-
-void PCStats::Device::App::Application::stop_data_connections()
-{
-    m_desktop_handler.stop();
-    m_laptop_handler.stop ();
-    m_server_handler.stop ();
-}
-
 void PCStats::Device::App::Application::tick()
 {
     if (m_is_ready)
@@ -301,8 +275,9 @@ void PCStats::Device::App::Application::tick()
             handle_remote_command(command);
         }
 
-        // Hosts grey out and are forgotten whichever window is open.
-        m_host_data_manager.refresh();
+        // PCs connect, grey out and are forgotten whichever window is open.
+        m_host_connection_manager.tick();
+        m_host_data_manager.refresh   ();
 
         // A command that opens a window takes effect before touches are read.
         if (m_requested_window_ptr == nullptr)

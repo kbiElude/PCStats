@@ -3,14 +3,14 @@
 #include <cstdint>
 #include <string>
 
+#include "utils.h"
+
 namespace PCStats::Protocol
 {
     // One TCP link, on Windows or on the board. Once open, nothing waits. For one thread at a time.
     class TcpConnection
     {
     public:
-        static constexpr intptr_t NO_SOCKET = -1;
-
         TcpConnection ();
         ~TcpConnection();
 
@@ -37,12 +37,9 @@ namespace PCStats::Protocol
         void set_send_buffer_size(const uint32_t in_n_bytes);
 
     private:
-        static void close_socket    (const intptr_t in_socket);
-        static bool set_non_blocking(const intptr_t in_socket);
-        static bool wait_until_open (const intptr_t in_socket,
-                                     const uint32_t in_time_limit_ms);
-        static bool would_block     ();
+        static bool wait_until_open(const intptr_t in_socket,
+                                    const uint32_t in_time_limit_ms);
 
-        intptr_t m_socket = NO_SOCKET;
+        intptr_t m_socket = Utils::NO_SOCKET;
     };
 }

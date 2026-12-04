@@ -3,21 +3,22 @@
 #include <atomic>
 #include <cstdint>
 
-#include "i_data_connection.h"
-#include "i_host_data_sink.h"
+#include "stats/host_data_manager.h"
+#include "stats/types.h"
 #include "types.h"
 
-namespace PCStats::Device::Stats
+namespace PCStats::Tests
 {
-    // A connection to one made-up PC: 16, 8 or 64 cores. The 8 core one comes and goes.
-    class MockDataConnection : public IDataConnection
+    // Feeds the host data with one made-up PC: 16, 8 or 64 cores. The 8 core one comes and goes.
+    class MockHostDataGenerator
     {
     public:
-        MockDataConnection(IHostDataSink& in_sink,
-                           const MockHost in_host);
+        MockHostDataGenerator(Device::Stats::HostDataManager& in_data_manager,
+                              const MockHost                  in_host);
 
-        void set_sample_rate(const uint32_t in_rate_hz) override;
-        void tick           (const uint32_t in_now_ms)  override;
+        void set_sample_rate(const uint32_t in_rate_hz);
+        // Passes on what has come due; does not wait.
+        void tick(const uint32_t in_now_ms);
 
     private:
         struct Host
@@ -54,16 +55,16 @@ namespace PCStats::Device::Stats
                               const float    in_ram_gb,
                               const float    in_gpu_memory_gb);
 
-        Host                  m_host;
-        const MockHost        m_host_kind;
-        bool                  m_is_started         = false;
-        uint32_t              m_next_announce_ms   = 0;
-        uint32_t              m_next_sample_ms     = 0;
-        uint32_t              m_next_table_ms      = 0;
-        uint32_t              m_random_state;
+        Device::Stats::HostDataManager& m_data_manager;
+        Host                            m_host;
+        const MockHost                  m_host_kind;
+        bool                            m_is_started         = false;
+        uint32_t                        m_next_announce_ms   = 0;
+        uint32_t                        m_next_sample_ms     = 0;
+        uint32_t                        m_next_table_ms      = 0;
+        uint32_t                        m_random_state;
         // Set by another thread than the one ticking.
-        std::atomic<uint32_t> m_sample_interval_ms{33};
-        IHostDataSink&        m_sink;
-        uint32_t              m_start_ms           = 0;
+        std::atomic<uint32_t>           m_sample_interval_ms{33};
+        uint32_t                        m_start_ms           = 0;
     };
 }

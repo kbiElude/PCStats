@@ -1,9 +1,11 @@
-#include "mock_data_connection.h"
+#include "mock_host_data_generator.h"
 
 #include <algorithm>
 #include <cstdlib>
 
-namespace PCStats::Device::Stats
+namespace Protocol = PCStats::Protocol;
+
+namespace PCStats::Tests
 {
     static constexpr uint32_t ID_COMMITTED  = 3;
     static constexpr uint32_t ID_CPU_CORES  = 1;
@@ -18,11 +20,11 @@ namespace PCStats::Device::Stats
     static constexpr uint32_t ID_TEMPS      = 9;
 }
 
-PCStats::Device::Stats::MockDataConnection::MockDataConnection(IHostDataSink& in_sink,
-                                                               const MockHost in_host)
-    :m_host_kind   (in_host),
-     m_random_state(static_cast<uint32_t>(in_host) + 1),
-     m_sink        (in_sink)
+PCStats::Tests::MockHostDataGenerator::MockHostDataGenerator(Device::Stats::HostDataManager& in_data_manager,
+                                                             const MockHost                  in_host)
+    :m_data_manager(in_data_manager),
+     m_host_kind   (in_host),
+     m_random_state(static_cast<uint32_t>(in_host) + 1)
 {
     constexpr uint32_t N_DESKTOP_CORES = 16;
     constexpr uint32_t N_LAPTOP_CORES  = 8;
@@ -73,7 +75,7 @@ PCStats::Device::Stats::MockDataConnection::MockDataConnection(IHostDataSink& in
     }
 }
 
-void PCStats::Device::Stats::MockDataConnection::add_process_table()
+void PCStats::Tests::MockHostDataGenerator::add_process_table()
 {
     static const char* const NAME_PTR_ARRAY[] = {"chrome", "devenv", "cl", "explorer", "Discord", "System", "python", "Code"};
 
@@ -99,10 +101,10 @@ void PCStats::Device::Stats::MockDataConnection::add_process_table()
         sample.value_vec.push_back   (memory_mb);
     }
 
-    m_sink.add_sample(sample);
+    m_data_manager.add_sample(sample);
 }
 
-void PCStats::Device::Stats::MockDataConnection::add_samples()
+void PCStats::Tests::MockHostDataGenerator::add_samples()
 {
     float core_sum = 0.0f;
 
@@ -122,7 +124,7 @@ void PCStats::Device::Stats::MockDataConnection::add_samples()
             sample.stat_id   = in_stat_id;
             sample.value_vec = in_value_vec;
 
-            m_sink.add_sample(sample);
+            m_data_manager.add_sample(sample);
         };
 
         add_func(ID_CPU_CORES,
@@ -152,7 +154,7 @@ void PCStats::Device::Stats::MockDataConnection::add_samples()
     }
 }
 
-void PCStats::Device::Stats::MockDataConnection::advance()
+void PCStats::Tests::MockHostDataGenerator::advance()
 {
     constexpr float CORE_STEP   = 9.0f;
     constexpr float MEMORY_STEP = 0.08f;
@@ -192,7 +194,7 @@ void PCStats::Device::Stats::MockDataConnection::advance()
                    60.0f);
 }
 
-void PCStats::Device::Stats::MockDataConnection::advance_bursts(Protocol::ValueVec* inout_value_vec_ptr,
+void PCStats::Tests::MockHostDataGenerator::advance_bursts(Protocol::ValueVec* inout_value_vec_ptr,
                                                                 const float         in_burst_size)
 {
     for (float& value : *inout_value_vec_ptr)
@@ -210,7 +212,7 @@ void PCStats::Device::Stats::MockDataConnection::advance_bursts(Protocol::ValueV
     }
 }
 
-float PCStats::Device::Stats::MockDataConnection::get_random(const float in_min,
+float PCStats::Tests::MockHostDataGenerator::get_random(const float in_min,
                                                           const float in_max)
 {
     // The low bits of such a generator repeat quickly.
@@ -227,7 +229,7 @@ float PCStats::Device::Stats::MockDataConnection::get_random(const float in_min,
     }
 }
 
-bool PCStats::Device::Stats::MockDataConnection::is_present(const uint32_t in_elapsed_ms) const
+bool PCStats::Tests::MockHostDataGenerator::is_present(const uint32_t in_elapsed_ms) const
 {
     constexpr uint32_t LAPTOP_ARRIVAL_MS = 4000;
     constexpr uint32_t LAPTOP_CYCLE_MS   = 75000;
@@ -269,7 +271,7 @@ bool PCStats::Device::Stats::MockDataConnection::is_present(const uint32_t in_el
     return result;
 }
 
-PCStats::Device::Stats::MockDataConnection::Host PCStats::Device::Stats::MockDataConnection::make_host(const uint32_t in_id,
+PCStats::Tests::MockHostDataGenerator::Host PCStats::Tests::MockHostDataGenerator::make_host(const uint32_t in_id,
                                                                                                        const char*    in_name_ptr,
                                                                                                        const uint32_t in_n_cores,
                                                                                                        const float    in_ram_gb,
@@ -315,14 +317,14 @@ PCStats::Device::Stats::MockDataConnection::Host PCStats::Device::Stats::MockDat
     return result;
 }
 
-void PCStats::Device::Stats::MockDataConnection::set_sample_rate(const uint32_t in_rate_hz)
+void PCStats::Tests::MockHostDataGenerator::set_sample_rate(const uint32_t in_rate_hz)
 {
     constexpr uint32_t MS_PER_S = 1000;
 
     m_sample_interval_ms = MS_PER_S / std::max<uint32_t>(in_rate_hz, 1);
 }
 
-void PCStats::Device::Stats::MockDataConnection::tick(const uint32_t in_now_ms)
+void PCStats::Tests::MockHostDataGenerator::tick(const uint32_t in_now_ms)
 {
     constexpr uint32_t ANNOUNCE_INTERVAL_MS = 1000;
     constexpr uint32_t TABLE_INTERVAL_MS    = 1000;
@@ -350,7 +352,7 @@ void PCStats::Device::Stats::MockDataConnection::tick(const uint32_t in_now_ms)
 
             if (is_here)
             {
-                m_sink.announce_host(m_host.descriptor);
+                m_data_manager.announce_host(m_host.descriptor);
             }
         }
 
@@ -377,7 +379,7 @@ void PCStats::Device::Stats::MockDataConnection::tick(const uint32_t in_now_ms)
     }
 }
 
-void PCStats::Device::Stats::MockDataConnection::walk(float*      inout_value_ptr,
+void PCStats::Tests::MockHostDataGenerator::walk(float*      inout_value_ptr,
                                                    const float in_step,
                                                    const float in_max)
 {

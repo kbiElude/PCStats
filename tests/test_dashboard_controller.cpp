@@ -2,11 +2,12 @@
 
 #include <string>
 
-#include "stats/mock_data_connection.h"
+#include "mock_host_data_generator.h"
 #include "stats/ui_controllers/dashboard_controller.h"
 #include "text_recording_painter.h"
 
 namespace Stats = PCStats::Device::Stats;
+namespace Tests = PCStats::Tests;
 
 namespace
 {
@@ -15,9 +16,9 @@ namespace
         DashboardFixture()
             :manager   ([this] { return now_ms; },
                         Stats::UIViews::DashboardView::N_GRAPH_COLUMNS),
-             desktop   (manager, Stats::MockHost::DESKTOP),
-             laptop    (manager, Stats::MockHost::LAPTOP),
-             server    (manager, Stats::MockHost::SERVER),
+             desktop   (manager, Tests::MockHost::DESKTOP),
+             laptop    (manager, Tests::MockHost::LAPTOP),
+             server    (manager, Tests::MockHost::SERVER),
              controller(manager,
                         screen_state_manager,
                         settings,
@@ -26,7 +27,7 @@ namespace
             controller.on_enter();
         }
 
-        // The connections are ticked here rather than by threads, so that runs repeat exactly.
+        // The made-up PCs are ticked here rather than by threads, so that runs repeat exactly.
         void run(const uint32_t in_duration_ms)
         {
             for (const uint32_t end_ms = now_ms + in_duration_ms; now_ms < end_ms; now_ms += 10)
@@ -51,9 +52,9 @@ namespace
         uint32_t                                  now_ms          = 0;
         int                                       n_wifi_requests = 0;
         Stats::HostDataManager                    manager;
-        Stats::MockDataConnection                 desktop;
-        Stats::MockDataConnection                 laptop;
-        Stats::MockDataConnection                 server;
+        Tests::MockHostDataGenerator              desktop;
+        Tests::MockHostDataGenerator              laptop;
+        Tests::MockHostDataGenerator              server;
         PCStats::Device::App::ScreenStateManager  screen_state_manager;
         Stats::StatsSettings                      settings;
         Stats::UIControllers::DashboardController controller;
@@ -125,4 +126,35 @@ TEST(DashboardController, TheLaptopComesAndGoes)
 
     fixture.run(66000);
     EXPECT_EQ  (fixture.manager.get_hosts().size(), 2u);
+}
+
+TEST(DashboardController, GreysOutAPcWhoseLinkIsGone)
+{
+    DashboardFixture fixture;
+
+    fixture.run(500);
+    EXPECT_FALSE(fixture.shows("PC disconnected") );
+
+    // Nothing is fed from here on, as with a lost link.
+    fixture.manager.mark_host_stale(1);
+    fixture.controller.tick        (fixture.now_ms += 100);
+
+    EXPECT_TRUE(fixture.shows("PC disconnected") );
+    EXPECT_TRUE(fixture.shows("CPU cores") );
+
+    // Heard again.
+    fixture.run(200);
+
+    EXPECT_FALSE(fixture.shows("PC disconnected") );
+}
+
+TEST(DashboardController, SaysNothingAboutAnUnselectedLostPc)
+{
+    DashboardFixture fixture;
+
+    fixture.run                    (10000);
+    fixture.manager.mark_host_stale(3);
+    fixture.controller.tick        (fixture.now_ms += 100);
+
+    EXPECT_FALSE(fixture.shows("PC disconnected") );
 }

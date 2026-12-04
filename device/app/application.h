@@ -1,9 +1,8 @@
 #pragma once
 
 #include "../debug/serial_remote_control.h"
-#include "../stats/data_connection_handler.h"
+#include "../hosts/host_tcp_connection_manager.h"
 #include "../stats/host_data_manager.h"
-#include "../stats/mock_data_connection.h"
 #include "../stats/stats_settings.h"
 #include "../stats/ui_controllers/dashboard_controller.h"
 #include "../ui/core/dirty_region_list.h"
@@ -47,23 +46,16 @@ namespace PCStats::Device::App
         void     open_network_list     ();
         void     open_password_window  (const Wifi::WifiCredentials&       in_credentials);
         void     open_window           (IWindowController*                 in_window_ptr);
-        void     start_data_connections();
-        void     stop_data_connections ();
         void     update_display        ();
 
         Wifi::NvsWifiCredentialStore m_credential_store;
         UI::Core::FontSet            m_font_set;
         Wifi::Esp32WifiRadio         m_radio;
 
-        // What the hosts send, and what feeds it: made-up PCs until the PC side exists, each handled in a thread of its
-        // own. The handlers come last, so that they end before what they use is destroyed.
-        Stats::HostDataManager       m_host_data_manager;
-        Stats::MockDataConnection    m_desktop_connection;
-        Stats::MockDataConnection    m_laptop_connection;
-        Stats::MockDataConnection    m_server_connection;
-        Stats::DataConnectionHandler m_desktop_handler;
-        Stats::DataConnectionHandler m_laptop_handler;
-        Stats::DataConnectionHandler m_server_handler;
+        // What the PCs send, and the connections it arrives through. The connections come after, so that they end
+        // before what they write into is destroyed.
+        Stats::HostDataManager          m_host_data_manager;
+        Hosts::HostTcpConnectionManager m_host_connection_manager;
 
         Wifi::UIControllers::ConnectingController       m_connecting_controller;
         Wifi::UIControllers::ConnectionResultController m_connection_result_controller;

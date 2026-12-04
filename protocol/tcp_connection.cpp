@@ -1,49 +1,16 @@
 #include "tcp_connection.h"
 
-#ifdef _WIN32
-    #ifndef NOMINMAX
-        #define NOMINMAX
-    #endif
-    #ifndef WIN32_LEAN_AND_MEAN
-        #define WIN32_LEAN_AND_MEAN
-    #endif
-
-    #include <winsock2.h>
-    #include <ws2tcpip.h>
-#else
-    #include <errno.h>
-    #include <lwip/sockets.h>
-#endif
-
-namespace PCStats::Protocol
-{
-#ifdef _WIN32
-    typedef SOCKET    NativeSocket;
-    typedef int       OptionLength;
-#else
-    typedef int       NativeSocket;
-    typedef socklen_t OptionLength;
-#endif
-}
+#include "native_socket.h"
 
 PCStats::Protocol::TcpConnection::TcpConnection()
 {
-#ifdef _WIN32
-    // Counted by Windows, so every connection may ask.
-    WSADATA data;
-
-    WSAStartup(MAKEWORD(2, 2),
-               &data);
-#endif
+    Utils::start_sockets();
 }
 
 PCStats::Protocol::TcpConnection::~TcpConnection()
 {
-    close_connection();
-
-#ifdef _WIN32
-    WSACleanup();
-#endif
+    close_connection   ();
+    Utils::stop_sockets();
 }
 
 void PCStats::Protocol::TcpConnection::attach(const intptr_t in_socket)
@@ -52,7 +19,7 @@ void PCStats::Protocol::TcpConnection::attach(const intptr_t in_socket)
 
     close_connection();
 
-    const bool is_ready = set_non_blocking(in_socket);
+    const bool is_ready = Utils::set_non_blocking(in_socket);
 
     if (is_ready)
     {
@@ -67,32 +34,23 @@ void PCStats::Protocol::TcpConnection::attach(const intptr_t in_socket)
     }
     else
     {
-        close_socket(in_socket);
+        Utils::close_socket(in_socket);
     }
 }
 
 void PCStats::Protocol::TcpConnection::close_connection()
 {
-    if (m_socket != NO_SOCKET)
+    if (m_socket != Utils::NO_SOCKET)
     {
-        close_socket(m_socket);
+        Utils::close_socket(m_socket);
 
-        m_socket = NO_SOCKET;
+        m_socket = Utils::NO_SOCKET;
     }
-}
-
-void PCStats::Protocol::TcpConnection::close_socket(const intptr_t in_socket)
-{
-#ifdef _WIN32
-    closesocket(static_cast<NativeSocket>(in_socket) );
-#else
-    close(static_cast<NativeSocket>(in_socket) );
-#endif
 }
 
 bool PCStats::Protocol::TcpConnection::is_open() const
 {
-    return (m_socket != NO_SOCKET);
+    return (m_socket != Utils::NO_SOCKET);
 }
 
 bool PCStats::Protocol::TcpConnection::open(const std::string& in_ip_address,
@@ -101,7 +59,7 @@ bool PCStats::Protocol::TcpConnection::open(const std::string& in_ip_address,
 {
     sockaddr_in address      = {};
     bool        is_connected = false;
-    intptr_t    new_socket   = NO_SOCKET;
+    intptr_t    new_socket   = Utils::NO_SOCKET;
 
     close_connection();
 
@@ -119,9 +77,9 @@ bool PCStats::Protocol::TcpConnection::open(const std::string& in_ip_address,
                                                   IPPROTO_TCP) );
     }
 
-    if (new_socket != NO_SOCKET)
+    if (new_socket != Utils::NO_SOCKET)
     {
-        const bool is_ready = set_non_blocking(new_socket);
+        const bool is_ready = Utils::set_non_blocking(new_socket);
 
         if (is_ready)
         {
@@ -135,7 +93,7 @@ bool PCStats::Protocol::TcpConnection::open(const std::string& in_ip_address,
             }
             else
             {
-                const bool is_in_progress = would_block();
+                const bool is_in_progress = Utils::would_block();
 
                 if (is_in_progress)
                 {
@@ -151,7 +109,7 @@ bool PCStats::Protocol::TcpConnection::open(const std::string& in_ip_address,
         }
         else
         {
-            close_socket(new_socket);
+            Utils::close_socket(new_socket);
         }
     }
 
@@ -164,7 +122,7 @@ bool PCStats::Protocol::TcpConnection::receive_bytes(uint8_t*       out_bytes_pt
 {
     *out_n_received_ptr = 0;
 
-    if (m_socket       != NO_SOCKET &&
+    if (m_socket       != Utils::NO_SOCKET &&
         in_n_max_bytes >  0)
     {
         const int n_received = static_cast<int>(recv(static_cast<NativeSocket>(m_socket),
@@ -183,7 +141,7 @@ bool PCStats::Protocol::TcpConnection::receive_bytes(uint8_t*       out_bytes_pt
 
             if (is_lost == false)
             {
-                const bool is_just_idle = would_block();
+                const bool is_just_idle = Utils::would_block();
 
                 is_lost = (is_just_idle == false);
             }
@@ -204,7 +162,7 @@ bool PCStats::Protocol::TcpConnection::send_bytes(const uint8_t* in_bytes_ptr,
 {
     *out_n_sent_ptr = 0;
 
-    if (m_socket   != NO_SOCKET &&
+    if (m_socket   != Utils::NO_SOCKET &&
         in_n_bytes >  0)
     {
         const int n_sent = static_cast<int>(send(static_cast<NativeSocket>(m_socket),
@@ -218,7 +176,7 @@ bool PCStats::Protocol::TcpConnection::send_bytes(const uint8_t* in_bytes_ptr,
         }
         else
         {
-            const bool is_just_full = would_block();
+            const bool is_just_full = Utils::would_block();
 
             if (is_just_full == false)
             {
@@ -230,29 +188,9 @@ bool PCStats::Protocol::TcpConnection::send_bytes(const uint8_t* in_bytes_ptr,
     return is_open();
 }
 
-bool PCStats::Protocol::TcpConnection::set_non_blocking(const intptr_t in_socket)
-{
-#ifdef _WIN32
-    u_long is_enabled = 1;
-
-    return ioctlsocket(static_cast<NativeSocket>(in_socket),
-                       FIONBIO,
-                       &is_enabled) == 0;
-#else
-    const NativeSocket native_socket = static_cast<NativeSocket>(in_socket);
-    const int          flags         = fcntl(native_socket,
-                                             F_GETFL,
-                                             0);
-
-    return fcntl(native_socket,
-                 F_SETFL,
-                 flags | O_NONBLOCK) == 0;
-#endif
-}
-
 void PCStats::Protocol::TcpConnection::set_send_buffer_size(const uint32_t in_n_bytes)
 {
-    if (m_socket != NO_SOCKET)
+    if (m_socket != Utils::NO_SOCKET)
     {
         const int n_bytes = static_cast<int>(in_n_bytes);
 
@@ -272,7 +210,7 @@ bool PCStats::Protocol::TcpConnection::wait_until_open(const intptr_t in_socket,
 
     const NativeSocket native_socket = static_cast<NativeSocket>(in_socket);
     int                error         = 0;
-    OptionLength       error_length  = sizeof(error);
+    AddressLength      error_length  = sizeof(error);
     fd_set             failed_set;
     timeval            time_limit    = {};
     fd_set             writable_set;
@@ -308,18 +246,4 @@ bool PCStats::Protocol::TcpConnection::wait_until_open(const intptr_t in_socket,
     }
 
     return result;
-}
-
-bool PCStats::Protocol::TcpConnection::would_block()
-{
-#ifdef _WIN32
-    const int error = WSAGetLastError();
-
-    return error == WSAEINPROGRESS ||
-           error == WSAEWOULDBLOCK;
-#else
-    return errno == EAGAIN      ||
-           errno == EINPROGRESS ||
-           errno == EWOULDBLOCK;
-#endif
 }

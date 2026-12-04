@@ -5,7 +5,6 @@
 #include <memory>
 #include <mutex>
 
-#include "i_host_data_sink.h"
 #include "sample_aggregator.h"
 #include "series_history.h"
 #include "types.h"
@@ -14,7 +13,7 @@ namespace PCStats::Device::Stats
 {
     // Everything received from hosts, and whether they are still heard. Safe to use from any thread: getters
     // hand out copies, and the time is read under the lock, so that it never runs backwards between threads.
-    class HostDataManager : public IHostDataSink
+    class HostDataManager
     {
     public:
         static constexpr uint32_t REMOVAL_MS = 30000;
@@ -23,8 +22,9 @@ namespace PCStats::Device::Stats
         HostDataManager(const ClockFunc& in_clock_func,
                         const uint32_t   in_n_history_columns);
 
-        void add_sample   (const Protocol::StatSample&     in_sample)     override;
-        void announce_host(const Protocol::HostDescriptor& in_descriptor) override;
+        // Ignored unless the host and the stat have been announced.
+        void add_sample   (const Protocol::StatSample&     in_sample);
+        void announce_host(const Protocol::HostDescriptor& in_descriptor);
         // Changes with every sample of the stat; zero while there is none.
         uint32_t get_data_serial(const uint32_t    in_host_id,
                                  const uint32_t    in_stat_id) const;
@@ -43,6 +43,8 @@ namespace PCStats::Device::Stats
                         Protocol::StatSample* out_sample_ptr) const;
         // Changes whenever the hosts, their stats or their staleness do.
         uint32_t get_revision() const;
+        // The link to the host is gone: it is stale until heard again.
+        void mark_host_stale(const uint32_t in_host_id);
         // This host is not forgotten however long it is silent; zero for none.
         void pin_host(const uint32_t in_host_id);
         // The bar values since the last such call; false if there were none.

@@ -276,6 +276,23 @@ uint64_t PCStats::Device::Stats::HostDataManager::make_key(const uint32_t in_hos
     return (static_cast<uint64_t>(in_host_id) << N_STAT_ID_BITS) | in_stat_id;
 }
 
+void PCStats::Device::Stats::HostDataManager::mark_host_stale(const uint32_t in_host_id)
+{
+    {
+        std::lock_guard<std::mutex> lock(m_state.mutex);
+
+        HostRecord* record_ptr = find_record_ptr(in_host_id);
+
+        if (record_ptr           != nullptr &&
+            record_ptr->is_stale == false)
+        {
+            record_ptr->is_stale = true;
+
+            m_state.revision++;
+        }
+    }
+}
+
 void PCStats::Device::Stats::HostDataManager::pin_host(const uint32_t in_host_id)
 {
     {

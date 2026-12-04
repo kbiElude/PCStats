@@ -3,6 +3,7 @@
 #include <memory>
 #include <string>
 
+#include "../../ui/core/greyscale_painter.h"
 #include "../../ui/core/theme.h"
 #include "../../ui/core/utils.h"
 
@@ -57,6 +58,22 @@ PCStats::Device::Stats::UIViews::DashboardView::DashboardView(IDashboardViewList
     add_widget(&m_time_graph);
 
     show_only(nullptr);
+}
+
+void PCStats::Device::Stats::UIViews::DashboardView::draw(UI::Core::IPainter& in_painter) const
+{
+    if (m_is_disconnected)
+    {
+        UI::Core::GreyscalePainter greyscale_painter(in_painter,
+                                                     BODY_TOP_Y);
+
+        ScreenBase::draw        (greyscale_painter);
+        draw_disconnected_notice(in_painter);
+    }
+    else
+    {
+        ScreenBase::draw(in_painter);
+    }
 }
 
 void PCStats::Device::Stats::UIViews::DashboardView::draw_content(UI::Core::IPainter& in_painter) const
@@ -115,6 +132,29 @@ void PCStats::Device::Stats::UIViews::DashboardView::draw_content(UI::Core::IPai
     }
 }
 
+void PCStats::Device::Stats::UIViews::DashboardView::draw_disconnected_notice(UI::Core::IPainter& in_painter) const
+{
+    constexpr int32_t HEIGHT = 40;
+    constexpr int32_t WIDTH  = 180;
+
+    // In the middle of the content, clear of the stat list.
+    const UI::Core::Rect  content_rect = make_content_rect();
+    const UI::Core::Rect  notice_rect  = UI::Core::Utils::make_rect(content_rect.x + (content_rect.width  - WIDTH)  / 2,
+                                                                    content_rect.y + (content_rect.height - HEIGHT) / 2,
+                                                                    WIDTH,
+                                                                    HEIGHT);
+    const UI::Core::Point center       = UI::Core::Utils::get_center(notice_rect);
+
+    in_painter.fill_round_rect(notice_rect,
+                               UI::Core::Theme::CORNER_RADIUS,
+                               UI::Core::Theme::COLOR_SURFACE);
+    in_painter.draw_text      ("PC disconnected",
+                               center,
+                               UI::Core::FontSize::BODY,
+                               UI::Core::TextAlign::CENTER,
+                               UI::Core::Theme::COLOR_FAILURE);
+}
+
 PCStats::Device::UI::Core::Rect PCStats::Device::Stats::UIViews::DashboardView::make_body_rect()
 {
     return UI::Core::Utils::make_rect(0,
@@ -170,6 +210,18 @@ void PCStats::Device::Stats::UIViews::DashboardView::show_bars(const UI::Widgets
     invalidate             (content_rect);
 }
 
+void PCStats::Device::Stats::UIViews::DashboardView::show_disconnected(const bool in_is_disconnected)
+{
+    if (in_is_disconnected != m_is_disconnected)
+    {
+        const UI::Core::Rect body_rect = make_body_rect();
+
+        m_is_disconnected = in_is_disconnected;
+
+        invalidate(body_rect);
+    }
+}
+
 void PCStats::Device::Stats::UIViews::DashboardView::show_frame_rate(const uint32_t in_rate_hz)
 {
     if (in_rate_hz != m_frame_rate_hz)
@@ -220,7 +272,8 @@ void PCStats::Device::Stats::UIViews::DashboardView::show_searching()
     m_stat_list.clear_items ();
     show_only               (nullptr);
 
-    m_is_searching = true;
+    m_is_disconnected = false;
+    m_is_searching    = true;
 
     invalidate(body_rect);
 }

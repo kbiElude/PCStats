@@ -86,10 +86,14 @@ namespace PCStats::Protocol
         MessageType    type           = MessageType::ANNOUNCE;
     };
 
+    typedef std::vector<Message> MessageVec;
+
     // What both sides must agree on. A frame is: magic (2 bytes), version, type, payload length (4 bytes), payload;
     // numbers are little-endian, strings and lists are preceded by their length.
     struct WireFormat
     {
+        // Where the board waits for PCs.
+        static constexpr uint16_t BOARD_TCP_PORT      = 47801;
         static constexpr uint16_t DISCOVERY_UDP_PORT  = 47800;
         static constexpr uint16_t MAGIC               = 0x5350;
         static constexpr uint32_t N_HEADER_BYTES      = 8;

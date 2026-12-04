@@ -16,14 +16,6 @@ namespace PCStats::Device::Stats
         FIVE_MINUTES
     };
 
-    // The made-up PCs.
-    enum class MockHost
-    {
-        DESKTOP,
-        LAPTOP,
-        SERVER
-    };
-
     // One list of values per line of a graph, oldest first.
     typedef std::vector<Protocol::ValueVec> ChannelValuesVec;
     // Milliseconds; may be called from any thread.

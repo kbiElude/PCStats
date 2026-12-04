@@ -319,6 +319,7 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_layout()
 
         m_view.show_stat_names    (name_vec);
         m_view.show_stat_selection(selected_index);
+        m_view.show_disconnected  (record_ptr->is_stale);
     }
 }
 

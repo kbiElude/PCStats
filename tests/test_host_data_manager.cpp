@@ -4,9 +4,7 @@
 #include <chrono>
 #include <thread>
 
-#include "stats/data_connection_handler.h"
 #include "stats/host_data_manager.h"
-#include "stats/mock_data_connection.h"
 
 namespace Protocol = PCStats::Protocol;
 namespace Stats = PCStats::Device::Stats;
@@ -186,31 +184,21 @@ TEST(HostDataManager, SurvivesWritersAndAReaderAtOnce)
     }
 }
 
-TEST(DataConnectionHandler, FeedsTheManagerUntilStopped)
+TEST(HostDataManager, GreysAHostAtOnceWhenItsLinkIsGone)
 {
-    const auto clock_func = []
-    {
-        return static_cast<uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch() ).count() );
-    };
+    ManagerFixture fixture;
 
-    Stats::HostDataManager       manager   (clock_func, N_COLUMNS);
-    Stats::MockDataConnection    connection(manager, Stats::MockHost::DESKTOP);
-    Stats::DataConnectionHandler handler   (connection, clock_func);
+    fixture.manager.announce_host(make_descriptor(1) );
 
-    handler.start();
-    handler.start();
+    const uint32_t revision = fixture.manager.get_revision();
 
-    for (uint32_t n_wait = 0; n_wait < 200 && manager.get_data_serial(1, STAT_BARS) < 3; n_wait++)
-    {
-        std::this_thread::sleep_for(std::chrono::milliseconds(10) );
-    }
+    fixture.manager.mark_host_stale(1);
+    fixture.manager.mark_host_stale(1);
 
-    handler.stop();
+    EXPECT_TRUE(fixture.manager.get_hosts()[0].is_stale);
+    EXPECT_EQ  (fixture.manager.get_revision(), revision + 1);
 
-    const uint32_t serial_after_stop = manager.get_data_serial(1, STAT_BARS);
+    fixture.manager.add_sample({1, {}, STAT_LINE, {3.0f}});
 
-    std::this_thread::sleep_for(std::chrono::milliseconds(100) );
-
-    EXPECT_GE(serial_after_stop,                       3u);
-    EXPECT_EQ(manager.get_data_serial(1, STAT_BARS), serial_after_stop);
+    EXPECT_FALSE(fixture.manager.get_hosts()[0].is_stale);
 }

@@ -1,8 +1,4 @@
-# PC tests of the device code that does not depend on Arduino.
-enable_language(CXX)
-
-set(CMAKE_CXX_STANDARD          17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+# PC tests of the PC code and of the device code that does not depend on Arduino.
 
 set(INSTALL_GTEST          OFF CACHE BOOL "" FORCE)
 set(gtest_force_shared_crt ON  CACHE BOOL "" FORCE)
@@ -15,15 +11,16 @@ FetchContent_Declare(googletest
                      DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
 FetchContent_MakeAvailable(googletest)
 
-set(DEVICE_DIR   "${PROJECT_SOURCE_DIR}/device")
-set(PROTOCOL_DIR "${PROJECT_SOURCE_DIR}/protocol")
+set(DEVICE_DIR "${PROJECT_SOURCE_DIR}/device")
 
 add_executable(DeviceTests
                "${DEVICE_DIR}/app/screen_state_manager.cpp"
-               "${DEVICE_DIR}/stats/data_connection_handler.cpp"
+               "${DEVICE_DIR}/hosts/host_tcp_connection.cpp"
+               "${DEVICE_DIR}/hosts/host_tcp_connection_manager.cpp"
+               "${DEVICE_DIR}/hosts/host_tcp_listener.cpp"
+               "${DEVICE_DIR}/hosts/host_udp_discovery_handler.cpp"
                "${DEVICE_DIR}/stats/frame_pacer.cpp"
                "${DEVICE_DIR}/stats/host_data_manager.cpp"
-               "${DEVICE_DIR}/stats/mock_data_connection.cpp"
                "${DEVICE_DIR}/stats/sample_aggregator.cpp"
                "${DEVICE_DIR}/stats/series_history.cpp"
                "${DEVICE_DIR}/stats/stats_settings.cpp"
@@ -31,6 +28,7 @@ add_executable(DeviceTests
                "${DEVICE_DIR}/stats/ui_views/dashboard_view.cpp"
                "${DEVICE_DIR}/stats/utils.cpp"
                "${DEVICE_DIR}/ui/core/dirty_region_list.cpp"
+               "${DEVICE_DIR}/ui/core/greyscale_painter.cpp"
                "${DEVICE_DIR}/ui/core/theme.cpp"
                "${DEVICE_DIR}/ui/core/touch_gesture_recognizer.cpp"
                "${DEVICE_DIR}/ui/core/utils.cpp"
@@ -58,13 +56,13 @@ add_executable(DeviceTests
                "${DEVICE_DIR}/wifi/ui_views/password_view.cpp"
                "${DEVICE_DIR}/wifi/wifi_connector.cpp"
                "${DEVICE_DIR}/wifi/wifi_scanner.cpp"
-               "${PROTOCOL_DIR}/message_decoder.cpp"
-               "${PROTOCOL_DIR}/message_encoder.cpp"
-               "${PROTOCOL_DIR}/tcp_connection.cpp"
+               mock_host_data_generator.cpp
                test_connection_windows.cpp
                test_dashboard_controller.cpp
                test_fit_text.cpp
                test_host_data_manager.cpp
+               test_pc_link.cpp
+               test_stat_collectors.cpp
                test_keyboard.cpp
                test_message_codec.cpp
                test_network_list_controller.cpp
@@ -83,10 +81,6 @@ if(MSVC)
 endif()
 
 target_include_directories(DeviceTests PRIVATE "${DEVICE_DIR}" "${PROJECT_SOURCE_DIR}")
-target_link_libraries     (DeviceTests PRIVATE GTest::gtest_main)
-
-if(WIN32)
-    target_link_libraries(DeviceTests PRIVATE ws2_32)
-endif()
+target_link_libraries     (DeviceTests PRIVATE Agent Protocol GTest::gtest_main)
 
 gtest_discover_tests(DeviceTests)
