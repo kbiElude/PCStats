@@ -4,8 +4,8 @@
 #include <vector>
 
 #include "../../app/i_window_controller.h"
+#include "../../app/screen_state_manager.h"
 #include "../../ui/widgets/types.h"
-#include "../dashboard_selection.h"
 #include "../frame_pacer.h"
 #include "../host_data_manager.h"
 #include "../stats_settings.h"
@@ -21,7 +21,7 @@ namespace PCStats::Device::Stats::UIControllers
     {
     public:
         DashboardController(Stats::HostDataManager&        in_data_manager,
-                            Stats::DashboardSelection&     in_selection,
+                            App::ScreenStateManager&       in_screen_state_manager,
                             const Stats::StatsSettings&    in_settings,
                             const UI::Widgets::ActionFunc& in_on_wifi_func);
 
@@ -45,7 +45,7 @@ namespace PCStats::Device::Stats::UIControllers
         bool                          m_is_layout_stale = true;
         const UI::Widgets::ActionFunc m_on_wifi_func;
         Stats::FramePacer             m_pacer;
-        Stats::DashboardSelection&    m_selection;
+        App::ScreenStateManager&      m_screen_state_manager;
         const Stats::StatsSettings&   m_settings;
         // What the tabs and the list show, so that a tap means what was seen.
         std::vector<uint32_t>         m_shown_host_id_vec;

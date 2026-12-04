@@ -4,7 +4,7 @@
 #include <chrono>
 #include <thread>
 
-#include "stats/data_connection_thread.h"
+#include "stats/data_connection_handler.h"
 #include "stats/host_data_manager.h"
 #include "stats/mock_data_connection.h"
 
@@ -185,26 +185,26 @@ TEST(HostDataManager, SurvivesWritersAndAReaderAtOnce)
     }
 }
 
-TEST(DataConnectionThread, FeedsTheManagerUntilStopped)
+TEST(DataConnectionHandler, FeedsTheManagerUntilStopped)
 {
     const auto clock_func = []
     {
         return static_cast<uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch() ).count() );
     };
 
-    Stats::HostDataManager      manager   (clock_func, N_COLUMNS);
-    Stats::MockDataConnection   connection(manager, Stats::MockHost::DESKTOP);
-    Stats::DataConnectionThread thread    (connection, clock_func);
+    Stats::HostDataManager       manager   (clock_func, N_COLUMNS);
+    Stats::MockDataConnection    connection(manager, Stats::MockHost::DESKTOP);
+    Stats::DataConnectionHandler handler   (connection, clock_func);
 
-    thread.start();
-    thread.start();
+    handler.start();
+    handler.start();
 
     for (uint32_t n_wait = 0; n_wait < 200 && manager.get_data_serial(1, STAT_BARS) < 3; n_wait++)
     {
         std::this_thread::sleep_for(std::chrono::milliseconds(10) );
     }
 
-    thread.stop();
+    handler.stop();
 
     const uint32_t serial_after_stop = manager.get_data_serial(1, STAT_BARS);
 

@@ -3,7 +3,7 @@
 #include <cmath>
 
 #include "stats/frame_pacer.h"
-#include "stats/dashboard_selection.h"
+#include "app/screen_state_manager.h"
 #include "stats/sample_aggregator.h"
 #include "stats/series_history.h"
 #include "stats/stats_settings.h"
@@ -62,36 +62,36 @@ TEST(SeriesHistory, BridgesShortSilenceAndShowsLongOne)
     EXPECT_TRUE(std::isnan(history.get_value(SPAN, history.get_n_columns(SPAN) - 2, 0) ) );
 }
 
-TEST(DashboardSelection, FallsBackToWhatExists)
+TEST(ScreenStateManager, FallsBackToWhatExists)
 {
-    Stats::DashboardSelection selection;
-    Stats::HostRecord         record;
+    PCStats::Device::App::ScreenStateManager manager;
+    Stats::HostRecord                        record;
 
     record.descriptor.id       = 4;
     record.descriptor.stat_vec = { {{""}, 7, Stats::StatKind::GRAPH, 100.0f, "Load", "%"} };
 
-    EXPECT_FALSE(selection.keep_valid({}) );
-    EXPECT_TRUE (selection.keep_valid({record}) );
-    EXPECT_EQ   (selection.get_host_id(), 4u);
-    EXPECT_EQ   (selection.get_stat_id(), 7u);
+    EXPECT_FALSE(manager.keep_valid({}) );
+    EXPECT_TRUE (manager.keep_valid({record}) );
+    EXPECT_EQ   (manager.get_host_id(), 4u);
+    EXPECT_EQ   (manager.get_stat_id(), 7u);
 
-    selection.select_host(9);
+    manager.select_host(9);
 
-    EXPECT_TRUE(selection.keep_valid({record}) );
-    EXPECT_EQ  (selection.get_host_id(), 4u);
+    EXPECT_TRUE(manager.keep_valid({record}) );
+    EXPECT_EQ  (manager.get_host_id(), 4u);
 }
 
-TEST(DashboardSelection, StepsThroughTheSpans)
+TEST(ScreenStateManager, StepsThroughTheSpans)
 {
-    Stats::DashboardSelection selection;
+    PCStats::Device::App::ScreenStateManager manager;
 
-    EXPECT_EQ(selection.get_graph_span(), Stats::GraphSpan::ONE_MINUTE);
+    EXPECT_EQ(manager.get_graph_span(), Stats::GraphSpan::ONE_MINUTE);
 
-    selection.cycle_graph_span();
-    EXPECT_EQ(selection.get_graph_span(), Stats::GraphSpan::FIVE_MINUTES);
+    manager.cycle_graph_span();
+    EXPECT_EQ(manager.get_graph_span(), Stats::GraphSpan::FIVE_MINUTES);
 
-    selection.cycle_graph_span();
-    EXPECT_EQ(selection.get_graph_span(), Stats::GraphSpan::TEN_SECONDS);
+    manager.cycle_graph_span();
+    EXPECT_EQ(manager.get_graph_span(), Stats::GraphSpan::TEN_SECONDS);
 }
 
 TEST(SampleAggregator, GivesAverageAndPeak)

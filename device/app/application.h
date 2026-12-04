@@ -1,8 +1,7 @@
 #pragma once
 
 #include "../debug/serial_remote_control.h"
-#include "../stats/dashboard_selection.h"
-#include "../stats/data_connection_thread.h"
+#include "../stats/data_connection_handler.h"
 #include "../stats/host_data_manager.h"
 #include "../stats/mock_data_connection.h"
 #include "../stats/stats_settings.h"
@@ -19,6 +18,7 @@
 #include "../wifi/ui_controllers/network_list_controller.h"
 #include "../wifi/ui_controllers/password_controller.h"
 #include "i_window_controller.h"
+#include "screen_state_manager.h"
 
 namespace PCStats::Device::App
 {
@@ -55,17 +55,15 @@ namespace PCStats::Device::App
         UI::Core::FontSet            m_font_set;
         Wifi::Esp32WifiRadio         m_radio;
 
-        // What the hosts send, and what feeds it: made-up PCs until the PC side exists, each in a thread of its own.
-        // The threads come last, so that they end before what they use is destroyed.
-        Stats::HostDataManager      m_host_data_manager;
-        Stats::MockDataConnection   m_desktop_connection;
-        Stats::MockDataConnection   m_laptop_connection;
-        Stats::MockDataConnection   m_server_connection;
-        Stats::DataConnectionThread m_desktop_thread;
-        Stats::DataConnectionThread m_laptop_thread;
-        Stats::DataConnectionThread m_server_thread;
-        Stats::DashboardSelection   m_dashboard_selection;
-        Stats::StatsSettings        m_stats_settings;
+        // What the hosts send, and what feeds it: made-up PCs until the PC side exists, each handled in a thread of its
+        // own. The handlers come last, so that they end before what they use is destroyed.
+        Stats::HostDataManager       m_host_data_manager;
+        Stats::MockDataConnection    m_desktop_connection;
+        Stats::MockDataConnection    m_laptop_connection;
+        Stats::MockDataConnection    m_server_connection;
+        Stats::DataConnectionHandler m_desktop_handler;
+        Stats::DataConnectionHandler m_laptop_handler;
+        Stats::DataConnectionHandler m_server_handler;
 
         Wifi::UIControllers::ConnectingController       m_connecting_controller;
         Wifi::UIControllers::ConnectionResultController m_connection_result_controller;
@@ -81,7 +79,9 @@ namespace PCStats::Device::App
         UI::Core::Point                                 m_remote_position;
         UI::Core::ScreenRenderer                        m_renderer;
         IWindowController*                              m_requested_window_ptr         = nullptr;
+        ScreenStateManager                              m_screen_state_manager;
         const UI::Screens::IScreen*                     m_shown_screen_ptr             = nullptr;
+        Stats::StatsSettings                            m_stats_settings;
         UI::Core::TouchGestureRecognizer                m_touch_recognizer;
         IWindowController*                              m_window_ptr                   = nullptr;
         IWindowController*                              m_window_ptr_array[N_WINDOWS];

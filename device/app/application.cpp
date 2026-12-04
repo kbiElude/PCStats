@@ -19,11 +19,11 @@ PCStats::Device::App::Application::Application()
                                     Stats::MockHost::LAPTOP),
      m_server_connection           (m_host_data_manager,
                                     Stats::MockHost::SERVER),
-     m_desktop_thread              (m_desktop_connection,
+     m_desktop_handler             (m_desktop_connection,
                                     &get_time_ms),
-     m_laptop_thread               (m_laptop_connection,
+     m_laptop_handler              (m_laptop_connection,
                                     &get_time_ms),
-     m_server_thread               (m_server_connection,
+     m_server_handler              (m_server_connection,
                                     &get_time_ms),
      m_connecting_controller       (m_radio,
                                     m_network_state_manager,
@@ -36,7 +36,7 @@ PCStats::Device::App::Application::Application()
                                     [this](const Wifi::WifiCredentials& in_credentials) { open_password_window(in_credentials); },
                                     [this](const Wifi::WifiCredentials& in_credentials) { connect(in_credentials); }),
      m_dashboard_controller        (m_host_data_manager,
-                                    m_dashboard_selection,
+                                    m_screen_state_manager,
                                     m_stats_settings,
                                     [this] { open_window(&m_connection_result_controller); }),
      m_network_list_controller     (m_radio,
@@ -273,16 +273,16 @@ void PCStats::Device::App::Application::open_window(IWindowController* in_window
 
 void PCStats::Device::App::Application::start_data_connections()
 {
-    m_desktop_thread.start();
-    m_laptop_thread.start ();
-    m_server_thread.start ();
+    m_desktop_handler.start();
+    m_laptop_handler.start ();
+    m_server_handler.start ();
 }
 
 void PCStats::Device::App::Application::stop_data_connections()
 {
-    m_desktop_thread.stop();
-    m_laptop_thread.stop ();
-    m_server_thread.stop ();
+    m_desktop_handler.stop();
+    m_laptop_handler.stop ();
+    m_server_handler.stop ();
 }
 
 void PCStats::Device::App::Application::tick()

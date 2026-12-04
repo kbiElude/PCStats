@@ -1,4 +1,4 @@
-#include "data_connection_thread.h"
+#include "data_connection_handler.h"
 
 #include <chrono>
 
@@ -6,19 +6,19 @@
     #include <esp_pthread.h>
 #endif
 
-PCStats::Device::Stats::DataConnectionThread::DataConnectionThread(IDataConnection& in_connection,
-                                                                   const ClockFunc& in_clock_func)
+PCStats::Device::Stats::DataConnectionHandler::DataConnectionHandler(IDataConnection& in_connection,
+                                                                     const ClockFunc& in_clock_func)
     :m_clock_func(in_clock_func),
      m_connection(in_connection)
 {
 }
 
-PCStats::Device::Stats::DataConnectionThread::~DataConnectionThread()
+PCStats::Device::Stats::DataConnectionHandler::~DataConnectionHandler()
 {
     stop();
 }
 
-void PCStats::Device::Stats::DataConnectionThread::configure_next_thread()
+void PCStats::Device::Stats::DataConnectionHandler::configure_next_thread()
 {
 #ifdef ESP_PLATFORM
     constexpr int    CORE_WITHOUT_UI = 0;
@@ -35,7 +35,7 @@ void PCStats::Device::Stats::DataConnectionThread::configure_next_thread()
 #endif
 }
 
-void PCStats::Device::Stats::DataConnectionThread::run()
+void PCStats::Device::Stats::DataConnectionHandler::run()
 {
     constexpr std::chrono::milliseconds PAUSE(5);
 
@@ -48,7 +48,7 @@ void PCStats::Device::Stats::DataConnectionThread::run()
     }
 }
 
-void PCStats::Device::Stats::DataConnectionThread::start()
+void PCStats::Device::Stats::DataConnectionHandler::start()
 {
     if (m_thread.joinable() == false)
     {
@@ -56,12 +56,12 @@ void PCStats::Device::Stats::DataConnectionThread::start()
 
         configure_next_thread();
 
-        m_thread = std::thread(&DataConnectionThread::run,
+        m_thread = std::thread(&DataConnectionHandler::run,
                                this);
     }
 }
 
-void PCStats::Device::Stats::DataConnectionThread::stop()
+void PCStats::Device::Stats::DataConnectionHandler::stop()
 {
     if (m_thread.joinable() )
     {

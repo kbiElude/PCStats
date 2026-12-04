@@ -7,14 +7,14 @@
 #include "../utils.h"
 
 PCStats::Device::Stats::UIControllers::DashboardController::DashboardController(Stats::HostDataManager&        in_data_manager,
-                                                                                Stats::DashboardSelection&     in_selection,
+                                                                                App::ScreenStateManager&       in_screen_state_manager,
                                                                                 const Stats::StatsSettings&    in_settings,
                                                                                 const UI::Widgets::ActionFunc& in_on_wifi_func)
-    :m_data_manager(in_data_manager),
-     m_on_wifi_func(in_on_wifi_func),
-     m_selection   (in_selection),
-     m_settings    (in_settings),
-     m_view        (*this)
+    :m_data_manager        (in_data_manager),
+     m_on_wifi_func        (in_on_wifi_func),
+     m_screen_state_manager(in_screen_state_manager),
+     m_settings            (in_settings),
+     m_view                (*this)
 {
 }
 
@@ -34,7 +34,7 @@ void PCStats::Device::Stats::UIControllers::DashboardController::on_enter()
 
 void PCStats::Device::Stats::UIControllers::DashboardController::on_graph_tapped()
 {
-    m_selection.cycle_graph_span();
+    m_screen_state_manager.cycle_graph_span();
 
     m_is_layout_stale = true;
 }
@@ -43,7 +43,7 @@ void PCStats::Device::Stats::UIControllers::DashboardController::on_host_selecte
 {
     if (in_host_index < m_shown_host_id_vec.size() )
     {
-        m_selection.select_host(m_shown_host_id_vec[in_host_index]);
+        m_screen_state_manager.select_host(m_shown_host_id_vec[in_host_index]);
 
         on_selection_changed();
     }
@@ -54,8 +54,8 @@ void PCStats::Device::Stats::UIControllers::DashboardController::on_selection_ch
     Stats::ValueVec average_vec;
     Stats::ValueVec peak_vec;
 
-    const uint32_t host_id = m_selection.get_host_id();
-    const uint32_t stat_id = m_selection.get_stat_id();
+    const uint32_t host_id = m_screen_state_manager.get_host_id();
+    const uint32_t stat_id = m_screen_state_manager.get_stat_id();
 
     m_data_manager.pin_host(host_id);
 
@@ -72,7 +72,7 @@ void PCStats::Device::Stats::UIControllers::DashboardController::on_stat_selecte
 {
     if (in_stat_index < m_shown_stat_id_vec.size() )
     {
-        m_selection.select_stat(m_shown_stat_id_vec[in_stat_index]);
+        m_screen_state_manager.select_stat(m_shown_stat_id_vec[in_stat_index]);
 
         on_selection_changed();
     }
@@ -89,7 +89,7 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_bars(const
     UIViews::HeaderEntry         entry;
     float                        sum     = 0.0f;
 
-    const uint32_t host_id = m_selection.get_host_id();
+    const uint32_t host_id = m_screen_state_manager.get_host_id();
 
     const bool has_frame = m_data_manager.read_and_reset_frame(host_id,
                                                                in_stat.id,
@@ -137,10 +137,10 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_bars(const
 void PCStats::Device::Stats::UIControllers::DashboardController::show_content()
 {
     Stats::HostRecord            record;
-    const uint32_t               stat_id  = m_selection.get_stat_id();
+    const uint32_t               stat_id  = m_screen_state_manager.get_stat_id();
     const Stats::StatDescriptor* stat_ptr = nullptr;
 
-    const uint32_t host_id  = m_selection.get_host_id();
+    const uint32_t host_id  = m_screen_state_manager.get_host_id();
     const bool     has_host = m_data_manager.get_host(host_id,
                                                       &record);
 
@@ -195,8 +195,8 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_graph(cons
     Stats::StatSample             latest;
     float                         visible_peak = 0.0f;
 
-    const uint32_t         host_id = m_selection.get_host_id();
-    const Stats::GraphSpan span    = m_selection.get_graph_span();
+    const uint32_t         host_id = m_screen_state_manager.get_host_id();
+    const Stats::GraphSpan span    = m_screen_state_manager.get_graph_span();
 
     const bool has_latest = m_data_manager.get_latest(host_id,
                                                       in_stat.id,
@@ -268,9 +268,9 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_graph(cons
 
 void PCStats::Device::Stats::UIControllers::DashboardController::show_layout()
 {
-    const uint32_t             host_id  = m_selection.get_host_id();
+    const uint32_t             host_id  = m_screen_state_manager.get_host_id();
     const Stats::HostRecordVec host_vec = m_data_manager.get_hosts();
-    const uint32_t             stat_id  = m_selection.get_stat_id();
+    const uint32_t             stat_id  = m_screen_state_manager.get_stat_id();
 
     const Stats::HostRecord*   record_ptr = nullptr;
     UI::Widgets::TabContentVec tab_vec;
@@ -326,7 +326,7 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_table(cons
 {
     Stats::StatSample latest;
 
-    const uint32_t host_id    = m_selection.get_host_id();
+    const uint32_t host_id    = m_screen_state_manager.get_host_id();
     const size_t   n_columns  = in_stat.channel_name_vec.size();
     const bool     has_latest = m_data_manager.get_latest(host_id,
                                                           in_stat.id,
@@ -377,7 +377,7 @@ void PCStats::Device::Stats::UIControllers::DashboardController::tick(const uint
         const uint32_t             revision = m_data_manager.get_revision();
         const Stats::HostRecordVec host_vec = m_data_manager.get_hosts();
 
-        const bool is_moved = m_selection.keep_valid(host_vec);
+        const bool is_moved = m_screen_state_manager.keep_valid(host_vec);
 
         if (is_moved)
         {
@@ -385,8 +385,8 @@ void PCStats::Device::Stats::UIControllers::DashboardController::tick(const uint
         }
 
         {
-            const uint32_t host_id = m_selection.get_host_id();
-            const uint32_t stat_id = m_selection.get_stat_id();
+            const uint32_t host_id = m_screen_state_manager.get_host_id();
+            const uint32_t stat_id = m_screen_state_manager.get_stat_id();
             const uint32_t serial  = m_data_manager.get_data_serial(host_id,
                                                                     stat_id);
 

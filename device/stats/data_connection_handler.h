@@ -8,13 +8,13 @@
 
 namespace PCStats::Device::Stats
 {
-    // Ticks one connection in a thread of its own, between start() and stop().
-    class DataConnectionThread
+    // Handles one connection: ticks it in a thread of its own, between start() and stop().
+    class DataConnectionHandler
     {
     public:
-        DataConnectionThread(IDataConnection& in_connection,
+        DataConnectionHandler(IDataConnection& in_connection,
                              const ClockFunc& in_clock_func);
-        ~DataConnectionThread();
+        ~DataConnectionHandler();
 
         // Does nothing if already running.
         void start();

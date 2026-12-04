@@ -18,8 +18,8 @@ FetchContent_MakeAvailable(googletest)
 set(DEVICE_DIR "${PROJECT_SOURCE_DIR}/device")
 
 add_executable(DeviceTests
-               "${DEVICE_DIR}/stats/dashboard_selection.cpp"
-               "${DEVICE_DIR}/stats/data_connection_thread.cpp"
+               "${DEVICE_DIR}/app/screen_state_manager.cpp"
+               "${DEVICE_DIR}/stats/data_connection_handler.cpp"
                "${DEVICE_DIR}/stats/frame_pacer.cpp"
                "${DEVICE_DIR}/stats/host_data_manager.cpp"
                "${DEVICE_DIR}/stats/mock_data_connection.cpp"

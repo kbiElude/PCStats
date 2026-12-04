@@ -19,7 +19,7 @@ namespace
              laptop    (manager, Stats::MockHost::LAPTOP),
              server    (manager, Stats::MockHost::SERVER),
              controller(manager,
-                        selection,
+                        screen_state_manager,
                         settings,
                         [this] { n_wifi_requests++; })
         {
@@ -54,7 +54,7 @@ namespace
         Stats::MockDataConnection                 desktop;
         Stats::MockDataConnection                 laptop;
         Stats::MockDataConnection                 server;
-        Stats::DashboardSelection                 selection;
+        PCStats::Device::App::ScreenStateManager  screen_state_manager;
         Stats::StatsSettings                      settings;
         Stats::UIControllers::DashboardController controller;
     };
