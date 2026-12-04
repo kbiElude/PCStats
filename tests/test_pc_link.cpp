@@ -115,7 +115,8 @@ TEST(PcLink, CarriesThisPcToTheBoard)
 
     EXPECT_EQ(sample.value_vec.size(),                GetActiveProcessorCount(ALL_PROCESSOR_GROUPS) );
     EXPECT_EQ(board.data_manager.get_hosts()[0].descriptor.name, Agent::Utils::get_computer_name() );
-    EXPECT_EQ(board.data_manager.get_hosts()[0].descriptor.stat_vec.size(), 4u);
+    // The graphics card's two stats are only there if the PC has one.
+    EXPECT_GE(board.data_manager.get_hosts()[0].descriptor.stat_vec.size(), 7u);
     EXPECT_EQ(agent.get_status().state,               Agent::AgentState::CONNECTED);
 
     board.connection_manager.set_sample_rate(10);

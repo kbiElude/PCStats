@@ -62,6 +62,11 @@ void PCStats::Win64::Agent::CpuUsageCollector::collect(StatSampleVec* inout_samp
     m_previous_time_stamp = time_stamp;
 }
 
+uint32_t PCStats::Win64::Agent::CpuUsageCollector::get_min_interval_ms() const
+{
+    return 0;
+}
+
 PCStats::Win64::Agent::CpuUsageCollector::CycleVec PCStats::Win64::Agent::CpuUsageCollector::read_idle_cycles()
 {
     const WORD n_groups = GetActiveProcessorGroupCount();

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -16,15 +17,24 @@ namespace PCStats::Win64::Agent
     class HostStatsCollector
     {
     public:
-        HostStatsCollector();
+        explicit HostStatsCollector(const bool in_is_process_list_enabled);
 
-        // Replaces the output with a sample of every stat.
+        // Replaces the output with a sample of every stat that is due.
         void collect (StatSampleVec*            out_sample_vec_ptr);
         void describe(Protocol::HostDescriptor* out_descriptor_ptr) const;
 
     private:
-        std::vector<std::unique_ptr<IStatCollector>> m_collector_ptr_vec;
-        const std::string                            m_host_name;
-        const uint32_t                               m_host_id;
+        struct ScheduledCollector
+        {
+            std::unique_ptr<IStatCollector>       collector_ptr;
+            std::chrono::steady_clock::time_point next_due;
+        };
+
+        // Takes the collector over.
+        void add_collector(IStatCollector* in_collector_ptr);
+
+        std::vector<ScheduledCollector> m_collector_vec;
+        const std::string               m_host_name;
+        const uint32_t                  m_host_id;
     };
 }

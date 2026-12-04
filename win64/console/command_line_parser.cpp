@@ -2,8 +2,9 @@
 
 const char* PCStats::Win64::Console::CommandLineParser::get_usage_ptr()
 {
-    return "Usage: PCStatsConsole [--board <ip>]\n"
-           "  --board <ip>  connect to the board at this address instead of searching the network\n";
+    return "Usage: PCStatsConsole [--board <ip>] [--no-processes]\n"
+           "  --board <ip>    connect to the board at this address instead of searching the network\n"
+           "  --no-processes  do not send the list of running programs\n";
 }
 
 bool PCStats::Win64::Console::CommandLineParser::parse(const int             in_n_arguments,
@@ -25,6 +26,11 @@ bool PCStats::Win64::Console::CommandLineParser::parse(const int             in_
             n_argument++;
 
             out_settings_ptr->board_ip_address = in_argument_ptr_ptr[n_argument];
+        }
+        else
+        if (argument == "--no-processes")
+        {
+            out_settings_ptr->is_process_list_enabled = false;
         }
         else
         {

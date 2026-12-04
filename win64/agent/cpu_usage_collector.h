@@ -14,8 +14,9 @@ namespace PCStats::Win64::Agent
     public:
         CpuUsageCollector();
 
-        void append_descriptors(Protocol::StatDescriptorVec* inout_stat_vec_ptr) const override;
-        void collect           (StatSampleVec*               inout_sample_vec_ptr)     override;
+        void     append_descriptors (Protocol::StatDescriptorVec* inout_stat_vec_ptr) const override;
+        void     collect            (StatSampleVec*               inout_sample_vec_ptr)     override;
+        uint32_t get_min_interval_ms()                                                const override;
 
     private:
         typedef std::vector<uint64_t> CycleVec;

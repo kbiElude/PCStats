@@ -8,7 +8,8 @@
 #include <timeapi.h>
 
 PCStats::Win64::Agent::BoardTcpConnectionManager::BoardTcpConnectionManager(const AgentSettings& in_settings)
-    :m_settings(in_settings)
+    :m_collector(in_settings.is_process_list_enabled),
+     m_settings (in_settings)
 {
 }
 

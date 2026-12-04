@@ -30,6 +30,11 @@ void PCStats::Win64::Agent::MemoryUsageCollector::collect(StatSampleVec* inout_s
     }
 }
 
+uint32_t PCStats::Win64::Agent::MemoryUsageCollector::get_min_interval_ms() const
+{
+    return 0;
+}
+
 bool PCStats::Win64::Agent::MemoryUsageCollector::read_usage(Usage* out_usage_ptr)
 {
     constexpr double N_BYTES_PER_GB = 1024.0 * 1024.0 * 1024.0;
