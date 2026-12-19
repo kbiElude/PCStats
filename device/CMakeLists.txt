@@ -17,7 +17,7 @@ file(GLOB_RECURSE firmware_source_vec CONFIGURE_DEPENDS
      "${CMAKE_CURRENT_SOURCE_DIR}/*.ino")
 
 # Runs on every build; arduino-cli decides what needs recompiling.
-add_custom_target(pc_stats ALL
+add_custom_target(DeviceFirmware ALL
                   COMMAND "${CMAKE_COMMAND}"
                           "-DSKETCH_DIR=${SKETCH_DIR}"
                           "-DREPOSITORY_DIR=${PROJECT_SOURCE_DIR}"
@@ -26,14 +26,14 @@ add_custom_target(pc_stats ALL
                           --fqbn       "${PCSTATS_FQBN}"
                           --build-path "${BUILD_DIR}"
                           "${SKETCH_DIR}"
-                  COMMENT "Compiling pc_stats for ${PCSTATS_FQBN}"
+                  COMMENT "Compiling the firmware for ${PCSTATS_FQBN}"
                   USES_TERMINAL
                   VERBATIM
                   SOURCES ${firmware_source_vec})
 
-pcstats_show_source_tree(pc_stats "${CMAKE_CURRENT_SOURCE_DIR}")
+pcstats_show_source_tree(DeviceFirmware "${CMAKE_CURRENT_SOURCE_DIR}")
 
-set_target_properties(pc_stats PROPERTIES FOLDER "Device")
+set_target_properties(DeviceFirmware PROPERTIES FOLDER "Device")
 
 # Flashing happens only when this component is asked for: a plain cmake --install must not touch the board.
 install(CODE "
