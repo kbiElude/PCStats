@@ -15,7 +15,7 @@ pcstats_show_source_tree(PCStatsConsole "${CMAKE_CURRENT_SOURCE_DIR}")
 
 set_target_properties(PCStatsConsole PROPERTIES FOLDER "PC")
 
-target_link_libraries(PCStatsConsole PRIVATE Agent)
+target_link_libraries(PCStatsConsole PRIVATE HostStatsAgent)
 
 install(TARGETS PCStatsConsole
         RUNTIME DESTINATION .)

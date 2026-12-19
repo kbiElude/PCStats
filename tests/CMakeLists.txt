@@ -45,6 +45,6 @@ if(MSVC)
     target_compile_options(DeviceTests PRIVATE /utf-8 /W4)
 endif()
 
-target_link_libraries(DeviceTests PRIVATE Agent DeviceLogic Protocol GTest::gtest_main)
+target_link_libraries(DeviceTests PRIVATE DeviceLogic HostStatsAgent Protocol GTest::gtest_main)
 
 gtest_discover_tests(DeviceTests)
