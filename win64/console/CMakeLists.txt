@@ -8,6 +8,8 @@ if(MSVC)
     target_compile_options(PCStatsConsole PRIVATE /utf-8 /W4)
 endif()
 
+set_target_properties(PCStatsConsole PROPERTIES FOLDER "PC")
+
 target_link_libraries(PCStatsConsole PRIVATE Agent)
 
 install(TARGETS PCStatsConsole

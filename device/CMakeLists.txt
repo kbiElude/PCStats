@@ -24,6 +24,8 @@ add_custom_target(pc_stats ALL
                   USES_TERMINAL
                   VERBATIM)
 
+set_target_properties(pc_stats PROPERTIES FOLDER "Device")
+
 # Flashing happens only when this component is asked for: a plain cmake --install must not touch the board.
 install(CODE "
     set(ARDUINO_CLI  [==[${ARDUINO_CLI}]==])

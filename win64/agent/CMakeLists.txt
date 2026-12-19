@@ -17,6 +17,8 @@ if(MSVC)
     target_compile_options(Agent PRIVATE /utf-8 /W4)
 endif()
 
+set_target_properties(Agent PROPERTIES FOLDER "PC")
+
 # Windows would otherwise define min and max macros.
 target_compile_definitions(Agent PRIVATE NOMINMAX)
 target_link_libraries     (Agent PUBLIC Protocol dxgi iphlpapi ntdll pdh winmm)

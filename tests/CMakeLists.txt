@@ -11,6 +11,8 @@ FetchContent_Declare(googletest
                      DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
 FetchContent_MakeAvailable(googletest)
 
+set_target_properties(gmock gmock_main gtest gtest_main PROPERTIES FOLDER "External/GoogleTest")
+
 set(DEVICE_DIR "${PROJECT_SOURCE_DIR}/device")
 
 add_executable(DeviceTests
@@ -80,6 +82,8 @@ add_executable(DeviceTests
 if(MSVC)
     target_compile_options(DeviceTests PRIVATE /utf-8 /W4)
 endif()
+
+set_target_properties(DeviceTests PROPERTIES FOLDER "Tests")
 
 target_include_directories(DeviceTests PRIVATE "${DEVICE_DIR}" "${PROJECT_SOURCE_DIR}")
 target_link_libraries     (DeviceTests PRIVATE Agent Protocol GTest::gtest_main)

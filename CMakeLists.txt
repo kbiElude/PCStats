@@ -5,6 +5,10 @@ project(PCStats NONE)
 
 option(PCSTATS_BUILD_TESTS "Build the PC tests (downloads GoogleTest on first configure)" ON)
 
+# Visual Studio shows the targets in folders; the ones CMake adds itself (ALL_BUILD, INSTALL...) go to a folder called CMake.
+set_property(GLOBAL PROPERTY USE_FOLDERS               ON)
+set_property(GLOBAL PROPERTY PREDEFINED_TARGETS_FOLDER "CMake")
+
 add_subdirectory(device)
 
 if(WIN32)
@@ -20,6 +24,9 @@ if(WIN32)
 
     add_subdirectory(protocol)
     add_subdirectory(win64)
+
+    # What F5 runs in Visual Studio.
+    set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT PCStatsConsole)
 
     install(FILES README.md
             DESTINATION .)

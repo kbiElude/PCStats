@@ -10,6 +10,8 @@ if(MSVC)
     target_compile_options(Protocol PRIVATE /utf-8 /W4)
 endif()
 
+set_target_properties(Protocol PROPERTIES FOLDER "Shared")
+
 target_include_directories(Protocol PUBLIC "${PROJECT_SOURCE_DIR}")
 
 if(WIN32)
