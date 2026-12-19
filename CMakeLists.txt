@@ -25,6 +25,7 @@ if(WIN32)
     endif()
 
     add_subdirectory(protocol)
+    add_subdirectory(device_logic)
     add_subdirectory(win64)
 
     # What F5 runs in Visual Studio.
