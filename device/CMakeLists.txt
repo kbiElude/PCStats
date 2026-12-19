@@ -10,6 +10,12 @@ find_program(ARDUINO_CLI
 set(BUILD_DIR  "${PROJECT_BINARY_DIR}/sketch")
 set(SKETCH_DIR "${PROJECT_BINARY_DIR}/sketch_source/pc_stats")
 
+# The firmware sources are attached to the target only so that an IDE shows them; arduino-cli compiles them.
+file(GLOB_RECURSE firmware_source_vec CONFIGURE_DEPENDS
+     "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp"
+     "${CMAKE_CURRENT_SOURCE_DIR}/*.h"
+     "${CMAKE_CURRENT_SOURCE_DIR}/*.ino")
+
 # Runs on every build; arduino-cli decides what needs recompiling.
 add_custom_target(pc_stats ALL
                   COMMAND "${CMAKE_COMMAND}"
@@ -22,7 +28,10 @@ add_custom_target(pc_stats ALL
                           "${SKETCH_DIR}"
                   COMMENT "Compiling pc_stats for ${PCSTATS_FQBN}"
                   USES_TERMINAL
-                  VERBATIM)
+                  VERBATIM
+                  SOURCES ${firmware_source_vec})
+
+pcstats_show_source_tree(pc_stats "${CMAKE_CURRENT_SOURCE_DIR}")
 
 set_target_properties(pc_stats PROPERTIES FOLDER "Device")
 

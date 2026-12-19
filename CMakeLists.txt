@@ -9,6 +9,8 @@ option(PCSTATS_BUILD_TESTS "Build the PC tests (downloads GoogleTest on first co
 set_property(GLOBAL PROPERTY USE_FOLDERS               ON)
 set_property(GLOBAL PROPERTY PREDEFINED_TARGETS_FOLDER "CMake")
 
+include(cmake/source_tree.cmake)
+
 add_subdirectory(device)
 
 if(WIN32)

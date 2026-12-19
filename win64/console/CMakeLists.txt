@@ -1,12 +1,17 @@
 add_executable(PCStatsConsole
                command_line_parser.cpp
+               command_line_parser.h
                console_status_printer.cpp
+               console_status_printer.h
                main.cpp
-               utils.cpp)
+               utils.cpp
+               utils.h)
 
 if(MSVC)
     target_compile_options(PCStatsConsole PRIVATE /utf-8 /W4)
 endif()
+
+pcstats_show_source_tree(PCStatsConsole "${CMAKE_CURRENT_SOURCE_DIR}")
 
 set_target_properties(PCStatsConsole PROPERTIES FOLDER "PC")
 
