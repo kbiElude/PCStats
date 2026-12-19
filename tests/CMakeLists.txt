@@ -57,7 +57,6 @@ add_executable(DeviceTests
                "${DEVICE_DIR}/wifi/wifi_connector.cpp"
                "${DEVICE_DIR}/wifi/wifi_link_monitor.cpp"
                "${DEVICE_DIR}/wifi/wifi_scanner.cpp"
-               mock_host_data_generator.cpp
                test_connection_windows.cpp
                test_dashboard_controller.cpp
                test_fit_text.cpp
