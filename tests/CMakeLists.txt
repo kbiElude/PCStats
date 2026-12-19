@@ -13,7 +13,7 @@ FetchContent_MakeAvailable(googletest)
 
 set_target_properties(gmock gmock_main gtest gtest_main PROPERTIES FOLDER "External/GoogleTest")
 
-add_executable(DeviceTests
+add_executable(PCStatsTests
                fake_wifi_credential_store.h
                fake_wifi_radio.h
                test_connection_windows.cpp
@@ -37,14 +37,14 @@ add_executable(DeviceTests
                test_wifi_scanner.cpp
                text_recording_painter.h)
 
-pcstats_show_source_tree(DeviceTests "${CMAKE_CURRENT_SOURCE_DIR}")
+pcstats_show_source_tree(PCStatsTests "${CMAKE_CURRENT_SOURCE_DIR}")
 
-set_target_properties(DeviceTests PROPERTIES FOLDER "Tests")
+set_target_properties(PCStatsTests PROPERTIES FOLDER "Tests")
 
 if(MSVC)
-    target_compile_options(DeviceTests PRIVATE /utf-8 /W4)
+    target_compile_options(PCStatsTests PRIVATE /utf-8 /W4)
 endif()
 
-target_link_libraries(DeviceTests PRIVATE DeviceLogic HostStatsAgent Protocol GTest::gtest_main)
+target_link_libraries(PCStatsTests PRIVATE DeviceLogic HostStatsAgent Protocol GTest::gtest_main)
 
-gtest_discover_tests(DeviceTests)
+gtest_discover_tests(PCStatsTests)

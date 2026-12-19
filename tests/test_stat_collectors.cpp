@@ -230,7 +230,7 @@ TEST(ProcessListCollector, ListsTheBusiestPrograms)
     ASSERT_EQ(sample_vec.size(), 1u);
 
     const Protocol::StatSample& sample = sample_vec[0];
-    const auto                  own    = std::find(sample.row_name_vec.begin(), sample.row_name_vec.end(), "DeviceTests");
+    const auto                  own    = std::find(sample.row_name_vec.begin(), sample.row_name_vec.end(), "PCStatsTests");
 
     ASSERT_LE(sample.row_name_vec.size(), Agent::ProcessListCollector::N_ROWS);
     ASSERT_EQ(sample.value_vec.size(),    sample.row_name_vec.size() * 2);
