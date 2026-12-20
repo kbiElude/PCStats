@@ -37,3 +37,5 @@ saved Wi-Fi network.
 
 Built from commit `@SOURCE_VERSION@` of the PCStats repository, which is the source of everything in this folder. The
 firmware contains parts under the LGPL-2.1 and the Apache License 2.0; their notices are in `THIRD_PARTY_LICENSES.txt`.
+
+A spare-time project by Dominik Witczak, built with help from Claude AI models.
