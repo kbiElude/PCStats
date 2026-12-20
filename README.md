@@ -138,3 +138,5 @@ ctest --test-dir build -C Debug
 | `tools` | Scripts, such as screenshots and simulated touches over USB (Python with Pillow and pyserial) |
 
 The screen font is Inter; see `assets/fonts/LICENSE.txt`.
+
+A spare-time project by Dominik Witczak, built with help from Claude AI models.
