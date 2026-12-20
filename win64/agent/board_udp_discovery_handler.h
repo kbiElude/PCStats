@@ -2,9 +2,8 @@
 
 #include <cstdint>
 #include <string>
-#include <vector>
-
 #include "types.h"
+#include <vector>
 
 namespace PCStats::Win64::Agent
 {

@@ -1,8 +1,7 @@
 #include "screen_state_manager.h"
 
-#include <algorithm>
-
 #include "../stats/series_history.h"
+#include <algorithm>
 
 void PCStats::Device::App::ScreenStateManager::cycle_graph_span()
 {

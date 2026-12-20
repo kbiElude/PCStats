@@ -1,10 +1,9 @@
 #include "bar_chart.h"
 
-#include <algorithm>
-#include <string>
-
 #include "../core/theme.h"
 #include "../core/utils.h"
+#include <algorithm>
+#include <string>
 
 PCStats::Device::UI::Widgets::BarChart::BarChart(const UI::Core::Rect& in_bounds)
     :WidgetBase(in_bounds,

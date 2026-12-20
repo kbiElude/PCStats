@@ -1,13 +1,13 @@
 #include "board_udp_discovery_handler.h"
 
-#include <chrono>
-#include <thread>
-
 #include "../../protocol/message_decoder.h"
 #include "../../protocol/message_encoder.h"
 #include "../../protocol/native_socket.h"
 #include "../../protocol/utils.h"
+#include <chrono>
+#include <thread>
 
+// Needs the Winsock headers of native_socket.h before it.
 #include <iphlpapi.h>
 
 PCStats::Win64::Agent::BoardUdpDiscoveryHandler::BoardUdpDiscoveryHandler()

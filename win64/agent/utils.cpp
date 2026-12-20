@@ -1,7 +1,6 @@
 #include "utils.h"
 
 #include <cwchar>
-
 #include <windows.h>
 
 std::string PCStats::Win64::Agent::Utils::get_computer_name()

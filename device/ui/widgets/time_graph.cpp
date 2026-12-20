@@ -1,11 +1,10 @@
 #include "time_graph.h"
 
+#include "../core/theme.h"
+#include "../core/utils.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
-
-#include "../core/theme.h"
-#include "../core/utils.h"
 
 namespace PCStats::Device::UI::Widgets
 {

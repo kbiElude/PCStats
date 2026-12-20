@@ -1,11 +1,10 @@
 #pragma once
 
-#include <M5GFX.h>
-
 #include "../screens/i_screen.h"
 #include "canvas_painter.h"
 #include "dirty_region_list.h"
 #include "font_set.h"
+#include <M5GFX.h>
 #include "types.h"
 
 namespace PCStats::Device::UI::Core

@@ -3,6 +3,7 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 
+// Need the Winsock headers before them.
 #include <iphlpapi.h>
 #include <netioapi.h>
 

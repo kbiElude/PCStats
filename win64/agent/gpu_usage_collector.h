@@ -1,11 +1,10 @@
 #pragma once
 
 #include <cstdint>
+#include "i_stat_collector.h"
 #include <string>
 #include <utility>
 #include <vector>
-
-#include "i_stat_collector.h"
 
 namespace PCStats::Win64::Agent
 {

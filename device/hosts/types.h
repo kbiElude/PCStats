@@ -1,9 +1,8 @@
 #pragma once
 
+#include "../../protocol/types.h"
 #include <cstdint>
 #include <string>
-
-#include "../../protocol/types.h"
 
 namespace PCStats::Device::Hosts
 {

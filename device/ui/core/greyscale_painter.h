@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstdint>
-
 #include "i_painter.h"
 
 namespace PCStats::Device::UI::Core

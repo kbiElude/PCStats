@@ -1,10 +1,9 @@
 #include "network_list_view.h"
 
-#include <memory>
-
 #include "../../ui/core/theme.h"
 #include "../../ui/core/utils.h"
 #include "../../ui/widgets/network_row.h"
+#include <memory>
 
 namespace PCStats::Device::Wifi::UIViews
 {

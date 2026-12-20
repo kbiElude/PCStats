@@ -1,10 +1,9 @@
 #pragma once
 
-#include <memory>
-#include <vector>
-
 #include "button.h"
+#include <memory>
 #include "types.h"
+#include <vector>
 #include "widget_base.h"
 
 namespace PCStats::Device::UI::Widgets

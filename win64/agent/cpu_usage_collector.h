@@ -1,9 +1,8 @@
 #pragma once
 
 #include <cstdint>
-#include <vector>
-
 #include "i_stat_collector.h"
+#include <vector>
 
 namespace PCStats::Win64::Agent
 {

@@ -1,13 +1,12 @@
 #pragma once
 
+#include "../../protocol/tcp_connection.h"
+#include "../../protocol/tcp_message_channel.h"
+#include "../../protocol/types.h"
 #include <chrono>
 #include <cstdint>
 #include <memory>
 #include <string>
-
-#include "../../protocol/tcp_connection.h"
-#include "../../protocol/tcp_message_channel.h"
-#include "../../protocol/types.h"
 #include "types.h"
 
 namespace PCStats::Win64::Agent

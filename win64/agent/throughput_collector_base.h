@@ -1,9 +1,8 @@
 #pragma once
 
 #include <chrono>
-#include <string>
-
 #include "i_stat_collector.h"
+#include <string>
 #include "types.h"
 
 namespace PCStats::Win64::Agent

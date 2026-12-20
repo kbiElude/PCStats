@@ -1,9 +1,8 @@
 #pragma once
 
+#include "../../protocol/utils.h"
 #include <cstdint>
 #include <string>
-
-#include "../../protocol/utils.h"
 
 namespace PCStats::Device::Hosts
 {

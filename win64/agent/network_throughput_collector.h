@@ -2,9 +2,8 @@
 
 #include <chrono>
 #include <cstdint>
-#include <vector>
-
 #include "throughput_collector_base.h"
+#include <vector>
 
 namespace PCStats::Win64::Agent
 {

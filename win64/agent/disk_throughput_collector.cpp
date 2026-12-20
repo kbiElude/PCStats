@@ -1,9 +1,7 @@
 #include "disk_throughput_collector.h"
 
 #include <string>
-
 #include <windows.h>
-
 #include <winioctl.h>
 
 PCStats::Win64::Agent::DiskThroughputCollector::DiskThroughputCollector()

@@ -1,11 +1,10 @@
 #pragma once
 
+#include "../../protocol/types.h"
 #include <cstdint>
 #include <map>
 #include <string>
 #include <vector>
-
-#include "../../protocol/types.h"
 
 namespace PCStats::Win64::Agent
 {

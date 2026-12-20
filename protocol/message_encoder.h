@@ -2,7 +2,6 @@
 
 #include <cstdint>
 #include <string>
-
 #include "types.h"
 
 namespace PCStats::Protocol

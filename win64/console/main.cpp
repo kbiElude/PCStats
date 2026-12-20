@@ -1,11 +1,10 @@
+#include "../agent/board_tcp_connection_manager.h"
 #include <chrono>
+#include "command_line_parser.h"
+#include "console_status_printer.h"
 #include <cstdio>
 #include <string>
 #include <thread>
-
-#include "../agent/board_tcp_connection_manager.h"
-#include "command_line_parser.h"
-#include "console_status_printer.h"
 #include "utils.h"
 
 int main(int          in_n_arguments,

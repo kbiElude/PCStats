@@ -1,10 +1,9 @@
 #pragma once
 
+#include "../../protocol/types.h"
 #include <cstdint>
 #include <functional>
 #include <vector>
-
-#include "../../protocol/types.h"
 
 namespace PCStats::Device::Stats
 {

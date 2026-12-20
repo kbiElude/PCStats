@@ -1,11 +1,10 @@
 #pragma once
 
-#include <cstdint>
-#include <string>
-
 #include "../../ui/screens/screen_base.h"
 #include "../../ui/widgets/button.h"
+#include <cstdint>
 #include "i_connecting_view_listener.h"
+#include <string>
 
 namespace PCStats::Device::Wifi::UIViews
 {

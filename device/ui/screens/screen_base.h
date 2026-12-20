@@ -1,9 +1,8 @@
 #pragma once
 
-#include <vector>
-
 #include "../widgets/widget_base.h"
 #include "i_screen.h"
+#include <vector>
 
 namespace PCStats::Device::UI::Screens
 {

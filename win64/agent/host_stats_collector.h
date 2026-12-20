@@ -1,14 +1,13 @@
 #pragma once
 
+#include "../../protocol/types.h"
 #include <chrono>
 #include <cstdint>
+#include "i_stat_collector.h"
 #include <memory>
 #include <string>
-#include <vector>
-
-#include "../../protocol/types.h"
-#include "i_stat_collector.h"
 #include "types.h"
+#include <vector>
 
 namespace PCStats::Win64::Agent
 {

@@ -1,9 +1,8 @@
 #pragma once
 
+#include "../types.h"
 #include <functional>
 #include <string>
-
-#include "../types.h"
 
 namespace PCStats::Device::Wifi::UIControllers
 {

@@ -1,8 +1,7 @@
 #include "serial_remote_control.h"
 
-#include <Arduino.h>
-
 #include "../ui/core/theme.h"
+#include <Arduino.h>
 
 bool PCStats::Device::Debug::SerialRemoteControl::parse_line(const std::string& in_line,
                                                              RemoteCommand*     out_command_ptr)

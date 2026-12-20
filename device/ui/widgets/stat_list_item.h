@@ -2,7 +2,6 @@
 
 #include <cstdint>
 #include <string>
-
 #include "types.h"
 #include "widget_base.h"
 

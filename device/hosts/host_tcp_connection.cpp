@@ -1,13 +1,12 @@
 #include "host_tcp_connection.h"
 
+#include "../../protocol/message_encoder.h"
 #include <chrono>
 #include <cstdlib>
 
 #ifdef ESP_PLATFORM
     #include <esp_pthread.h>
 #endif
-
-#include "../../protocol/message_encoder.h"
 
 PCStats::Device::Hosts::HostTcpConnection::HostTcpConnection(const intptr_t          in_socket,
                                                              Stats::HostDataManager& in_data_manager,

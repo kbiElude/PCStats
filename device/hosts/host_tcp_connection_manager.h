@@ -1,15 +1,14 @@
 #pragma once
 
-#include <cstdint>
-#include <memory>
-#include <vector>
-
 #include "../stats/host_data_manager.h"
 #include "../stats/types.h"
+#include <cstdint>
 #include "host_tcp_connection.h"
 #include "host_tcp_listener.h"
 #include "host_udp_discovery_handler.h"
+#include <memory>
 #include "types.h"
+#include <vector>
 
 namespace PCStats::Device::Hosts
 {

@@ -1,8 +1,7 @@
 #include "widget_base.h"
 
-#include <cstdlib>
-
 #include "../core/utils.h"
+#include <cstdlib>
 
 PCStats::Device::UI::Widgets::WidgetBase::WidgetBase(const UI::Core::Rect& in_bounds,
                                                      const int32_t         in_touch_padding)

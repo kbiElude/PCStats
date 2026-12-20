@@ -1,7 +1,6 @@
 #pragma once
 
 #include <M5GFX.h>
-
 #include "types.h"
 
 namespace PCStats::Device::UI::Core

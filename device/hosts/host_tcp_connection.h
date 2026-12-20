@@ -1,13 +1,12 @@
 #pragma once
 
-#include <atomic>
-#include <cstdint>
-#include <thread>
-
 #include "../../protocol/tcp_connection.h"
 #include "../../protocol/tcp_message_channel.h"
 #include "../stats/host_data_manager.h"
 #include "../stats/types.h"
+#include <atomic>
+#include <cstdint>
+#include <thread>
 
 namespace PCStats::Device::Hosts
 {

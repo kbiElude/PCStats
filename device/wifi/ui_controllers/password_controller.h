@@ -1,11 +1,10 @@
 #pragma once
 
-#include <string>
-
 #include "../../app/i_window_controller.h"
 #include "../../ui/widgets/keyboard_state.h"
 #include "../ui_views/i_password_view_listener.h"
 #include "../ui_views/password_view.h"
+#include <string>
 #include "types.h"
 
 namespace PCStats::Device::Wifi::UIControllers

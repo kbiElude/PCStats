@@ -3,9 +3,9 @@
 #include <algorithm>
 #include <cwchar>
 #include <map>
-
 #include <windows.h>
 
+// Need windows.h before them.
 #include <dxgi.h>
 #include <pdh.h>
 #include <pdhmsg.h>

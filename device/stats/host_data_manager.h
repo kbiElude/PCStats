@@ -4,7 +4,6 @@
 #include <map>
 #include <memory>
 #include <mutex>
-
 #include "sample_aggregator.h"
 #include "series_history.h"
 #include "types.h"

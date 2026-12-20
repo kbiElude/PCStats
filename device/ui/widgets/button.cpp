@@ -1,9 +1,8 @@
 #include "button.h"
 
-#include <algorithm>
-
 #include "../core/theme.h"
 #include "../core/utils.h"
+#include <algorithm>
 
 PCStats::Device::UI::Widgets::Button::Button(const UI::Core::Rect& in_bounds,
                                              const int32_t         in_touch_padding,

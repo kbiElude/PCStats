@@ -1,10 +1,8 @@
 #include "cpu_usage_collector.h"
 
 #include <algorithm>
-
-#include <windows.h>
-
 #include <intrin.h>
+#include <windows.h>
 
 PCStats::Win64::Agent::CpuUsageCollector::CpuUsageCollector()
     :m_previous_idle_vec  (read_idle_cycles() ),

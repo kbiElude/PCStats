@@ -2,7 +2,6 @@
 
 #include <memory>
 #include <vector>
-
 #include "widget_base.h"
 
 namespace PCStats::Device::UI::Widgets

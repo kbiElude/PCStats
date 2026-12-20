@@ -2,7 +2,6 @@
 
 #include <atomic>
 #include <cstdint>
-
 #include "i_wifi_radio.h"
 
 namespace PCStats::Device::Wifi

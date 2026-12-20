@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../types.h"
 #include "../../ui/screens/screen_base.h"
 #include "../../ui/widgets/button.h"
 #include "../../ui/widgets/scroll_list.h"
+#include "../types.h"
 #include "i_network_list_view_listener.h"
 
 namespace PCStats::Device::Wifi::UIViews

@@ -1,8 +1,5 @@
 #pragma once
 
-#include <cstdint>
-#include <vector>
-
 #include "../../app/i_window_controller.h"
 #include "../../app/screen_state_manager.h"
 #include "../../ui/widgets/types.h"
@@ -13,6 +10,8 @@
 #include "../types.h"
 #include "../ui_views/dashboard_view.h"
 #include "../ui_views/i_dashboard_view_listener.h"
+#include <cstdint>
+#include <vector>
 
 namespace PCStats::Device::Stats::UIControllers
 {

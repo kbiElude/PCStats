@@ -1,8 +1,5 @@
 #pragma once
 
-#include <cstdint>
-#include <vector>
-
 #include "../../ui/screens/screen_base.h"
 #include "../../ui/widgets/bar_chart.h"
 #include "../../ui/widgets/button.h"
@@ -12,8 +9,10 @@
 #include "../../ui/widgets/tab_strip.h"
 #include "../../ui/widgets/time_graph.h"
 #include "../types.h"
+#include <cstdint>
 #include "i_dashboard_view_listener.h"
 #include "types.h"
+#include <vector>
 
 namespace PCStats::Device::Stats::UIViews
 {

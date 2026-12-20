@@ -1,9 +1,8 @@
 #pragma once
 
-#include <M5GFX.h>
-
 #include "font_set.h"
 #include "i_painter.h"
+#include <M5GFX.h>
 
 namespace PCStats::Device::UI::Core
 {

@@ -1,9 +1,8 @@
 #include "password_view.h"
 
-#include <cstdlib>
-
 #include "../../ui/core/theme.h"
 #include "../../ui/core/utils.h"
+#include <cstdlib>
 
 namespace PCStats::Device::Wifi::UIViews
 {

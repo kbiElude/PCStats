@@ -1,8 +1,7 @@
 #pragma once
 
-#include <string>
-
 #include "../agent/types.h"
+#include <string>
 
 namespace PCStats::Win64::Console
 {

@@ -1,10 +1,9 @@
 #include "dashboard_controller.h"
 
-#include <cmath>
-#include <cstdlib>
-
 #include "../../ui/core/theme.h"
 #include "../utils.h"
+#include <cmath>
+#include <cstdlib>
 
 PCStats::Device::Stats::UIControllers::DashboardController::DashboardController(Stats::HostDataManager&          in_data_manager,
                                                                                 const Wifi::NetworkStateManager& in_network_state_manager,

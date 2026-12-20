@@ -1,12 +1,9 @@
 #include "process_list_collector.h"
 
 #include <algorithm>
-
-#include <windows.h>
-
-#include <winternl.h>
-
 #include "utils.h"
+#include <windows.h>
+#include <winternl.h>
 
 namespace PCStats::Win64::Agent
 {

@@ -2,6 +2,7 @@
 
 #include <windows.h>
 
+// Needs windows.h before it.
 #include <psapi.h>
 
 void PCStats::Win64::Agent::MemoryUsageCollector::append_descriptors(Protocol::StatDescriptorVec* inout_stat_vec_ptr) const

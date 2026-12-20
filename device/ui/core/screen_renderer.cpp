@@ -1,8 +1,7 @@
 #include "screen_renderer.h"
 
-#include <M5Unified.h>
 #include <esp_heap_caps.h>
-
+#include <M5Unified.h>
 #include "theme.h"
 #include "utils.h"
 

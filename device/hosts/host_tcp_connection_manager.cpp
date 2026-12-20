@@ -1,8 +1,7 @@
 #include "host_tcp_connection_manager.h"
 
-#include <set>
-
 #include "../../protocol/utils.h"
+#include <set>
 
 PCStats::Device::Hosts::HostTcpConnectionManager::HostTcpConnectionManager(Stats::HostDataManager& in_data_manager,
                                                                            const Stats::ClockFunc& in_clock_func)

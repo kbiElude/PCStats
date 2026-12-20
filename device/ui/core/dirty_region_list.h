@@ -1,8 +1,7 @@
 #pragma once
 
-#include <vector>
-
 #include "types.h"
+#include <vector>
 
 namespace PCStats::Device::UI::Core
 {

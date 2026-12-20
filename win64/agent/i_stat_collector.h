@@ -1,8 +1,7 @@
 #pragma once
 
-#include <cstdint>
-
 #include "../../protocol/types.h"
+#include <cstdint>
 #include "types.h"
 
 namespace PCStats::Win64::Agent

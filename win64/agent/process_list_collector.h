@@ -2,12 +2,11 @@
 
 #include <chrono>
 #include <cstdint>
+#include "i_stat_collector.h"
 #include <map>
 #include <string>
-#include <vector>
-
-#include "i_stat_collector.h"
 #include "types.h"
+#include <vector>
 
 namespace PCStats::Win64::Agent
 {

@@ -1,7 +1,6 @@
 #include "utils.h"
 
 #include <atomic>
-
 #include <windows.h>
 
 namespace PCStats::Win64::Console::Utils

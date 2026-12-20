@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstdint>
-
 #include "i_wifi_radio.h"
 #include "types.h"
 

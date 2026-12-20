@@ -1,12 +1,11 @@
 #include "dashboard_view.h"
 
-#include <cstdlib>
-#include <memory>
-#include <string>
-
 #include "../../ui/core/greyscale_painter.h"
 #include "../../ui/core/theme.h"
 #include "../../ui/core/utils.h"
+#include <cstdlib>
+#include <memory>
+#include <string>
 
 namespace PCStats::Device::Stats::UIViews
 {

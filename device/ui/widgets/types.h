@@ -1,11 +1,10 @@
 #pragma once
 
+#include "../core/types.h"
 #include <cstdint>
 #include <functional>
 #include <string>
 #include <vector>
-
-#include "../core/types.h"
 
 namespace PCStats::Device::UI::Widgets
 {

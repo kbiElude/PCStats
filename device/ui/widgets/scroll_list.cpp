@@ -1,10 +1,9 @@
 #include "scroll_list.h"
 
-#include <algorithm>
-#include <cstdlib>
-
 #include "../core/theme.h"
 #include "../core/utils.h"
+#include <algorithm>
+#include <cstdlib>
 
 namespace PCStats::Device::UI::Widgets
 {

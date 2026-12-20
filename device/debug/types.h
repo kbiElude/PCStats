@@ -1,8 +1,7 @@
 #pragma once
 
-#include <cstdint>
-
 #include "../ui/core/types.h"
+#include <cstdint>
 
 namespace PCStats::Device::Debug
 {

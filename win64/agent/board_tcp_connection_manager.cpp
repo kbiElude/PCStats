@@ -2,9 +2,9 @@
 
 #include <algorithm>
 #include <chrono>
-
 #include <windows.h>
 
+// Needs windows.h before it.
 #include <timeapi.h>
 
 PCStats::Win64::Agent::BoardTcpConnectionManager::BoardTcpConnectionManager(const AgentSettings& in_settings)

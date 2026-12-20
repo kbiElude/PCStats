@@ -1,7 +1,6 @@
 #pragma once
 
 #include <string>
-
 #include "types.h"
 
 namespace PCStats::Device::Stats::Utils

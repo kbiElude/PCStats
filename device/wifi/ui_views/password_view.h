@@ -1,11 +1,10 @@
 #pragma once
 
-#include <string>
-
 #include "../../ui/screens/screen_base.h"
 #include "../../ui/widgets/button.h"
 #include "../../ui/widgets/keyboard.h"
 #include "i_password_view_listener.h"
+#include <string>
 
 namespace PCStats::Device::Wifi::UIViews
 {

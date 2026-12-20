@@ -1,10 +1,9 @@
 #include "keyboard.h"
 
-#include <cctype>
-#include <cstdlib>
-
 #include "../core/theme.h"
 #include "../core/utils.h"
+#include <cctype>
+#include <cstdlib>
 
 namespace PCStats::Device::UI::Widgets
 {

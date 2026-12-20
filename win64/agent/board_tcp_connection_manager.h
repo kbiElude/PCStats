@@ -1,14 +1,13 @@
 #pragma once
 
 #include <atomic>
+#include "board_tcp_connection.h"
+#include "board_udp_discovery_handler.h"
 #include <cstdint>
+#include "host_stats_collector.h"
 #include <mutex>
 #include <string>
 #include <thread>
-
-#include "board_tcp_connection.h"
-#include "board_udp_discovery_handler.h"
-#include "host_stats_collector.h"
 #include "types.h"
 
 namespace PCStats::Win64::Agent

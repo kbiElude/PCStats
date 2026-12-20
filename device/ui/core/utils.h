@@ -1,8 +1,7 @@
 #pragma once
 
-#include <string>
-
 #include "i_painter.h"
+#include <string>
 #include "types.h"
 
 namespace PCStats::Device::UI::Core::Utils

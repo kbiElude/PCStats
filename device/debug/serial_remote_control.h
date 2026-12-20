@@ -1,9 +1,8 @@
 #pragma once
 
-#include <string>
-
 #include "../ui/core/screen_renderer.h"
 #include "../ui/screens/i_screen.h"
+#include <string>
 #include "types.h"
 
 namespace PCStats::Device::Debug
