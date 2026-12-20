@@ -43,13 +43,15 @@ program table is refreshed once a second.</p>
   <tr><td>Processes</td><td>table of eight programs</td><td>% and MB</td></tr>
 </table>
 
-<p>Every graph can look back 10 seconds, 1 minute or 5 minutes. Tap it to change the span; the span is shown in the
-bottom left corner.</p>
+<p>Every graph can look back 10 seconds, 1 minute or 5 minutes. Graphs start at one minute. Each tap on a graph moves to
+the next span (1 minute, 5 minutes, 10 seconds, then round again), and the choice applies to all graphs. The span is
+shown in the bottom left corner.</p>
 
 <h2>Processor</h2>
 <h3>CPU cores</h3>
 <p>One bar for every logical processor Windows reports, so a hyper-threaded 8-core CPU shows 16. The line above the bars
-gives the average. A thin marker over a bar remembers the highest recent value.</p>
+gives the average. Each bar is the load averaged over the last redraw; a thin marker over a bar shows the highest
+reading within that same moment, so a spike too short to move the bar is not lost.</p>
 <figure><img src="images/cpu_cores.png" width="320" height="240" alt="CPU cores"><figcaption>CPU cores</figcaption></figure>
 
 <h3>CPU total</h3>
