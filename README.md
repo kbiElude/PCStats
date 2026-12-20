@@ -5,6 +5,8 @@ Shows live statistics of your Windows PCs on an M5Stack CoreS3 SE, over Wi-Fi.
 For each PC: load per CPU core and in total, committed and physical memory, disk and network throughput, GPU load and
 video memory, and the busiest programs. The screen updates 30 times a second (the program list once a second).
 
+The user guide, with pictures of every screen, is in [`docs/index.html`](docs/index.html).
+
 ## What you need
 
 - M5Stack CoreS3 SE and a USB data cable
