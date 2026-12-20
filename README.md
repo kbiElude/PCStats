@@ -13,7 +13,8 @@ video memory, and the busiest programs. The screen updates 30 times a second (th
 
 The pictures are drawn by the firmware's own screen code from real readings of a PC.
 
-The user guide, with pictures of every screen, is in [`docs/index.html`](docs/index.html).
+The [user guide](https://kbielude.github.io/PCStats/), with pictures of every screen, is also in `docs/` of every checkout
+and release.
 
 ## What you need
 
