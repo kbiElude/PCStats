@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashing a prebuilt image: PCStats</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="inner">
+    <a class="name" href="index.html">PCStats</a>
+    <nav>
+      <a href="index.html">Start</a>
+      <a href="why.html">Why</a>
+      <a href="data.html">Data</a>
+      <a href="requirements.html">Requirements</a>
+      <a href="install.html">Install</a>
+      <a class="here" href="flashing.html">Flash</a>
+      <a href="using.html">Using</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="security.html">Security</a>
+      <a href="faq.html">FAQ</a>
+      <a href="legal.html">Legal</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<h1>Flashing a prebuilt image</h1>
+<p class="lead">A release zip holds the firmware as one file. Writing it to the board takes a USB cable and either a
+browser or one command, and needs no build tools.</p>
+
+<h2>What you need</h2>
+<ul>
+  <li>The release zip, unpacked. The firmware is <code>firmware\pc_stats_cores3_se.bin</code>.</li>
+  <li>An <strong>M5Stack CoreS3 SE</strong>. The image is made for this board and only this board has been tried.</li>
+  <li>A USB-C cable that carries data. Charge-only cables do not show up as a port.</li>
+  <li>Either <strong>Python</strong> (for <code>esptool</code>) or <strong>Chrome or Edge</strong> (for the browser
+  flasher).</li>
+</ul>
+
+<div class="warning">
+<p>The image covers the whole flash of the board and is written at address <code>0x0</code>. It replaces everything the
+board held before, including a saved Wi-Fi network and any other firmware. Afterwards the board starts with an empty
+network list, as on a first start.</p>
+</div>
+<p>A bad write is not a risk to the board: the chip's own bootloader is not on the flash, so the image can always be
+written again.</p>
+
+<h2>Check the file</h2>
+<p>This step is optional. The hash of the image should equal the one in <code>firmware\SHA256SUMS.txt</code>:</p>
+<pre><code>certutil -hashfile firmware\pc_stats_cores3_se.bin SHA256</code></pre>
+
+<h2>Option 1: esptool</h2>
+<p>esptool is Espressif's own flashing tool. Install it once, then write the image. Use the port Windows gives the board
+(<em>Device Manager &rarr; Ports</em>, listed as <em>USB Serial Device</em>) in place of <code>COM3</code>:</p>
+<pre><code>pip install esptool
+esptool --chip esp32s3 --port COM3 write-flash 0x0 firmware\pc_stats_cores3_se.bin</code></pre>
+<p>Writing takes about half a minute. esptool then checks the written data and restarts the board. Version 4 of esptool
+spells the command <code>write_flash</code>; the options are the same. See the
+<a href="https://docs.espressif.com/projects/esptool/en/latest/esp32s3/esptool/basic-commands.html">esptool
+documentation</a>.</p>
+
+<h2>Option 2: in the browser</h2>
+<ol>
+  <li>Connect the board and open <a href="https://espressif.github.io/esptool-js/">Espressif's browser flasher</a> in
+  Chrome or Edge. It uses the browser's serial port support, so other browsers do not work.</li>
+  <li>Connect, and pick the board's port in the browser's dialog.</li>
+  <li>Add <code>firmware\pc_stats_cores3_se.bin</code> as the file, enter <code>0x0</code> as its address and start the
+  programming.</li>
+  <li>When it reports that it is done, press the board's reset button once or reconnect the cable.</li>
+</ol>
+
+<h2>If the board does not connect</h2>
+<p>The tools normally reset the board by themselves. If the connection fails, put the board into download mode by hand.
+M5Stack describes it as holding the reset button for about three seconds until the green LED lights, then releasing it
+(<a href="https://docs.m5stack.com/en/core/CoreS3-SE">CoreS3 SE page</a>). Then run the command again.</p>
+<ul>
+  <li>No port appears: try another cable, then another USB port.</li>
+  <li>The port is busy: close anything that may hold it, such as a serial monitor.</li>
+</ul>
+
+<h2>After flashing</h2>
+<p>The board shows its list of Wi-Fi networks. Continue with
+<a href="install.html#wifi">connecting the board to Wi-Fi</a>, then start <code>PCStatsConsole.exe</code> on your PCs.</p>
+
+<h2>License</h2>
+<p>The image contains software under several licenses, among them the LGPL-2.1 and the Apache License 2.0. Their notices
+are in <code>THIRD_PARTY_LICENSES.txt</code> in the release, and the source of the image is the PCStats repository at the
+commit named in the release's readme. See <a href="legal.html">License</a>.</p>
+
+<nav class="pager"><a href="install.html">&larr; Installing</a><a href="using.html">Using it &rarr;</a></nav>
+</main>
+<footer class="site">PCStats is a hobby project. It is not affiliated with M5Stack or Microsoft.</footer>
+</body>
+</html>

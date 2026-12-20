@@ -16,6 +16,7 @@
       <a href="data.html">Data</a>
       <a href="requirements.html">Requirements</a>
       <a class="here" href="install.html">Install</a>
+      <a href="flashing.html">Flash</a>
       <a href="using.html">Using</a>
       <a href="troubleshooting.html">Troubleshooting</a>
       <a href="security.html">Security</a>
@@ -29,6 +30,11 @@
 <h1>Installing</h1>
 <p class="lead">You build everything once, flash the board once, then copy a folder to every PC you want to watch. The
 first compile of the firmware is the slow part; later builds only recompile what changed.</p>
+
+<div class="note">
+<p>Do you have a release zip? It already holds the program and the firmware image, so you can skip steps 1 to 4: flash
+the board as described in <a href="flashing.html">Flashing a prebuilt image</a>, then continue with step 5 below.</p>
+</div>
 
 <ol class="steps">
   <li>
@@ -68,7 +74,7 @@ cmake --build build --config Release</code></pre>
     <p>The same step flashes a rebuilt firmware later.</p>
   </li>
 
-  <li>
+  <li id="wifi">
     <h3>Connect the board to Wi-Fi</h3>
     <p>The board scans for networks and lists what it hears. A padlock means the network needs a password; the bars show
     the signal strength. Tap your network.</p>
