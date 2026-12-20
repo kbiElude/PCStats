@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When something does not work: PCStats</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="inner">
+    <a class="name" href="index.html">PCStats</a>
+    <nav>
+      <a href="index.html">Start</a>
+      <a href="why.html">Why</a>
+      <a href="data.html">Data</a>
+      <a href="requirements.html">Requirements</a>
+      <a href="install.html">Install</a>
+      <a href="using.html">Using</a>
+      <a class="here" href="troubleshooting.html">Troubleshooting</a>
+      <a href="security.html">Security</a>
+      <a href="faq.html">FAQ</a>
+      <a href="legal.html">Legal</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<h1>When something does not work</h1>
+<p class="lead">Most problems are one of three things: the wrong USB port, two devices that cannot see each other, or a
+warning about a program you built yourself.</p>
+
+<h2>Flashing</h2>
+<h3>Flashing fails</h3>
+<ul>
+  <li>Check the port. Windows lists the board under <em>Device Manager &rarr; Ports</em>. If it is not
+  <code>COM3</code>, run <code>set PCSTATS_PORT=COM5</code> (with your number) first.</li>
+  <li>Close anything that may hold the port: a serial monitor, the Arduino IDE's monitor window, or software that talks
+  to other USB serial devices, such as a UPS tool.</li>
+  <li>Try another cable. Charge-only cables do not carry data.</li>
+</ul>
+
+<h2>Wi-Fi on the board</h2>
+<h3>The board does not list your network</h3>
+<p>The board uses 2.4 GHz only. Make sure the router offers your network on 2.4 GHz, then tap <strong>Rescan</strong>.</p>
+
+<h3>"The password is probably wrong"</h3>
+<p>The router refused the login. Retype the password, using <strong>Show</strong> to see what you typed. Weak signal can
+look the same, so move the board closer if the password is right.</p>
+<figure><img src="images/wifi_wrong_password.png" width="320" height="240" alt="Not connected: the password is probably wrong"><figcaption>Wrong password</figcaption></figure>
+
+<h3>"The network was not found"</h3>
+<p>The board could not find a network of that name when it tried to join. Check that the router is on and in range,
+then tap <strong>Retry</strong>, or <strong>Change network</strong> to pick another one.</p>
+<figure><img src="images/wifi_network_not_found.png" width="320" height="240" alt="Not connected: the network was not found"><figcaption>Network not found</figcaption></figure>
+
+<h2>The PC does not appear</h2>
+<h3>The program keeps searching</h3>
+<ol>
+  <li>Check that the board shows <em>Connected</em> on its Wi-Fi screen and that the PC is on the same network.</li>
+  <li>If the network isolates its clients from each other (guest networks often do), put both on the normal network.</li>
+  <li>Give the program the board's address, shown on the Wi-Fi screen:
+  <pre><code>build_final\PCStatsConsole.exe --board 192.168.1.42</code></pre></li>
+  <li>Check the firewall note below.</li>
+</ol>
+
+<h3>The Windows Firewall asks about the program</h3>
+<p>The first time the program runs, Windows may ask whether to let it communicate on the network. The program needs the
+network to find and reach the board, so allow it, at least on private networks. If the question was dismissed, open
+<em>Windows Security &rarr; Firewall &amp; network protection &rarr; Allow an app through firewall</em> and tick
+<code>PCStatsConsole.exe</code>. The ports involved are UDP 47800 and TCP 47801.</p>
+
+<h3>Two PCs show up as one</h3>
+<p>PCs are told apart by computer name. Give each a different one (<em>Settings &rarr; System &rarr; About &rarr; Rename
+this PC</em>).</p>
+
+<h2>Something is missing</h2>
+<h3>No GPU load or VRAM</h3>
+<p>The two items are shown only if Windows exposes GPU counters for the PC. If a PC has a graphics card but the items
+are missing, update the graphics driver.</p>
+
+<h3>The program table is missing</h3>
+<p>The program was started with <code>--no-processes</code>.</p>
+
+<h2>Warnings about the program</h2>
+<p>Windows SmartScreen or an antivirus tool may warn about <code>PCStatsConsole.exe</code>. The program is not signed
+with a code-signing certificate, it reads the list of running programs, and it opens a network connection, which is
+exactly what unsigned programs that deserve suspicion also do. You built it from the source in this repository, so you
+can check what it does. To run it anyway, choose <em>More info &rarr; Run anyway</em>, or allow the file in your
+antivirus. The <a href="security.html">security page</a> lists everything the program sends.</p>
+
+<nav class="pager"><a href="using.html">&larr; Using it</a><a href="security.html">Security &rarr;</a></nav>
+</main>
+<footer class="site">PCStats is a hobby project. It is not affiliated with M5Stack or Microsoft.</footer>
+</body>
+</html>

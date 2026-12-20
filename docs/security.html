@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security: PCStats</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="inner">
+    <a class="name" href="index.html">PCStats</a>
+    <nav>
+      <a href="index.html">Start</a>
+      <a href="why.html">Why</a>
+      <a href="data.html">Data</a>
+      <a href="requirements.html">Requirements</a>
+      <a href="install.html">Install</a>
+      <a href="using.html">Using</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+      <a class="here" href="security.html">Security</a>
+      <a href="faq.html">FAQ</a>
+      <a href="legal.html">Legal</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<h1>Security</h1>
+<p class="lead">PCStats is meant for a home or lab network you trust. It is deliberately simple: no accounts, no
+encryption, no internet.</p>
+
+<div class="warning">
+<p>Traffic is not encrypted and the board does not check who connects. Anyone on the same network can read what a PC
+sends, and can show up on the screen as a PC of their own.</p>
+</div>
+
+<h2>What leaves a PC</h2>
+<table>
+  <tr><th>Sent</th><th>Details</th></tr>
+  <tr><td>The computer name</td><td>Used as the tab label and to tell PCs apart</td></tr>
+  <tr><td>The list of statistics</td><td>Their names, units and scales</td></tr>
+  <tr><td>The readings</td><td>The figures on the <a href="data.html">data page</a>, up to 30 times a second</td></tr>
+  <tr><td>The names of the busiest programs</td><td>With their CPU share and memory. Left out with <code>--no-processes</code></td></tr>
+</table>
+<p>Nothing else is sent: no user name, no files or file names, no window titles, no keystrokes, no screenshots. The
+program only reads figures. The one thing the board can tell it is how often to send them.</p>
+
+<h2>Where it goes</h2>
+<p>To the board, on your local network, over TCP port 47801. The PC also broadcasts a short message on UDP port 47800 to
+find the board. Neither the PC program nor the board contacts a server on the internet.</p>
+
+<h2>What is kept</h2>
+<ul>
+  <li><strong>On the PCs:</strong> nothing. The program writes no files.</li>
+  <li><strong>On the board:</strong> the name and password of the Wi-Fi network, in its flash memory, so that it can join
+  after a restart. The project does not encrypt them. Treat the board like any device that knows your Wi-Fi password.</li>
+  <li><strong>Statistics:</strong> the last few minutes of graphs live in the board's memory and are gone when it
+  restarts.</li>
+</ul>
+
+<h2>What follows from this</h2>
+<ul>
+  <li>Put the board and the PCs on a network you trust. Do not use it on a shared or public one.</li>
+  <li>Someone on the network can fill the four PC slots with their own entries, or read the readings. They cannot reach
+  anything else on your PCs through this program.</li>
+  <li>If program names are private, such as on a work PC, start the program with <code>--no-processes</code>.</li>
+  <li>Do not forward the ports through a router to the internet.</li>
+</ul>
+
+<nav class="pager"><a href="troubleshooting.html">&larr; When something does not work</a><a href="faq.html">Questions and glossary &rarr;</a></nav>
+</main>
+<footer class="site">PCStats is a hobby project. It is not affiliated with M5Stack or Microsoft.</footer>
+</body>
+</html>

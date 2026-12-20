@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why you might want one: PCStats</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="inner">
+    <a class="name" href="index.html">PCStats</a>
+    <nav>
+      <a href="index.html">Start</a>
+      <a class="here" href="why.html">Why</a>
+      <a href="data.html">Data</a>
+      <a href="requirements.html">Requirements</a>
+      <a href="install.html">Install</a>
+      <a href="using.html">Using</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="security.html">Security</a>
+      <a href="faq.html">FAQ</a>
+      <a href="legal.html">Legal</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<h1>Why you might want one</h1>
+<p class="lead">Task Manager answers every question about a PC, but only about the PC you are sitting at, and only after
+you open it. PCStats answers the common questions about several PCs at once, all the time, from the corner of your
+desk.</p>
+
+<h2>The long build</h2>
+<p>You start a build on the big machine in the other room and go back to your own work. Is it still busy, or did it
+stall on a single step an hour ago? One glance at the <em>CPU cores</em> bars tells you. A well-parallelised build lights
+up every core. One tall bar with the rest idle is a step that cannot be split up, and a flat line means nothing is
+happening at all.</p>
+
+<figure>
+  <img src="images/cpu_cores.png" width="320" height="240" alt="CPU cores: one bar per core">
+  <figcaption>One bar per core. This PC is nearly idle.</figcaption>
+</figure>
+
+<h2>The game, the render, the model</h2>
+<p>Graphics work is judged by two numbers: how busy the GPU is, and how much of its video memory is taken. When a scene
+stutters, a full <em>VRAM</em> graph explains it in a second. A GPU that sits idle while the CPU is pinned tells you
+where the bottleneck is.</p>
+
+<h2>The quiet home server</h2>
+<p>A backup should be moving data, a download should be using the line, a file share should not be hammering its disk at
+three in the morning. <em>Disk</em> and <em>Network</em> show read and write, down and up, as graphs you can read from
+across the room. Flat when it should be busy, or busy when it should be flat, is worth a look.</p>
+
+<h2>Who is eating the memory?</h2>
+<p>The <em>Processes</em> table lists the eight busiest programs of a PC with their processor share and memory. It is not
+a replacement for a real process viewer, but it narrows the search to a name before you walk over and open one.</p>
+
+<figure>
+  <img src="images/processes.png" width="320" height="240" alt="The busiest programs with CPU percent and memory">
+  <figcaption>The busiest programs, once a second.</figcaption>
+</figure>
+
+<h2>Several PCs, one screen</h2>
+<p>Each PC that runs the program gets a tab. The board takes up to four. You do not tell it which PCs exist: a PC
+appears when its program starts and greys out when it stops.</p>
+
+<h2>What it is not</h2>
+<ul>
+  <li><strong>Not a logger.</strong> Graphs reach back five minutes at most. Nothing is stored for later.</li>
+  <li><strong>Not an alarm.</strong> It shows; it does not notify, and it has no thresholds.</li>
+  <li><strong>Not a remote control.</strong> It only reads. It cannot start, stop or change anything on a PC.</li>
+  <li><strong>Not for the internet.</strong> PCs and board talk to each other on one local network
+  (<a href="security.html">see why</a>).</li>
+  <li><strong>Not for other systems.</strong> The program for the PCs is written for Windows.</li>
+</ul>
+
+<nav class="pager"><a href="index.html">&larr; Start</a><a href="data.html">What it shows &rarr;</a></nav>
+</main>
+<footer class="site">PCStats is a hobby project. It is not affiliated with M5Stack or Microsoft.</footer>
+</body>
+</html>

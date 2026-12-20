@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questions and glossary: PCStats</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="inner">
+    <a class="name" href="index.html">PCStats</a>
+    <nav>
+      <a href="index.html">Start</a>
+      <a href="why.html">Why</a>
+      <a href="data.html">Data</a>
+      <a href="requirements.html">Requirements</a>
+      <a href="install.html">Install</a>
+      <a href="using.html">Using</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="security.html">Security</a>
+      <a class="here" href="faq.html">FAQ</a>
+      <a href="legal.html">Legal</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<h1>Questions and glossary</h1>
+
+<h2>Questions</h2>
+
+<h3>Can it show a Mac or a Linux PC?</h3>
+<p>No. The program that reads the figures uses Windows interfaces for all of them.</p>
+
+<h3>Does it need administrator rights?</h3>
+<p>No. The program runs from an ordinary command prompt.</p>
+
+<h3>Does it need the internet?</h3>
+<p>Not to run. Building it needs internet access once, to download GoogleTest and the Arduino board package and
+libraries. Afterwards the board and the PCs only talk to each other.</p>
+
+<h3>Does it work outside my home network?</h3>
+<p>No. The PCs and the board must be on the same local network, and it is not built to be exposed to the internet. See
+<a href="security.html">Security</a>.</p>
+
+<h3>How many PCs can it show?</h3>
+<p>Four at the same time.</p>
+
+<h3>Can I use another M5Stack board, or a different screen?</h3>
+<p>Only the CoreS3 SE is tested. The layout is drawn for a 320 &times; 240 screen, so another board would need changes to
+the code.</p>
+
+<h3>Does it keep a history?</h3>
+<p>The graphs reach back five minutes, held in the board's memory. Nothing is saved.</p>
+
+<h3>Do I have to start the program on every PC after a restart?</h3>
+<p>Yes. It runs when you start it and stops when you close it. Starting it with Windows is up to you.</p>
+
+<h3>Why are some of my PC's programs missing from the table?</h3>
+<p>The table lists the eight busiest. A program that is not busy is not in it.</p>
+
+<h3>Can I stop it from sending program names?</h3>
+<p>Yes: <code>PCStatsConsole.exe --no-processes</code>.</p>
+
+<h2>Glossary</h2>
+<dl class="glossary">
+  <dt>Board</dt>
+  <dd>The M5Stack CoreS3 SE: a small computer with a touch screen and Wi-Fi that shows the statistics.</dd>
+
+  <dt>Commit limit, committed memory</dt>
+  <dd>The memory Windows is willing to promise to programs: installed memory plus the page file. <em>Committed</em> is how
+  much of it has been promised. Promised is not the same as used.</dd>
+
+  <dt>Console program</dt>
+  <dd><code>PCStatsConsole.exe</code>, the program that runs on a watched PC.</dd>
+
+  <dt>Discovery</dt>
+  <dd>How the program finds the board: it shouts on the local network and the board answers with its address.</dd>
+
+  <dt>Flashing</dt>
+  <dd>Writing the firmware to the board over USB.</dd>
+
+  <dt>Firmware</dt>
+  <dd>The program that runs on the board.</dd>
+
+  <dt>Page file</dt>
+  <dd>The space on disk Windows uses as extra memory.</dd>
+
+  <dt>Subnet</dt>
+  <dd>The part of a network where devices can reach each other directly with a broadcast. At home it is normally the
+  whole network.</dd>
+
+  <dt>VRAM</dt>
+  <dd>The video memory on the graphics card.</dd>
+</dl>
+
+<nav class="pager"><a href="security.html">&larr; Security</a><a href="legal.html">License &rarr;</a></nav>
+</main>
+<footer class="site">PCStats is a hobby project. It is not affiliated with M5Stack or Microsoft.</footer>
+</body>
+</html>

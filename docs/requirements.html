@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What you need: PCStats</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="inner">
+    <a class="name" href="index.html">PCStats</a>
+    <nav>
+      <a href="index.html">Start</a>
+      <a href="why.html">Why</a>
+      <a href="data.html">Data</a>
+      <a class="here" href="requirements.html">Requirements</a>
+      <a href="install.html">Install</a>
+      <a href="using.html">Using</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="security.html">Security</a>
+      <a href="faq.html">FAQ</a>
+      <a href="legal.html">Legal</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<h1>What you need</h1>
+<p class="lead">One small board, one or more Windows PCs on the same Wi-Fi, and a PC with the build tools to put it all
+together once.</p>
+
+<h2>The board</h2>
+<ul>
+  <li><strong>M5Stack CoreS3 SE.</strong> This is the board the project is built and tested on. Its 320 &times; 240
+  touch screen is what the layout is drawn for.</li>
+  <li><strong>A USB-C cable that carries data.</strong> Charge-only cables power the board but cannot flash it. The
+  same cable powers the board afterwards.</li>
+  <li><strong>A 2.4 GHz Wi-Fi network.</strong> The board does not use 5 GHz. Most routers offer both.</li>
+</ul>
+<div class="note">
+<p>The board identifier is a build setting (<code>PCSTATS_FQBN</code>), but the screen layout is fixed at 320 &times; 240
+and only the CoreS3 SE has been tried. Other boards are not supported.</p>
+</div>
+
+<h2>The PCs you want to watch</h2>
+<ul>
+  <li><strong>64-bit Windows.</strong> Tested on Windows 10.</li>
+  <li><strong>No administrator rights.</strong> The program runs from an ordinary command prompt.</li>
+  <li><strong>The same local network as the board</strong>, wired or wireless. The program finds the board with a
+  broadcast, so both must be on the same subnet. If they are not, you can give it the board's address by hand.</li>
+  <li>Nothing to install: the program and the runtime files it needs are copied as a folder.</li>
+</ul>
+
+<h2>The network</h2>
+<table>
+  <tr><th>Port</th><th>Used for</th><th>Direction</th></tr>
+  <tr><td>UDP 47800</td><td>The PC looking for the board</td><td>PC broadcasts, the board answers</td></tr>
+  <tr><td>TCP 47801</td><td>The statistics</td><td>board listens, PC connects</td></tr>
+</table>
+<p>Home routers allow this by default. A router that isolates Wi-Fi clients from each other, such as many guest
+networks, does not. The first time the program runs, Windows may ask whether to let it use the network; see
+<a href="troubleshooting.html">Troubleshooting</a>.</p>
+
+<h2>To build it, on one PC</h2>
+<p>PCStats is built from source. This happens once, on any Windows PC; the result is a folder that you copy to the
+others.</p>
+<table>
+  <tr><th>Tool</th><th>Notes</th></tr>
+  <tr><td>Visual Studio</td><td>with the <em>Desktop development with C++</em> workload</td></tr>
+  <tr><td>CMake</td><td>version 3.21 or newer</td></tr>
+  <tr><td>Arduino IDE, or <code>arduino-cli</code></td><td>if you use <code>arduino-cli</code>, it must be on the <code>PATH</code></td></tr>
+  <tr><td>M5Stack board package</td><td>tested with 3.3.10</td></tr>
+  <tr><td>M5Unified and M5GFX libraries</td><td>installed through the Arduino library manager</td></tr>
+</table>
+<p>The first build downloads GoogleTest for the test programs. This needs internet access once and can be switched off.</p>
+
+<nav class="pager"><a href="data.html">&larr; What it shows</a><a href="install.html">Installing &rarr;</a></nav>
+</main>
+<footer class="site">PCStats is a hobby project. It is not affiliated with M5Stack or Microsoft.</footer>
+</body>
+</html>

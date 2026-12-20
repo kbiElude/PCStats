@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing: PCStats</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="inner">
+    <a class="name" href="index.html">PCStats</a>
+    <nav>
+      <a href="index.html">Start</a>
+      <a href="why.html">Why</a>
+      <a href="data.html">Data</a>
+      <a href="requirements.html">Requirements</a>
+      <a class="here" href="install.html">Install</a>
+      <a href="using.html">Using</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="security.html">Security</a>
+      <a href="faq.html">FAQ</a>
+      <a href="legal.html">Legal</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<h1>Installing</h1>
+<p class="lead">You build everything once, flash the board once, then copy a folder to every PC you want to watch. The
+first compile of the firmware is the slow part; later builds only recompile what changed.</p>
+
+<ol class="steps">
+  <li>
+    <h3>Install the tools</h3>
+    <p>Visual Studio with the C++ desktop workload, CMake, and the Arduino IDE or <code>arduino-cli</code>. The
+    <a href="requirements.html">requirements</a> page has the list.</p>
+    <p>Then prepare Arduino for the board. In the IDE, open <em>File &rarr; Preferences</em> and add this address to
+    <em>Additional boards manager URLs</em>:</p>
+    <pre><code>https://static-cdn.m5stack.com/resource/arduino/package_m5stack_index.json</code></pre>
+    <p>Install the <strong>M5Stack</strong> board package (tested with 3.3.10) from the boards manager, and the
+    <strong>M5Unified</strong> and <strong>M5GFX</strong> libraries from the library manager.</p>
+  </li>
+
+  <li>
+    <h3>Build</h3>
+    <p>Open a command prompt in the repository folder and run:</p>
+    <pre><code>cmake -S . -B build
+cmake --build build --config Release</code></pre>
+    <p>This builds the PC program and compiles the board's firmware. The first run also downloads GoogleTest for the
+    tests. Add <code>-DPCSTATS_BUILD_TESTS=OFF</code> to the first command to skip them.</p>
+  </li>
+
+  <li>
+    <h3>Collect the PC program</h3>
+    <pre><code>cmake --install build</code></pre>
+    <p>This creates the folder <code>build_final</code> with <code>PCStatsConsole.exe</code>, the runtime files it
+    needs, and the readme. This folder is all a PC needs.</p>
+  </li>
+
+  <li>
+    <h3>Flash the board</h3>
+    <p>Connect the board over USB and run:</p>
+    <pre><code>cmake --install build --component device</code></pre>
+    <p>The board is expected on <code>COM3</code>. If Windows gave it another port (see <em>Device Manager &rarr; Ports</em>),
+    name it first:</p>
+    <pre><code>set PCSTATS_PORT=COM5</code></pre>
+    <p>The same step flashes a rebuilt firmware later.</p>
+  </li>
+
+  <li>
+    <h3>Connect the board to Wi-Fi</h3>
+    <p>The board scans for networks and lists what it hears. A padlock means the network needs a password; the bars show
+    the signal strength. Tap your network.</p>
+    <div class="gallery">
+      <figure><img src="images/wifi_scanning.png"     width="320" height="240" alt="The board scanning for networks"><figcaption>It scans...</figcaption></figure>
+      <figure><img src="images/wifi_network_list.png" width="320" height="240" alt="A list of networks with padlocks and signal bars"><figcaption>...lists what it hears</figcaption></figure>
+      <figure><img src="images/wifi_password.png"     width="320" height="240" alt="The password keyboard"><figcaption>You type the password</figcaption></figure>
+    </div>
+    <p>Type the password and tap <strong>Join</strong>. The dots hide the password; <strong>Show</strong> reveals it
+    if you want to check a typo, <strong>Shift</strong> and <strong>?123</strong> reach capitals and symbols.</p>
+    <div class="gallery">
+      <figure><img src="images/wifi_connecting.png" width="320" height="240" alt="Connecting, with a countdown"><figcaption>The board tries for up to 15 seconds</figcaption></figure>
+      <figure><img src="images/wifi_connected.png"  width="320" height="240" alt="Connected, with IP address and signal"><figcaption>Connected: the address is shown</figcaption></figure>
+    </div>
+    <p>Tap <strong>Done</strong>. The board remembers the network and joins it by itself after every restart, so you do
+    this once.</p>
+  </li>
+
+  <li>
+    <h3>Start the program on a PC</h3>
+    <pre><code>build_final\PCStatsConsole.exe</code></pre>
+    <p>The program finds the board by itself and the PC appears on the screen within a moment. It keeps running in its
+    window; press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop it.</p>
+    <figure><img src="images/cpu_cores.png" width="320" height="240" alt="The first PC on the screen"><figcaption>The first PC has arrived</figcaption></figure>
+  </li>
+
+  <li>
+    <h3>More PCs</h3>
+    <p>Copy the <code>build_final</code> folder to each of them and run the program there. Give every PC a different
+    computer name: that is how the board tells them apart. The board takes up to four.</p>
+  </li>
+</ol>
+
+<h2>Options</h2>
+<table>
+  <tr><th>Option</th><th>Effect</th></tr>
+  <tr><td><code>--board &lt;ip&gt;</code></td><td>Connects to the board at this address instead of searching for it</td></tr>
+  <tr><td><code>--no-processes</code></td><td>Does not send the list of running programs</td></tr>
+</table>
+<p>The board's address is shown on the Wi-Fi screen once it is connected (see above).</p>
+
+<nav class="pager"><a href="requirements.html">&larr; What you need</a><a href="using.html">Using it &rarr;</a></nav>
+</main>
+<footer class="site">PCStats is a hobby project. It is not affiliated with M5Stack or Microsoft.</footer>
+</body>
+</html>

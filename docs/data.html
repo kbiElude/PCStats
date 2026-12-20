@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What it shows: PCStats</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="inner">
+    <a class="name" href="index.html">PCStats</a>
+    <nav>
+      <a href="index.html">Start</a>
+      <a href="why.html">Why</a>
+      <a class="here" href="data.html">Data</a>
+      <a href="requirements.html">Requirements</a>
+      <a href="install.html">Install</a>
+      <a href="using.html">Using</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="security.html">Security</a>
+      <a href="faq.html">FAQ</a>
+      <a href="legal.html">Legal</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<h1>What it shows</h1>
+<p class="lead">Nine items per PC, listed down the left side of the screen. The board redraws 30 times a second; the
+program table is refreshed once a second.</p>
+
+<table>
+  <tr><th>Item</th><th>Drawn as</th><th>Unit</th></tr>
+  <tr><td>CPU cores</td><td>bars, one per core</td><td>%</td></tr>
+  <tr><td>CPU total</td><td>graph</td><td>%</td></tr>
+  <tr><td>Committed</td><td>graph</td><td>GB</td></tr>
+  <tr><td>Physical</td><td>graph</td><td>GB</td></tr>
+  <tr><td>Disk</td><td>graph, read and write</td><td>MB/s</td></tr>
+  <tr><td>Network</td><td>graph, down and up</td><td>MB/s</td></tr>
+  <tr><td>GPU load</td><td>graph</td><td>%</td></tr>
+  <tr><td>VRAM</td><td>graph</td><td>GB</td></tr>
+  <tr><td>Processes</td><td>table of eight programs</td><td>% and MB</td></tr>
+</table>
+
+<p>Every graph can look back 10 seconds, 1 minute or 5 minutes. Tap it to change the span; the span is shown in the
+bottom left corner.</p>
+
+<h2>Processor</h2>
+<h3>CPU cores</h3>
+<p>One bar for every logical processor Windows reports, so a hyper-threaded 8-core CPU shows 16. The line above the bars
+gives the average. A thin marker over a bar remembers the highest recent value.</p>
+<figure><img src="images/cpu_cores.png" width="320" height="240" alt="CPU cores"><figcaption>CPU cores</figcaption></figure>
+
+<h3>CPU total</h3>
+<p>The load of the whole processor as one line. The scale is always 0 to 100 %, so graphs of different PCs can be
+compared by eye.</p>
+<figure><img src="images/cpu_total.png" width="320" height="240" alt="CPU total graph"><figcaption>CPU total over ten seconds</figcaption></figure>
+
+<h2>Memory</h2>
+<h3>Committed</h3>
+<p>The memory Windows has promised to programs, out of the <em>commit limit</em>, which is installed memory plus the page
+file. Programs often promise far more than they use, so this number can be larger than what is physically in use. When
+it nears the limit, Windows starts refusing memory requests. The header shows both numbers, such as
+<em>18.0 GB of 36.7 GB</em>.</p>
+<figure><img src="images/committed.png" width="320" height="240" alt="Committed memory graph"><figcaption>Committed memory</figcaption></figure>
+
+<h3>Physical</h3>
+<p>The memory in use out of the memory installed.</p>
+<figure><img src="images/physical.png" width="320" height="240" alt="Physical memory graph"><figcaption>Physical memory</figcaption></figure>
+
+<h2>Storage and network</h2>
+<h3>Disk</h3>
+<p>Read and write speed in MB/s, shown in two colours. All physical drives of the PC are added together, up to
+sixteen. The vertical scale adjusts to the busiest moment on screen.</p>
+<figure><img src="images/disk.png" width="320" height="240" alt="Disk read and write graph"><figcaption>Disk: mostly short writes</figcaption></figure>
+
+<h3>Network</h3>
+<p>Download and upload speed in MB/s, over all network adapters that Windows reports as hardware. Virtual adapters, such
+as those of a VPN or a virtual machine host, are not counted, so traffic is not counted twice.</p>
+<figure><img src="images/network.png" width="320" height="240" alt="Network down and up graph"><figcaption>Network</figcaption></figure>
+
+<h2>Graphics</h2>
+<p>These two items appear when the PC makes GPU counters available to Windows, which modern drivers do. They describe
+the graphics card with the most video memory. A PC without a readable GPU simply does not list them.</p>
+
+<h3>GPU load</h3>
+<p>How busy the card is, in percent.</p>
+<figure><img src="images/gpu_load.png" width="320" height="240" alt="GPU load graph"><figcaption>GPU load</figcaption></figure>
+
+<h3>VRAM</h3>
+<p>The video memory of the card in use, out of what it has.</p>
+<figure><img src="images/vram.png" width="320" height="240" alt="Video memory graph"><figcaption>VRAM</figcaption></figure>
+
+<h2>Programs</h2>
+<h3>Processes</h3>
+<p>The eight busiest programs, busiest first. Processes with the same name are added together, so a browser with twenty
+helper processes is one row. <em>CPU %</em> is the share of the <em>whole</em> PC, so a program that keeps one core of
+eight busy shows about 12 %. <em>MB</em> is the private memory the program holds. Ties are settled by memory.</p>
+<figure><img src="images/processes.png" width="320" height="240" alt="Table of busiest programs"><figcaption>The program table</figcaption></figure>
+<p>Program names are the only potentially personal data that leave the PC. Start the program with
+<code>--no-processes</code> to leave the table out (see <a href="security.html">Security</a>).</p>
+
+<nav class="pager"><a href="why.html">&larr; Why you might want one</a><a href="requirements.html">What you need &rarr;</a></nav>
+</main>
+<footer class="site">PCStats is a hobby project. It is not affiliated with M5Stack or Microsoft.</footer>
+</body>
+</html>

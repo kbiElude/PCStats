@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using it: PCStats</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="inner">
+    <a class="name" href="index.html">PCStats</a>
+    <nav>
+      <a href="index.html">Start</a>
+      <a href="why.html">Why</a>
+      <a href="data.html">Data</a>
+      <a href="requirements.html">Requirements</a>
+      <a href="install.html">Install</a>
+      <a class="here" href="using.html">Using</a>
+      <a href="troubleshooting.html">Troubleshooting</a>
+      <a href="security.html">Security</a>
+      <a href="faq.html">FAQ</a>
+      <a href="legal.html">Legal</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<h1>Using it</h1>
+<p class="lead">There are only four things to tap. Everything else the board does by itself.</p>
+
+<h2>The screen</h2>
+<p>The top row has one tab per PC, named after the computer, and the <strong>Wi-Fi</strong> button on the right. The
+list on the left picks the statistic; it scrolls when it is longer than the screen. The rest of the screen shows the
+chosen statistic.</p>
+
+<figure>
+  <img src="images/cpu_total.png" width="320" height="240" alt="A graph with the tab, the item list and the Wi-Fi button">
+  <figcaption>Tab for the PC, list of statistics, the graph itself.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Tap</th><th>Result</th></tr>
+  <tr><td>A tab at the top</td><td>Switches to that PC</td></tr>
+  <tr><td>An item on the left (drag to scroll)</td><td>Switches the statistic</td></tr>
+  <tr><td>A graph</td><td>Changes its time span: 10 seconds, 1 minute, 5 minutes</td></tr>
+  <tr><td><strong>Wi-Fi</strong></td><td>Shows the connection; from there you can change the network</td></tr>
+</table>
+
+<h2>Starting and stopping a PC</h2>
+<p>A PC is on the board for as long as its program runs. Start <code>PCStatsConsole.exe</code> and the tab appears;
+close its window or press <kbd>Ctrl</kbd>+<kbd>C</kbd> and the tab goes grey. The program has to be started by hand on
+each PC after a restart.</p>
+
+<h2>The greyed-out states</h2>
+
+<h3>Searching for PCs</h3>
+<p>Shown when no PC is connected, for example right after the board starts.</p>
+<figure><img src="images/searching.png" width="320" height="240" alt="Searching for PCs..."><figcaption>No PC connected</figcaption></figure>
+
+<h3>PC disconnected</h3>
+<p>The PC stopped sending: its program was closed, the PC went to sleep, or the network dropped. The tab turns grey and
+the last graph stays on screen under the notice. The tab comes back by itself when the PC does. If you are looking at
+another PC, the grey tab disappears after 30 seconds.</p>
+<figure><img src="images/pc_disconnected.png" width="320" height="240" alt="PC disconnected notice over a greyed graph"><figcaption>PC disconnected</figcaption></figure>
+
+<h3>Wi-Fi disconnected</h3>
+<p>The board lost the network. It reconnects by itself; the PCs reconnect once it is back.</p>
+<figure><img src="images/wifi_disconnected.png" width="320" height="240" alt="Wi-Fi disconnected notice over a greyed graph"><figcaption>Wi-Fi disconnected</figcaption></figure>
+
+<h2>Changing the network</h2>
+<p>Tap <strong>Wi-Fi</strong>. The board shows how it is connected, with its address and signal strength. <strong>Change
+network</strong> goes back to the list of networks, where you pick one and type its password as during installation.</p>
+<figure><img src="images/wifi_connected.png" width="320" height="240" alt="The connection screen"><figcaption>The connection screen</figcaption></figure>
+
+<h2>Program options</h2>
+<table>
+  <tr><th>Option</th><th>Effect</th></tr>
+  <tr><td><code>--board &lt;ip&gt;</code></td><td>Connects to the board at this address instead of searching for it</td></tr>
+  <tr><td><code>--no-processes</code></td><td>Does not send the list of running programs</td></tr>
+</table>
+
+<nav class="pager"><a href="install.html">&larr; Installing</a><a href="troubleshooting.html">When something does not work &rarr;</a></nav>
+</main>
+<footer class="site">PCStats is a hobby project. It is not affiliated with M5Stack or Microsoft.</footer>
+</body>
+</html>
