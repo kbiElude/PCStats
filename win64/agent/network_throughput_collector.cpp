@@ -19,7 +19,7 @@ PCStats::Win64::Agent::NetworkThroughputCollector::InterfaceIdVec PCStats::Win64
     InterfaceIdVec result;
     MIB_IF_TABLE2* table_ptr = nullptr;
 
-    const DWORD status = GetIfTable2(&table_ptr);
+    const DWORD status = ::GetIfTable2(&table_ptr);
 
     if (status == NO_ERROR)
     {
@@ -34,7 +34,7 @@ PCStats::Win64::Agent::NetworkThroughputCollector::InterfaceIdVec PCStats::Win64
             }
         }
 
-        FreeMibTable(table_ptr);
+        ::FreeMibTable(table_ptr);
     }
 
     return result;
@@ -60,7 +60,7 @@ PCStats::Win64::Agent::TransferCountMap PCStats::Win64::Agent::NetworkThroughput
 
         row.InterfaceLuid.Value = interface_id;
 
-        const DWORD status = GetIfEntry2(&row);
+        const DWORD status = ::GetIfEntry2(&row);
 
         if (status == NO_ERROR)
         {

@@ -28,12 +28,12 @@ void PCStats::Device::Hosts::HostUdpDiscoveryHandler::answer_queries(const uint1
         sockaddr_in             sender        = {};
         Protocol::AddressLength sender_length = sizeof(sender);
 
-        const int n_received = static_cast<int>(recvfrom(static_cast<Protocol::NativeSocket>(m_socket),
-                                                         reinterpret_cast<char*>(datagram_u8vec64),
-                                                         N_DATAGRAM_BYTES,
-                                                         0,
-                                                         reinterpret_cast<sockaddr*>(&sender),
-                                                         &sender_length) );
+        const int n_received = static_cast<int>(::recvfrom(static_cast<Protocol::NativeSocket>(m_socket),
+                                                           reinterpret_cast<char*>(datagram_u8vec64),
+                                                           N_DATAGRAM_BYTES,
+                                                           0,
+                                                           reinterpret_cast<sockaddr*>(&sender),
+                                                           &sender_length) );
 
         has_datagram = (n_received > 0);
 
@@ -57,12 +57,12 @@ void PCStats::Device::Hosts::HostUdpDiscoveryHandler::answer_queries(const uint1
 
                 if (is_encoded)
                 {
-                    sendto(static_cast<Protocol::NativeSocket>(m_socket),
-                           reinterpret_cast<const char*>(reply.data() ),
-                           static_cast<int>(reply.size() ),
-                           0,
-                           reinterpret_cast<const sockaddr*>(&sender),
-                           sender_length);
+                    ::sendto(static_cast<Protocol::NativeSocket>(m_socket),
+                             reinterpret_cast<const char*>(reply.data() ),
+                             static_cast<int>(reply.size() ),
+                             0,
+                             reinterpret_cast<const sockaddr*>(&sender),
+                             sender_length);
                 }
             }
         }

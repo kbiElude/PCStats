@@ -38,7 +38,7 @@ void PCStats::Win64::Agent::BoardTcpConnectionManager::run()
     constexpr UINT     TIMER_RESOLUTION_MS   = 1;
 
     // Without it the pauses between samples last up to 16 ms longer than asked.
-    timeBeginPeriod(TIMER_RESOLUTION_MS);
+    ::timeBeginPeriod(TIMER_RESOLUTION_MS);
 
     while (m_is_stopping == false)
     {
@@ -73,8 +73,8 @@ void PCStats::Win64::Agent::BoardTcpConnectionManager::run()
         wait(RETRY_PAUSE_MS);
     }
 
-    timeEndPeriod(TIMER_RESOLUTION_MS);
-    set_state    (AgentState::STOPPED);
+    ::timeEndPeriod(TIMER_RESOLUTION_MS);
+    set_state      (AgentState::STOPPED);
 }
 
 void PCStats::Win64::Agent::BoardTcpConnectionManager::serve(BoardTcpConnection* inout_connection_ptr)

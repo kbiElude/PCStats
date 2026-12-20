@@ -204,7 +204,7 @@ const char* PCStats::Device::Wifi::UIViews::ConnectionResultView::get_reason_tex
 
         default:
         {
-            abort();
+            ::abort();
         }
     }
 

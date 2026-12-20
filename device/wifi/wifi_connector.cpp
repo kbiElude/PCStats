@@ -81,7 +81,7 @@ void PCStats::Device::Wifi::WifiConnector::poll_attempt(const uint32_t in_now_ms
         default:
         {
             // A started attempt is never idle.
-            abort();
+            ::abort();
         }
     }
 }

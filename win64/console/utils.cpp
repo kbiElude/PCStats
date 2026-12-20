@@ -19,8 +19,8 @@ namespace PCStats::Win64::Console::Utils
 
 void PCStats::Win64::Console::Utils::catch_interrupts()
 {
-    SetConsoleCtrlHandler(&on_control_event,
-                          TRUE);
+    ::SetConsoleCtrlHandler(&on_control_event,
+                            TRUE);
 }
 
 bool PCStats::Win64::Console::Utils::is_interrupted()

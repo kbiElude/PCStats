@@ -23,7 +23,7 @@ PCStats::Device::UI::Core::ScreenRenderer::~ScreenRenderer()
 {
     for (uint16_t* buffer_ptr : m_buffer_ptr_array)
     {
-        heap_caps_free(buffer_ptr);
+        ::heap_caps_free(buffer_ptr);
     }
 }
 
@@ -88,8 +88,8 @@ bool PCStats::Device::UI::Core::ScreenRenderer::init()
     for (uint16_t*& buffer_ptr : m_buffer_ptr_array)
     {
         // Internal memory the display's transfers can read from.
-        buffer_ptr = static_cast<uint16_t*>(heap_caps_malloc(n_strip_bytes,
-                                                             MALLOC_CAP_DMA) );
+        buffer_ptr = static_cast<uint16_t*>(::heap_caps_malloc(n_strip_bytes,
+                                                               MALLOC_CAP_DMA) );
 
         if (buffer_ptr == nullptr)
         {

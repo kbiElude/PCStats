@@ -6,7 +6,7 @@ namespace PCStats::Device::App
 {
     static uint32_t get_time_ms()
     {
-        return millis();
+        return ::millis();
     }
 }
 
@@ -156,7 +156,7 @@ void PCStats::Device::App::Application::handle_remote_command(const Debug::Remot
 
         default:
         {
-            abort();
+            ::abort();
         }
     }
 }
@@ -307,7 +307,7 @@ void PCStats::Device::App::Application::tick()
         if (m_requested_window_ptr == nullptr)
         {
             handle_touch      ();
-            m_window_ptr->tick(millis() );
+            m_window_ptr->tick(::millis() );
         }
 
         update_display();
@@ -331,7 +331,7 @@ void PCStats::Device::App::Application::update_display()
     }
 
     screen_ptr = &m_window_ptr->get_screen();
-    start_us   = micros();
+    start_us   = ::micros();
 
     if (screen_ptr != m_shown_screen_ptr)
     {
@@ -339,7 +339,7 @@ void PCStats::Device::App::Application::update_display()
         screen_ptr->collect_changes(&m_dirty);
         m_renderer.render          (*screen_ptr);
 
-        m_last_render_us   = micros() - start_us;
+        m_last_render_us   = ::micros() - start_us;
         m_shown_screen_ptr = screen_ptr;
     }
     else
@@ -351,7 +351,7 @@ void PCStats::Device::App::Application::update_display()
             m_renderer.render_changes(*screen_ptr,
                                       m_dirty);
 
-            m_last_render_us = micros() - start_us;
+            m_last_render_us = ::micros() - start_us;
         }
     }
 
@@ -360,7 +360,7 @@ void PCStats::Device::App::Application::update_display()
 
 void PCStats::Device::App::Application::watch_link()
 {
-    const bool has_changed  = m_link_monitor.tick(millis() );
+    const bool has_changed  = m_link_monitor.tick(::millis() );
     const bool is_connected = m_network_state_manager.is_connected();
 
     // The listeners are opened afresh on a link that is back, possibly with another address.

@@ -37,11 +37,11 @@ bool PCStats::Win64::Agent::BoardUdpDiscoveryHandler::find_board(const AgentSett
         const BOOL is_enabled = TRUE;
         AddressVec target_vec;
 
-        setsockopt(static_cast<Protocol::NativeSocket>(query_socket),
-                   SOL_SOCKET,
-                   SO_BROADCAST,
-                   reinterpret_cast<const char*>(&is_enabled),
-                   sizeof(is_enabled) );
+        ::setsockopt(static_cast<Protocol::NativeSocket>(query_socket),
+                     SOL_SOCKET,
+                     SO_BROADCAST,
+                     reinterpret_cast<const char*>(&is_enabled),
+                     sizeof(is_enabled) );
 
         if (in_settings.discovery_ip_address.empty() )
         {
@@ -70,12 +70,12 @@ bool PCStats::Win64::Agent::BoardUdpDiscoveryHandler::find_board(const AgentSett
             sockaddr_in             sender        = {};
             Protocol::AddressLength sender_length = sizeof(sender);
 
-            const int n_received = recvfrom(static_cast<Protocol::NativeSocket>(query_socket),
-                                            reinterpret_cast<char*>(datagram_u8vec64),
-                                            N_DATAGRAM_BYTES,
-                                            0,
-                                            reinterpret_cast<sockaddr*>(&sender),
-                                            &sender_length);
+            const int n_received = ::recvfrom(static_cast<Protocol::NativeSocket>(query_socket),
+                                              reinterpret_cast<char*>(datagram_u8vec64),
+                                              N_DATAGRAM_BYTES,
+                                              0,
+                                              reinterpret_cast<sockaddr*>(&sender),
+                                              &sender_length);
 
             if (n_received > 0)
             {
@@ -92,10 +92,10 @@ bool PCStats::Win64::Agent::BoardUdpDiscoveryHandler::find_board(const AgentSett
                 {
                     char address_array[INET_ADDRSTRLEN] = {};
 
-                    inet_ntop(AF_INET,
-                              &sender.sin_addr,
-                              address_array,
-                              sizeof(address_array) );
+                    ::inet_ntop(AF_INET,
+                                &sender.sin_addr,
+                                address_array,
+                                sizeof(address_array) );
 
                     out_address_ptr->ip_address = address_array;
                     out_address_ptr->tcp_port   = message.tcp_port;
@@ -126,11 +126,11 @@ PCStats::Win64::Agent::BoardUdpDiscoveryHandler::AddressVec PCStats::Win64::Agen
     // Reaches the network Windows prefers even if the list below is empty.
     AddressVec result = {"255.255.255.255"};
 
-    const ULONG status = GetAdaptersAddresses(AF_INET,
-                                              0,
-                                              nullptr,
-                                              adapter_ptr,
-                                              &n_bytes);
+    const ULONG status = ::GetAdaptersAddresses(AF_INET,
+                                                0,
+                                                nullptr,
+                                                adapter_ptr,
+                                                &n_bytes);
 
     if (status != NO_ERROR)
     {
@@ -154,12 +154,12 @@ PCStats::Win64::Agent::BoardUdpDiscoveryHandler::AddressVec PCStats::Win64::Agen
                     in_addr        broadcast                      = {};
                     char           address_array[INET_ADDRSTRLEN] = {};
 
-                    broadcast.s_addr = address_ptr->sin_addr.s_addr | htonl(host_mask);
+                    broadcast.s_addr = address_ptr->sin_addr.s_addr | ::htonl(host_mask);
 
-                    inet_ntop(AF_INET,
-                              &broadcast,
-                              address_array,
-                              sizeof(address_array) );
+                    ::inet_ntop(AF_INET,
+                                &broadcast,
+                                address_array,
+                                sizeof(address_array) );
 
                     result.push_back(address_array);
                 }
@@ -178,21 +178,21 @@ void PCStats::Win64::Agent::BoardUdpDiscoveryHandler::send_query(const intptr_t 
     sockaddr_in       target = {};
 
     target.sin_family = AF_INET;
-    target.sin_port   = htons(in_port);
+    target.sin_port   = ::htons(in_port);
 
-    const bool is_address_valid = (inet_pton(AF_INET,
-                                             in_ip_address.c_str(),
-                                             &target.sin_addr) == 1);
+    const bool is_address_valid = (::inet_pton(AF_INET,
+                                               in_ip_address.c_str(),
+                                               &target.sin_addr) == 1);
     const bool is_encoded       = Protocol::MessageEncoder::encode_discovery_query(&query);
 
     if (is_address_valid &&
         is_encoded)
     {
-        sendto(static_cast<Protocol::NativeSocket>(in_socket),
-               reinterpret_cast<const char*>(query.data() ),
-               static_cast<int>(query.size() ),
-               0,
-               reinterpret_cast<const sockaddr*>(&target),
-               sizeof(target) );
+        ::sendto(static_cast<Protocol::NativeSocket>(in_socket),
+                 reinterpret_cast<const char*>(query.data() ),
+                 static_cast<int>(query.size() ),
+                 0,
+                 reinterpret_cast<const sockaddr*>(&target),
+                 sizeof(target) );
     }
 }

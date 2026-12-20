@@ -168,13 +168,13 @@ void PCStats::Device::Debug::SerialRemoteControl::write_all(const uint8_t* in_da
 {
     constexpr uint32_t STALL_TIMEOUT_MS = 2000;
 
-    uint32_t last_progress_ms = millis();
+    uint32_t last_progress_ms = ::millis();
     size_t   n_written_bytes  = 0;
 
     // Never write more than there is room for: while USB momentarily looks unplugged (seen during Wi-Fi
     // activity), write() discards the excess yet reports it as sent. Give up if the host stops reading.
-    while (n_written_bytes             <  in_n_bytes       &&
-           millis() - last_progress_ms <  STALL_TIMEOUT_MS)
+    while (n_written_bytes               <  in_n_bytes       &&
+           ::millis() - last_progress_ms <  STALL_TIMEOUT_MS)
     {
         const size_t n_left_bytes = in_n_bytes - n_written_bytes;
         const size_t n_room_bytes = static_cast<size_t>(Serial.availableForWrite() );
@@ -189,7 +189,7 @@ void PCStats::Device::Debug::SerialRemoteControl::write_all(const uint8_t* in_da
 
             if (n_new_bytes != 0)
             {
-                last_progress_ms  = millis();
+                last_progress_ms  = ::millis();
                 n_written_bytes  += n_new_bytes;
             }
         }

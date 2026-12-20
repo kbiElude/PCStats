@@ -31,7 +31,7 @@ const lgfx::IFont* PCStats::Device::UI::Core::FontSet::get_font_ptr(const FontSi
 
         default:
         {
-            abort();
+            ::abort();
         }
     }
 

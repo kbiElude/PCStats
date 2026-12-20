@@ -81,7 +81,7 @@ bool PCStats::Device::UI::Widgets::WidgetBase::on_touch(const UI::Core::TouchEve
 
         default:
         {
-            abort();
+            ::abort();
         }
     }
 

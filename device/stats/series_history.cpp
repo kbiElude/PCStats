@@ -124,7 +124,7 @@ uint32_t PCStats::Device::Stats::SeriesHistory::get_column_duration_ms(const Gra
 
         default:
         {
-            abort();
+            ::abort();
         }
     }
 

@@ -53,8 +53,8 @@ bool PCStats::Device::Hosts::HostTcpListener::open(const std::string& in_ip_addr
 
     if (m_socket != Protocol::Utils::NO_SOCKET)
     {
-        const bool is_listening = (listen(static_cast<Protocol::NativeSocket>(m_socket),
-                                          N_MAX_WAITING) == 0);
+        const bool is_listening = (::listen(static_cast<Protocol::NativeSocket>(m_socket),
+                                            N_MAX_WAITING) == 0);
 
         if (is_listening == false)
         {
@@ -71,9 +71,9 @@ bool PCStats::Device::Hosts::HostTcpListener::poll_connection(intptr_t* out_sock
 
     if (m_socket != Protocol::Utils::NO_SOCKET)
     {
-        const intptr_t accepted_socket = static_cast<intptr_t>(accept(static_cast<Protocol::NativeSocket>(m_socket),
-                                                                      nullptr,
-                                                                      nullptr) );
+        const intptr_t accepted_socket = static_cast<intptr_t>(::accept(static_cast<Protocol::NativeSocket>(m_socket),
+                                                                        nullptr,
+                                                                        nullptr) );
 
         if (accepted_socket != Protocol::Utils::NO_SOCKET)
         {

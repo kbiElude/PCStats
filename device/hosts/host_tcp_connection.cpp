@@ -38,14 +38,14 @@ void PCStats::Device::Hosts::HostTcpConnection::configure_next_thread()
     constexpr int    CORE_WITHOUT_UI = 0;
     constexpr size_t N_STACK_BYTES   = 8192;
 
-    esp_pthread_cfg_t config = esp_pthread_get_default_config();
+    esp_pthread_cfg_t config = ::esp_pthread_get_default_config();
 
     // The UI loop runs on the other core.
     config.pin_to_core = CORE_WITHOUT_UI;
     config.stack_size  = N_STACK_BYTES;
     config.thread_name = "connection";
 
-    esp_pthread_set_cfg(&config);
+    ::esp_pthread_set_cfg(&config);
 #endif
 }
 
@@ -103,7 +103,7 @@ bool PCStats::Device::Hosts::HostTcpConnection::handle_message(const Protocol::M
 
         default:
         {
-            abort();
+            ::abort();
         }
     }
 

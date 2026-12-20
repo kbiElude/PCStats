@@ -95,7 +95,7 @@ const char* PCStats::Device::Stats::Utils::get_span_label(const GraphSpan in_spa
 
         default:
         {
-            abort();
+            ::abort();
         }
     }
 

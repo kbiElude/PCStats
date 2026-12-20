@@ -27,27 +27,27 @@ PCStats::Win64::Agent::TransferCountMap PCStats::Win64::Agent::DiskThroughputCol
                                   std::to_wstring(n_disk);
 
         // No access rights are asked for, so none beyond an ordinary user's are needed.
-        const HANDLE disk = CreateFileW(path.c_str(),
-                                        0,
-                                        FILE_SHARE_READ | FILE_SHARE_WRITE,
-                                        nullptr,
-                                        OPEN_EXISTING,
-                                        0,
-                                        nullptr);
+        const HANDLE disk = ::CreateFileW(path.c_str(),
+                                          0,
+                                          FILE_SHARE_READ | FILE_SHARE_WRITE,
+                                          nullptr,
+                                          OPEN_EXISTING,
+                                          0,
+                                          nullptr);
 
         if (disk != INVALID_HANDLE_VALUE)
         {
             DWORD            n_returned  = 0;
             DISK_PERFORMANCE performance = {};
 
-            const BOOL is_read = DeviceIoControl(disk,
-                                                 IOCTL_DISK_PERFORMANCE,
-                                                 nullptr,
-                                                 0,
-                                                 &performance,
-                                                 sizeof(performance),
-                                                 &n_returned,
-                                                 nullptr);
+            const BOOL is_read = ::DeviceIoControl(disk,
+                                                   IOCTL_DISK_PERFORMANCE,
+                                                   nullptr,
+                                                   0,
+                                                   &performance,
+                                                   sizeof(performance),
+                                                   &n_returned,
+                                                   nullptr);
 
             if (is_read)
             {
@@ -55,7 +55,7 @@ PCStats::Win64::Agent::TransferCountMap PCStats::Win64::Agent::DiskThroughputCol
                                   static_cast<uint64_t>(performance.BytesWritten.QuadPart)};
             }
 
-            CloseHandle(disk);
+            ::CloseHandle(disk);
         }
     }
 

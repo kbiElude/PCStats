@@ -29,7 +29,7 @@ PCStats::Win64::Agent::GpuUsageCollector::~GpuUsageCollector()
 {
     if (m_query != nullptr)
     {
-        PdhCloseQuery(m_query);
+        ::PdhCloseQuery(m_query);
     }
 }
 
@@ -52,7 +52,7 @@ void PCStats::Win64::Agent::GpuUsageCollector::collect(StatSampleVec* inout_samp
 
     if (m_query != nullptr)
     {
-        is_collected = (PdhCollectQueryData(m_query) == ERROR_SUCCESS);
+        is_collected = (::PdhCollectQueryData(m_query) == ERROR_SUCCESS);
     }
 
     if (is_collected)
@@ -115,8 +115,8 @@ bool PCStats::Win64::Agent::GpuUsageCollector::find_adapter()
     IDXGIFactory1* factory_ptr  = nullptr;
     size_t         n_most_bytes = 0;
 
-    const HRESULT status = CreateDXGIFactory1(__uuidof(IDXGIFactory1),
-                                              reinterpret_cast<void**>(&factory_ptr) );
+    const HRESULT status = ::CreateDXGIFactory1(__uuidof(IDXGIFactory1),
+                                                reinterpret_cast<void**>(&factory_ptr) );
 
     if (SUCCEEDED(status) )
     {
@@ -167,30 +167,30 @@ void PCStats::Win64::Agent::GpuUsageCollector::open_query()
     PDH_HCOUNTER memory_counter = nullptr;
     PDH_HQUERY   query          = nullptr;
 
-    bool is_ready = (PdhOpenQueryW(nullptr,
-                                   0,
-                                   &query) == ERROR_SUCCESS);
+    bool is_ready = (::PdhOpenQueryW(nullptr,
+                                     0,
+                                     &query) == ERROR_SUCCESS);
 
     if (is_ready)
     {
-        is_ready = (PdhAddEnglishCounterW(query,
-                                          L"\\GPU Engine(*)\\Utilization Percentage",
-                                          0,
-                                          &load_counter) == ERROR_SUCCESS);
+        is_ready = (::PdhAddEnglishCounterW(query,
+                                            L"\\GPU Engine(*)\\Utilization Percentage",
+                                            0,
+                                            &load_counter) == ERROR_SUCCESS);
     }
 
     if (is_ready)
     {
-        is_ready = (PdhAddEnglishCounterW(query,
-                                          L"\\GPU Adapter Memory(*)\\Dedicated Usage",
-                                          0,
-                                          &memory_counter) == ERROR_SUCCESS);
+        is_ready = (::PdhAddEnglishCounterW(query,
+                                            L"\\GPU Adapter Memory(*)\\Dedicated Usage",
+                                            0,
+                                            &memory_counter) == ERROR_SUCCESS);
     }
 
     if (is_ready)
     {
         // Rates need an earlier reading to start from.
-        PdhCollectQueryData(query);
+        ::PdhCollectQueryData(query);
 
         m_load_counter   = load_counter;
         m_memory_counter = memory_counter;
@@ -199,7 +199,7 @@ void PCStats::Win64::Agent::GpuUsageCollector::open_query()
     else
     if (query != nullptr)
     {
-        PdhCloseQuery(query);
+        ::PdhCloseQuery(query);
     }
 }
 
@@ -211,22 +211,22 @@ PCStats::Win64::Agent::GpuUsageCollector::InstanceVec PCStats::Win64::Agent::Gpu
     DWORD       n_instances = 0;
     InstanceVec result;
 
-    const PDH_STATUS size_status = PdhGetFormattedCounterArrayW(in_counter,
-                                                                FORMAT,
-                                                                &n_bytes,
-                                                                &n_instances,
-                                                                nullptr);
+    const PDH_STATUS size_status = ::PdhGetFormattedCounterArrayW(in_counter,
+                                                                  FORMAT,
+                                                                  &n_bytes,
+                                                                  &n_instances,
+                                                                  nullptr);
 
     if (size_status == static_cast<PDH_STATUS>(PDH_MORE_DATA) )
     {
         std::vector<uint8_t>         buffer_vec(n_bytes);
         PDH_FMT_COUNTERVALUE_ITEM_W* item_ptr   = reinterpret_cast<PDH_FMT_COUNTERVALUE_ITEM_W*>(buffer_vec.data() );
 
-        const PDH_STATUS status = PdhGetFormattedCounterArrayW(in_counter,
-                                                               FORMAT,
-                                                               &n_bytes,
-                                                               &n_instances,
-                                                               item_ptr);
+        const PDH_STATUS status = ::PdhGetFormattedCounterArrayW(in_counter,
+                                                                 FORMAT,
+                                                                 &n_bytes,
+                                                                 &n_instances,
+                                                                 item_ptr);
 
         if (status == ERROR_SUCCESS)
         {

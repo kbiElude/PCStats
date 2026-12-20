@@ -65,7 +65,7 @@ void PCStats::Win64::Console::ConsoleStatusPrinter::print(const Agent::AgentStat
 
             default:
             {
-                abort();
+                ::abort();
             }
         }
 

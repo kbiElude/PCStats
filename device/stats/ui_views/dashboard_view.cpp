@@ -186,7 +186,7 @@ const char* PCStats::Device::Stats::UIViews::DashboardView::get_notice_text_ptr(
         default:
         {
             // There is no notice to draw then.
-            abort();
+            ::abort();
         }
     }
 

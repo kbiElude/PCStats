@@ -41,8 +41,8 @@ bool PCStats::Win64::Agent::MemoryUsageCollector::read_usage(Usage* out_usage_pt
 
     PERFORMANCE_INFORMATION information = {};
 
-    const bool result = (GetPerformanceInfo(&information,
-                                            sizeof(information) ) != FALSE);
+    const bool result = (::GetPerformanceInfo(&information,
+                                              sizeof(information) ) != FALSE);
 
     if (result)
     {

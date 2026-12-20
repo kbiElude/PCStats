@@ -251,7 +251,7 @@ bool PCStats::Device::UI::Widgets::ScrollList::on_touch(const UI::Core::TouchEve
 
         default:
         {
-            abort();
+            ::abort();
         }
     }
 

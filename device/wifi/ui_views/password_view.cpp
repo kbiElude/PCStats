@@ -195,7 +195,7 @@ void PCStats::Device::Wifi::UIViews::PasswordView::on_key(const UI::Widgets::Key
 
         default:
         {
-            abort();
+            ::abort();
         }
     }
 }

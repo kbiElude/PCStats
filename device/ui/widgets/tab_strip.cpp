@@ -218,7 +218,7 @@ bool PCStats::Device::UI::Widgets::TabStrip::on_touch(const UI::Core::TouchEvent
 
         default:
         {
-            abort();
+            ::abort();
         }
     }
 

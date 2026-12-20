@@ -50,7 +50,7 @@ void PCStats::Win64::Agent::ProcessListCollector::collect(StatSampleVec* inout_s
     const TimePoint         now         = std::chrono::steady_clock::now();
 
     const double   elapsed_s      = std::chrono::duration<double>(now - m_previous_time).count();
-    const uint32_t n_processors   = GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
+    const uint32_t n_processors   = ::GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
     const double   available_time = elapsed_s * N_TIME_UNITS_PER_S * n_processors;
 
     if (reading_map.empty() == false &&
@@ -140,10 +140,10 @@ PCStats::Win64::Agent::ProcessListCollector::ProcessReadingMap PCStats::Win64::A
             m_buffer_vec.resize(n_needed + N_SPARE_BYTES);
         }
 
-        status = NtQuerySystemInformation(SystemProcessInformation,
-                                          m_buffer_vec.data(),
-                                          static_cast<ULONG>(m_buffer_vec.size() ),
-                                          &n_needed);
+        status = ::NtQuerySystemInformation(SystemProcessInformation,
+                                            m_buffer_vec.data(),
+                                            static_cast<ULONG>(m_buffer_vec.size() ),
+                                            &n_needed);
 
         n_attempts++;
     }

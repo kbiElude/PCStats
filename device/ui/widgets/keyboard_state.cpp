@@ -56,7 +56,7 @@ void PCStats::Device::UI::Widgets::KeyboardState::on_shift_tapped(const uint32_t
         default:
         {
             // The symbol layers have no Shift key.
-            abort();
+            ::abort();
         }
     }
 }
@@ -85,7 +85,7 @@ void PCStats::Device::UI::Widgets::KeyboardState::on_symbol_page_tapped()
         default:
         {
             // The letter layers have no page key.
-            abort();
+            ::abort();
         }
     }
 }

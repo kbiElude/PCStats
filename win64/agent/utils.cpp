@@ -12,8 +12,8 @@ std::string PCStats::Win64::Agent::Utils::get_computer_name()
     DWORD       n_characters                      = N_MAX_CHARACTERS;
     std::string result;
 
-    const BOOL is_known = GetComputerNameW(wide_name_array,
-                                           &n_characters);
+    const BOOL is_known = ::GetComputerNameW(wide_name_array,
+                                             &n_characters);
 
     if (is_known)
     {
@@ -79,14 +79,14 @@ std::string PCStats::Win64::Agent::Utils::to_utf8(const wchar_t* in_text_ptr,
 
     if (in_n_characters > 0)
     {
-        n_bytes = WideCharToMultiByte(CP_UTF8,
-                                      0,
-                                      in_text_ptr,
-                                      static_cast<int>(in_n_characters),
-                                      result.data(),
-                                      static_cast<int>(result.size() ),
-                                      nullptr,
-                                      nullptr);
+        n_bytes = ::WideCharToMultiByte(CP_UTF8,
+                                        0,
+                                        in_text_ptr,
+                                        static_cast<int>(in_n_characters),
+                                        result.data(),
+                                        static_cast<int>(result.size() ),
+                                        nullptr,
+                                        nullptr);
     }
 
     result.resize(static_cast<size_t>(n_bytes) );

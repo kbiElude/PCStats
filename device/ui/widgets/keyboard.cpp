@@ -195,7 +195,7 @@ void PCStats::Device::UI::Widgets::Keyboard::add_layer(const KeyboardLayer in_la
 
         default:
         {
-            abort();
+            ::abort();
         }
     }
 
@@ -397,7 +397,7 @@ bool PCStats::Device::UI::Widgets::Keyboard::on_touch(const UI::Core::TouchEvent
 
         default:
         {
-            abort();
+            ::abort();
         }
     }
 

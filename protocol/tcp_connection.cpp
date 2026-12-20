@@ -24,11 +24,11 @@ void PCStats::Protocol::TcpConnection::attach(const intptr_t in_socket)
     if (is_ready)
     {
         // Samples are small and must not wait for company.
-        setsockopt(static_cast<NativeSocket>(in_socket),
-                   IPPROTO_TCP,
-                   TCP_NODELAY,
-                   reinterpret_cast<const char*>(&is_enabled),
-                   sizeof(is_enabled) );
+        ::setsockopt(static_cast<NativeSocket>(in_socket),
+                     IPPROTO_TCP,
+                     TCP_NODELAY,
+                     reinterpret_cast<const char*>(&is_enabled),
+                     sizeof(is_enabled) );
 
         m_socket = in_socket;
     }
@@ -64,17 +64,17 @@ bool PCStats::Protocol::TcpConnection::open(const std::string& in_ip_address,
     close_connection();
 
     address.sin_family = AF_INET;
-    address.sin_port   = htons(in_port);
+    address.sin_port   = ::htons(in_port);
 
-    const bool is_address_valid = (inet_pton(AF_INET,
-                                             in_ip_address.c_str(),
-                                             &address.sin_addr) == 1);
+    const bool is_address_valid = (::inet_pton(AF_INET,
+                                               in_ip_address.c_str(),
+                                               &address.sin_addr) == 1);
 
     if (is_address_valid)
     {
-        new_socket = static_cast<intptr_t>(socket(AF_INET,
-                                                  SOCK_STREAM,
-                                                  IPPROTO_TCP) );
+        new_socket = static_cast<intptr_t>(::socket(AF_INET,
+                                                    SOCK_STREAM,
+                                                    IPPROTO_TCP) );
     }
 
     if (new_socket != Utils::NO_SOCKET)
@@ -83,9 +83,9 @@ bool PCStats::Protocol::TcpConnection::open(const std::string& in_ip_address,
 
         if (is_ready)
         {
-            const bool is_immediate = (connect(static_cast<NativeSocket>(new_socket),
-                                               reinterpret_cast<const sockaddr*>(&address),
-                                               sizeof(address) ) == 0);
+            const bool is_immediate = (::connect(static_cast<NativeSocket>(new_socket),
+                                                 reinterpret_cast<const sockaddr*>(&address),
+                                                 sizeof(address) ) == 0);
 
             if (is_immediate)
             {
@@ -125,10 +125,10 @@ bool PCStats::Protocol::TcpConnection::receive_bytes(uint8_t*       out_bytes_pt
     if (m_socket       != Utils::NO_SOCKET &&
         in_n_max_bytes >  0)
     {
-        const int n_received = static_cast<int>(recv(static_cast<NativeSocket>(m_socket),
-                                                     reinterpret_cast<char*>(out_bytes_ptr),
-                                                     static_cast<int>(in_n_max_bytes),
-                                                     0) );
+        const int n_received = static_cast<int>(::recv(static_cast<NativeSocket>(m_socket),
+                                                       reinterpret_cast<char*>(out_bytes_ptr),
+                                                       static_cast<int>(in_n_max_bytes),
+                                                       0) );
 
         if (n_received > 0)
         {
@@ -165,10 +165,10 @@ bool PCStats::Protocol::TcpConnection::send_bytes(const uint8_t* in_bytes_ptr,
     if (m_socket   != Utils::NO_SOCKET &&
         in_n_bytes >  0)
     {
-        const int n_sent = static_cast<int>(send(static_cast<NativeSocket>(m_socket),
-                                                 reinterpret_cast<const char*>(in_bytes_ptr),
-                                                 static_cast<int>(in_n_bytes),
-                                                 0) );
+        const int n_sent = static_cast<int>(::send(static_cast<NativeSocket>(m_socket),
+                                                   reinterpret_cast<const char*>(in_bytes_ptr),
+                                                   static_cast<int>(in_n_bytes),
+                                                   0) );
 
         if (n_sent >= 0)
         {
@@ -194,11 +194,11 @@ void PCStats::Protocol::TcpConnection::set_send_buffer_size(const uint32_t in_n_
     {
         const int n_bytes = static_cast<int>(in_n_bytes);
 
-        setsockopt(static_cast<NativeSocket>(m_socket),
-                   SOL_SOCKET,
-                   SO_SNDBUF,
-                   reinterpret_cast<const char*>(&n_bytes),
-                   sizeof(n_bytes) );
+        ::setsockopt(static_cast<NativeSocket>(m_socket),
+                     SOL_SOCKET,
+                     SO_SNDBUF,
+                     reinterpret_cast<const char*>(&n_bytes),
+                     sizeof(n_bytes) );
     }
 }
 
@@ -226,20 +226,20 @@ bool PCStats::Protocol::TcpConnection::wait_until_open(const intptr_t in_socket,
     FD_SET (native_socket,
             &writable_set);
 
-    const int n_ready = select(static_cast<int>(native_socket) + 1,
-                               nullptr,
-                               &writable_set,
-                               &failed_set,
-                               &time_limit);
+    const int n_ready = ::select(static_cast<int>(native_socket) + 1,
+                                 nullptr,
+                                 &writable_set,
+                                 &failed_set,
+                                 &time_limit);
 
     if (n_ready > 0)
     {
         // A refused connection reports readiness too; the error tells.
-        const bool has_status = (getsockopt(native_socket,
-                                            SOL_SOCKET,
-                                            SO_ERROR,
-                                            reinterpret_cast<char*>(&error),
-                                            &error_length) == 0);
+        const bool has_status = (::getsockopt(native_socket,
+                                              SOL_SOCKET,
+                                              SO_ERROR,
+                                              reinterpret_cast<char*>(&error),
+                                              &error_length) == 0);
 
         result = has_status &&
                  error      == 0;

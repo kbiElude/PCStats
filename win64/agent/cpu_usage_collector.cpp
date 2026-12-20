@@ -69,18 +69,18 @@ uint32_t PCStats::Win64::Agent::CpuUsageCollector::get_min_interval_ms() const
 
 PCStats::Win64::Agent::CpuUsageCollector::CycleVec PCStats::Win64::Agent::CpuUsageCollector::read_idle_cycles()
 {
-    const WORD n_groups = GetActiveProcessorGroupCount();
+    const WORD n_groups = ::GetActiveProcessorGroupCount();
     CycleVec   result;
 
     for (WORD n_group = 0; n_group < n_groups; n_group++)
     {
-        const DWORD          n_processors = GetActiveProcessorCount(n_group);
+        const DWORD          n_processors = ::GetActiveProcessorCount(n_group);
         std::vector<ULONG64> group_vec    (n_processors);
         ULONG                n_bytes      = static_cast<ULONG>(n_processors * sizeof(ULONG64) );
 
-        const BOOL is_read = QueryIdleProcessorCycleTimeEx(n_group,
-                                                           &n_bytes,
-                                                           group_vec.data() );
+        const BOOL is_read = ::QueryIdleProcessorCycleTimeEx(n_group,
+                                                             &n_bytes,
+                                                             group_vec.data() );
 
         if (is_read)
         {

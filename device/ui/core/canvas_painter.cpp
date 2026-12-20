@@ -47,7 +47,7 @@ void PCStats::Device::UI::Core::CanvasPainter::draw_text(const char*     in_text
 
         default:
         {
-            abort();
+            ::abort();
         }
     }
 

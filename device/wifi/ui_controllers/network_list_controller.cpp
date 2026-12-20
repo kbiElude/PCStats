@@ -87,7 +87,7 @@ void PCStats::Device::Wifi::UIControllers::NetworkListController::show_scan_stat
         case Wifi::WifiScanState::IDLE:
         default:
         {
-            abort();
+            ::abort();
         }
     }
 }

@@ -184,7 +184,7 @@ void PCStats::Device::Stats::UIControllers::DashboardController::show_content()
 
             default:
             {
-                abort();
+                ::abort();
             }
         }
     }
