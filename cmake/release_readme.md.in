@@ -17,11 +17,8 @@ The image covers the whole flash and goes to address `0x0`. Writing it erases wh
 saved Wi-Fi network.
 
 1. Connect the board with a USB-C cable that carries data.
-2. Either flash it in the browser:
-   open <https://espressif.github.io/esptool-js/> in Chrome or Edge, connect, add `firmware/@FIRMWARE_NAME@` at
-   address `0x0` and program it.
-   Or use [esptool](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/esptool/basic-commands.html)
-   (`pip install esptool`), with your port instead of `COM3`:
+2. Install [esptool](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/esptool/basic-commands.html)
+   (`pip install esptool`) and write the image, with your port instead of `COM3`:
 
    ```
    esptool --chip esp32s3 --port COM3 write-flash 0x0 firmware\@FIRMWARE_NAME@

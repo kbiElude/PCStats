@@ -28,16 +28,15 @@
 
 <main>
 <h1>Flashing a prebuilt image</h1>
-<p class="lead">A release zip holds the firmware as one file. Writing it to the board takes a USB cable and either a
-browser or one command, and needs no build tools.</p>
+<p class="lead">A release zip holds the firmware as one file. Writing it to the board takes a USB cable and one command,
+and needs no build tools.</p>
 
 <h2>What you need</h2>
 <ul>
   <li>The release zip, unpacked. The firmware is <code>firmware\pc_stats_cores3_se.bin</code>.</li>
   <li>An <strong>M5Stack CoreS3 SE</strong>. The image is made for this board and only this board has been tried.</li>
   <li>A USB-C cable that carries data. Charge-only cables do not show up as a port.</li>
-  <li>Either <strong>Python</strong> (for <code>esptool</code>) or <strong>Chrome or Edge</strong> (for the browser
-  flasher).</li>
+  <li><strong>Python</strong>, to install <code>esptool</code>, Espressif's command-line flashing tool.</li>
 </ul>
 
 <div class="warning">
@@ -52,8 +51,8 @@ written again.</p>
 <p>This step is optional. The hash of the image should equal the one in <code>firmware\SHA256SUMS.txt</code>:</p>
 <pre><code>certutil -hashfile firmware\pc_stats_cores3_se.bin SHA256</code></pre>
 
-<h2>Option 1: esptool</h2>
-<p>esptool is Espressif's own flashing tool. Install it once, then write the image. Use the port Windows gives the board
+<h2>Write the image</h2>
+<p>Install esptool once, then write the image. Use the port Windows gives the board
 (<em>Device Manager &rarr; Ports</em>, listed as <em>USB Serial Device</em>) in place of <code>COM3</code>:</p>
 <pre><code>pip install esptool
 esptool --chip esp32s3 --port COM3 write-flash 0x0 firmware\pc_stats_cores3_se.bin</code></pre>
@@ -62,18 +61,8 @@ spells the command <code>write_flash</code>; the options are the same. See the
 <a href="https://docs.espressif.com/projects/esptool/en/latest/esp32s3/esptool/basic-commands.html">esptool
 documentation</a>.</p>
 
-<h2>Option 2: in the browser</h2>
-<ol>
-  <li>Connect the board and open <a href="https://espressif.github.io/esptool-js/">Espressif's browser flasher</a> in
-  Chrome or Edge. It uses the browser's serial port support, so other browsers do not work.</li>
-  <li>Connect, and pick the board's port in the browser's dialog.</li>
-  <li>Add <code>firmware\pc_stats_cores3_se.bin</code> as the file, enter <code>0x0</code> as its address and start the
-  programming.</li>
-  <li>When it reports that it is done, press the board's reset button once or reconnect the cable.</li>
-</ol>
-
 <h2>If the board does not connect</h2>
-<p>The tools normally reset the board by themselves. If the connection fails, put the board into download mode by hand.
+<p>esptool normally resets the board by itself. If the connection fails, put the board into download mode by hand.
 M5Stack describes it as holding the reset button for about three seconds until the green LED lights, then releasing it
 (<a href="https://docs.m5stack.com/en/core/CoreS3-SE">CoreS3 SE page</a>). Then run the command again.</p>
 <ul>
