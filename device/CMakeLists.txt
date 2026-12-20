@@ -10,6 +10,9 @@ find_program(ARDUINO_CLI
 set(BUILD_DIR  "${PROJECT_BINARY_DIR}/sketch")
 set(SKETCH_DIR "${PROJECT_BINARY_DIR}/sketch_source/pc_stats")
 
+# The whole flash in one file, to be written at address 0; the release step publishes it.
+set(PCSTATS_FIRMWARE_IMAGE "${BUILD_DIR}/pc_stats.ino.merged.bin" PARENT_SCOPE)
+
 # The firmware sources are attached to the target only so that an IDE shows them; arduino-cli compiles them.
 file(GLOB_RECURSE firmware_source_vec CONFIGURE_DEPENDS
      "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp"

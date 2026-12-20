@@ -1,4 +1,5 @@
 build/
 build_final/
+release/
 .claude/settings.local.json
 __pycache__/

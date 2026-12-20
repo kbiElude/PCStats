@@ -54,6 +54,19 @@ cmake --install build --component device
 
 The board is expected on `COM3`. For another port, run `set PCSTATS_PORT=COM5` first.
 
+## Release
+
+A release is a folder and a zip with the program, the firmware image for the board, the docs and the licenses. After the
+build and `cmake --install build`, run:
+
+```
+cmake --install build --component release
+```
+
+The result is in `release\PCStats-win64-<commit>`, with the zip and its checksum beside it. Commit first: the name carries
+the commit, and `-dirty` marks uncommitted changes. The folder's own readme and `docs/flashing.html` describe how to write
+the image to a board without building anything.
+
 ## First start
 
 1. On the board, tap your Wi-Fi network and enter its password. The board remembers it.

@@ -33,6 +33,18 @@ if(WIN32)
 
     install(FILES README.md
             DESTINATION .)
+
+    # A release is built only when this component is asked for, after cmake --install: a folder and a zip with the program,
+    # the firmware image, the docs and the licenses.
+    install(CODE "
+        set(FIRMWARE_IMAGE [==[${PCSTATS_FIRMWARE_IMAGE}]==])
+        set(REPOSITORY_DIR [==[${PROJECT_SOURCE_DIR}]==])
+"
+            COMPONENT release
+            EXCLUDE_FROM_ALL)
+    install(SCRIPT "${PROJECT_SOURCE_DIR}/cmake/make_release.cmake"
+            COMPONENT release
+            EXCLUDE_FROM_ALL)
 endif()
 
 if(PCSTATS_BUILD_TESTS)
