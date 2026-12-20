@@ -5,6 +5,14 @@ Shows live statistics of your Windows PCs on an M5Stack CoreS3 SE, over Wi-Fi.
 For each PC: load per CPU core and in total, committed and physical memory, disk and network throughput, GPU load and
 video memory, and the busiest programs. The screen updates 30 times a second (the program list once a second).
 
+<p align="center">
+  <img src="docs/images/cpu_cores.png" width="260" alt="CPU cores: one bar per core">
+  <img src="docs/images/network.png"   width="260" alt="Network throughput, download and upload">
+  <img src="docs/images/processes.png" width="260" alt="Table of the busiest programs">
+</p>
+
+The pictures are drawn by the firmware's own screen code from real readings of a PC.
+
 The user guide, with pictures of every screen, is in [`docs/index.html`](docs/index.html).
 
 ## What you need
@@ -49,6 +57,12 @@ The board is expected on `COM3`. For another port, run `set PCSTATS_PORT=COM5` f
 ## First start
 
 1. On the board, tap your Wi-Fi network and enter its password. The board remembers it.
+
+   <p>
+     <img src="docs/images/wifi_network_list.png" width="240" alt="List of Wi-Fi networks with padlocks and signal bars">
+     <img src="docs/images/wifi_password.png"     width="240" alt="Password keyboard">
+   </p>
+
 2. On the PC, run:
 
    ```
